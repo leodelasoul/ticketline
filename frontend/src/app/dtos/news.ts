@@ -1,7 +1,7 @@
-export class Message {
+export class News {
   id: number;
   title: string;
   summary: string;
-  text: string;
+  article: string;
   publishedAt: string;
 }
