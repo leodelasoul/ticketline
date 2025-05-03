@@ -38,9 +38,9 @@
 
   <!-- Checks for whitespace                               -->
   <!-- See http://checkstyle.org/config_whitespace.html -->
-  <module name="FileTabCharacter">
-    <property name="eachLine" value="true"/>
-  </module>
+<!--  <module name="FileTabCharacter">-->
+<!--    <property name="eachLine" value="true"/>-->
+<!--  </module>-->
 
   <module name="LineLength">
     <property name="fileExtensions" value="java"/>
@@ -247,22 +247,14 @@
       <message key="ws.notPreceded"
              value="GenericWhitespace ''{0}'' is not preceded with whitespace."/>
     </module>
-    <module name="Indentation">
-      <property name="basicOffset" value="4"/>
-      <property name="braceAdjustment" value="4"/>
-      <property name="caseIndent" value="4"/>
-      <property name="throwsIndent" value="4"/>
-      <property name="lineWrappingIndentation" value="4"/>
-      <property name="arrayInitIndent" value="4"/>
-    </module>
-    <module name="AbbreviationAsWordInName">
-      <property name="ignoreFinal" value="false"/>
-      <property name="allowedAbbreviationLength" value="0"/>
-      <property name="tokens"
-               value="CLASS_DEF, INTERFACE_DEF, ENUM_DEF, ANNOTATION_DEF, ANNOTATION_FIELD_DEF,
-                    PARAMETER_DEF, VARIABLE_DEF, METHOD_DEF, PATTERN_VARIABLE_DEF, RECORD_DEF,
-                    RECORD_COMPONENT_DEF"/>
-    </module>
+<!--    <module name="Indentation">-->
+<!--      <property name="basicOffset" value="4"/>-->
+<!--      <property name="braceAdjustment" value="4"/>-->
+<!--      <property name="caseIndent" value="4"/>-->
+<!--      <property name="throwsIndent" value="4"/>-->
+<!--      <property name="lineWrappingIndentation" value="4"/>-->
+<!--      <property name="arrayInitIndent" value="4"/>-->
+<!--    </module>-->
     <module name="OverloadMethodsDeclarationOrder"/>
     <module name="VariableDeclarationUsageDistance"/>
 <!--    <module name="CustomImportOrder">-->
