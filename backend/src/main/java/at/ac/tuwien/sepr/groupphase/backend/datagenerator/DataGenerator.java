@@ -1,11 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Message;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
-import at.ac.tuwien.sepr.groupphase.backend.repository.MessageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,20 +26,15 @@ import java.util.List;
 public class DataGenerator {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_MESSAGES_TO_GENERATE = 5;
-    private static final String TEST_NEWS_TITLE = "Title";
-    private static final String TEST_NEWS_SUMMARY = "Summary of the message";
-    private static final String TEST_NEWS_TEXT = "This is the text of the message";
-    private static final String USER_DATA_FILE = "test-data/users.csv";
 
-    private final MessageRepository messageRepository;
+    private static final String USER_DATA_FILE = "test-data/users.csv";
 
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
 
-    public DataGenerator(MessageRepository messageRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.messageRepository = messageRepository;
+    @Autowired
+    public DataGenerator(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -97,21 +91,4 @@ public class DataGenerator {
             return null;
         }
     }
-
-    @PostConstruct
-    private void generateMessage() {
-        if (messageRepository.findAll().size() > 0) {
-            LOGGER.debug("message already generated");
-        } else {
-            LOGGER.debug("generating {} message entries", NUMBER_OF_MESSAGES_TO_GENERATE);
-            for (int i = 0; i < NUMBER_OF_MESSAGES_TO_GENERATE; i++) {
-                Message message = Message.MessageBuilder.aMessage().withTitle(TEST_NEWS_TITLE + " " + i)
-                    .withSummary(TEST_NEWS_SUMMARY + " " + i).withText(TEST_NEWS_TEXT + " " + i)
-                    .withPublishedAt(LocalDateTime.now().minusMonths(i)).build();
-                LOGGER.debug("saving message {}", message);
-                messageRepository.save(message);
-            }
-        }
-    }
-
 }

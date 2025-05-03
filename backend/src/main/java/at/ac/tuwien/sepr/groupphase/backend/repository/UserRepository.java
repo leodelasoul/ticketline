@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,22 +59,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     @Modifying
     @Transactional
-    @Query("UPDATE Users u SET u.firstName = :firstName, u.lastName = :lastName, u.email = :email, u.password = :password WHERE u.id = :id")
+    @Query("UPDATE User u SET u.firstName = :firstName, u.lastName = :lastName, u.email = :email,"
+        + " u.password = :password, u.admin = :admin, u.dateOfBirth = :dateOfBirth, u.blocked = :blocked WHERE u.id = :id")
     void updateUser(@Param("id") Long id,
                     @Param("firstName") String firstName,
                     @Param("lastName") String lastName,
                     @Param("email") String email,
-                    @Param("password") String password);
-
-    /**
-     * Deletes a user by ID.
-     *
-     * @param id the ID of the user to delete
-     */
-    @Modifying
-    @Transactional
-    @Query("DELETE FROM Users u WHERE u.id = :id")
-    void deleteById(@Param("id") Long id);
+                    @Param("password") String password,
+                    @Param("admin") Boolean admin,
+                    @Param("dateOfBirth") LocalDate dateOfBirth,
+                    @Param("blocked") Boolean blocked);
 
     /**
      * Checks if a user exists by email.
@@ -107,12 +102,4 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     List<User> findByLastNameContainingIgnoreCase(String lastName);
 
-    /**
-     * Finds users by either first name or last name containing the given string (case-insensitive).
-     *
-     * @param name the string to search for in first or last names
-     * @return list of matching users
-     */
-    @Query("SELECT u FROM Users u WHERE LOWER(u.firstName) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :name, '%'))")
-    List<User> findByFirstNameOrLastNameContainingIgnoreCase(@Param("name") String name);
 }
