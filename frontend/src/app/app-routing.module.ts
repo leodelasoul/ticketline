@@ -6,7 +6,7 @@ import {AuthGuard} from './guards/auth.guard';
 import {NewsComponent} from './components/news/news.component';
 
 const routes: Routes = [
-  {path: '', component: HomeComponent},
+  {path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent},
   {path: 'login', component: LoginComponent},
   {path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent}
 ];

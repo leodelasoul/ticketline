@@ -23,7 +23,8 @@ export class LoginComponent implements OnInit {
   constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
-      password: ['', [Validators.required, Validators.minLength(8)]]
+      password: ['', [Validators.required, Validators.minLength(8)]],
+      rememberEmail: [false]  
     });
   }
 
@@ -33,6 +34,13 @@ export class LoginComponent implements OnInit {
   loginUser() {
     this.submitted = true;
     if (this.loginForm.valid) {
+      const { username, password, rememberEmail } = this.loginForm.value;
+      if (rememberEmail) {
+        localStorage.setItem('rememberedUsername', username);
+      } else {
+        localStorage.removeItem('rememberedUsername');
+      }
+
       const authRequest: AuthRequest = new AuthRequest(this.loginForm.controls.username.value, this.loginForm.controls.password.value);
       this.authenticateUser(authRequest);
     } else {
@@ -65,6 +73,10 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  forgotPassword(){
+    this.router.navigate(['/forgot-password']);
+  }
+
   /**
    * Error flag will be deactivated, which clears the error message
    */
@@ -73,6 +85,13 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit() {
+    const rememberedUsername = localStorage.getItem('rememberedUsername');
+    if (rememberedUsername) {
+      this.loginForm.patchValue({
+        username: rememberedUsername,
+        rememberEmail: true
+      });
+    }
   }
 
 }
