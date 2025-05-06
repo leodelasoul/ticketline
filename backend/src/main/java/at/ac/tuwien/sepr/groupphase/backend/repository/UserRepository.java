@@ -51,11 +51,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /**
      * Updates a user's information.
      *
-     * @param id the ID of the user to update
+     * @param id        the ID of the user to update
      * @param firstName the new first name
-     * @param lastName the new last name
-     * @param email the new email
-     * @param password the new password (hashed)
+     * @param lastName  the new last name
+     * @param email     the new email
+     * @param password  the new password (hashed)
      */
     @Modifying
     @Transactional
@@ -69,6 +69,35 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     @Param("admin") Boolean admin,
                     @Param("dateOfBirth") LocalDate dateOfBirth,
                     @Param("blocked") Boolean blocked);
+
+    /**
+     * blocks a user for given email, so that no more logins can be made or any other interaction.
+     *
+     * @param email the users mail
+     */
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u Set u.blocked = true WHERE u.email = :email")
+    void blockUser(@Param("email") String email);
+
+
+    /**
+     * unblock a user.
+     *
+     * @param id the users id
+     */
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u SET u.blocked = false WHERE u.id = :id")
+    void unblockUser(@Param("id") Long id);
+
+
+    /**
+     * counts all curent admin with blocked = false.
+     *
+     * @return the count of unblocked admins
+     */
+    int countByAdminIsTrueAndBlockedIsFalse();
 
     /**
      * Checks if a user exists by email.

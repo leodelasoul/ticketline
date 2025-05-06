@@ -4,10 +4,11 @@ import {HomeComponent} from './components/home/home.component';
 import {LoginComponent} from './components/login/login.component';
 import {AuthGuard} from './guards/auth.guard';
 import {NewsComponent} from './components/news/news.component';
+import { PreventLoginAccessGuard } from './guards/guards/prevent-login-access.guard';
 
 const routes: Routes = [
   {path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent},
-  {path: 'login', component: LoginComponent},
+  {path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard]},
   {path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent}
 ];
 

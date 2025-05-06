@@ -2,6 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -34,7 +37,17 @@ public interface IUserService extends UserDetailsService {
      *
      * @param userLoginDto login credentials
      * @return the JWT, if successful
-     * @throws org.springframework.security.authentication.BadCredentialsException if credentials are bad
+     * @throws LockedException         throw if a user is blocked
+     * @throws OnlyAdminException      throw if automatic blocking is not possible due to beeing the only admin or no other admin is unblocked
+     * @throws BadCredentialsException if any combintation of credentials is wrong
      */
-    String login(UserLoginDto userLoginDto);
+    String login(UserLoginDto userLoginDto) throws LockedException, OnlyAdminException, BadCredentialsException;
+
+    /**
+     * block a user by email.
+     *
+     * @param email the users email
+     * @throws OnlyAdminException throw if automatic blocking is not possible due to beeing the only admin or no other admin is unblocked
+     */
+    void blockUser(String email) throws OnlyAdminException;
 }

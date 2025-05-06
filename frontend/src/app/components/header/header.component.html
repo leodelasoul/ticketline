@@ -35,15 +35,15 @@
           </div></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/login" routerLinkActive="active"><div class="btn btn-primary">Register
+          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/register" routerLinkActive="active"><div class="btn btn-primary">Register
           </div></a>     
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/" (click)="authService.logoutUser()"><div class="btn btn-primary">Account
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/" ><div class="btn btn-primary">Account
           </div></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/" (click)="authService.logoutUser()"><div class="btn btn-secondary">Logout
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/login" (click)="authService.logoutUser()"><div class="btn btn-secondary">Logout
           </div></a>
         </li>
       </ul>
