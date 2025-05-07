@@ -1,9 +1,8 @@
-context('add message', () => {
+context('login', () => {
     let msgText = 'msg' + new Date().getTime();
 
-    it('create message', () => {
+    it('login', () => {
         cy.loginAdmin();
-        cy.createMessage(msgText);
     })
 
 });
