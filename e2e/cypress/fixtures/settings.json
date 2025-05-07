@@ -1,5 +1,5 @@
 {
-  "adminUser": "admin@email.com",
-  "adminPw": "password",
+  "adminUser": "admin.one@test.com",
+  "adminPw": "Password123!",
   "baseUrl": "localhost:4200"
 }

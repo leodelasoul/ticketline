@@ -1,0 +1,36 @@
+package at.ac.tuwien.sepr.groupphase.backend.repository;
+
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+/**
+ * Repository for Performance entity.
+ */
+public interface PerformanceRepository extends JpaRepository<Performance, Long> {
+
+    /**
+     * Finds a performance by ID.
+     *
+     * @param id the performance ID to search for
+     * @return the performance entity with the given ID
+     */
+    Performance findPerformanceById(Long id);
+
+    /**
+     * Retrieves all performances from the database.
+     *
+     * @return list of all performance entities
+     */
+    List<Performance> findAll();
+
+    /**
+     * Saves a performance entity.
+     *
+     * @param performance the performance to save
+     * @return the saved performance entity
+     */
+    Performance save(Performance performance);
+}
