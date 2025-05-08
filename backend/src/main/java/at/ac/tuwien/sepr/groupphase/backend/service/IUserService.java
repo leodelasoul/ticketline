@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
@@ -8,6 +9,8 @@ import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+
+import java.util.List;
 
 public interface IUserService extends UserDetailsService {
 
@@ -50,4 +53,19 @@ public interface IUserService extends UserDetailsService {
      * @throws OnlyAdminException throw if automatic blocking is not possible due to beeing the only admin or no other admin is unblocked
      */
     void blockUser(String email) throws OnlyAdminException;
+
+    /**
+     * checks if a user with valid JWT is blocked and restrains it from interacting with the system.
+     *
+     * @param id userId
+     * @return the current block status
+     */
+    boolean isBlocked(Long id);
+
+    /**
+     * return all user for admin.
+     *
+     * @return a list of all users.
+     */
+    List<UserListDto> getAllUsers();
 }

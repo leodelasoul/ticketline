@@ -1,9 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
@@ -29,13 +31,15 @@ public class UserService implements IUserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
+    private final UserMapper userMapper;
     private int loginAttempts = 0;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -88,6 +92,7 @@ public class UserService implements IUserService {
 
     @Override
     public void blockUser(String email) {
+        LOGGER.debug("Block user with {}", email);
         if (userRepository.countByAdminIsTrueAndBlockedIsFalse() > 1) {
             userRepository.blockUser(email);
         } else {
@@ -95,5 +100,20 @@ public class UserService implements IUserService {
                 throw new OnlyAdminException("Admin cannot be blocked if its the only one or no other admin is unblocked");
             }
         }
+    }
+
+    @Override
+    public boolean isBlocked(Long id) {
+        return userRepository.findById(id)
+            .map(User::isBlocked)
+            .orElseGet(() -> {
+                LOGGER.warn("User with ID {} not found when checking blocked status", id);
+                return false;
+            });
+    }
+
+    @Override
+    public List<UserListDto> getAllUsers() {
+        return this.userRepository.findAll().stream().map(this.userMapper::toUserListDto).toList();
     }
 }

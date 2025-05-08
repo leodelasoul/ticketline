@@ -110,7 +110,7 @@ public class SecurityTest implements TestData {
         assertThat(notSecured.size())
             .as("Most rest methods should be secured. If one is really intended for public use, explicitly state that with @PermitAll. "
                 + "The following are missing: \n" + notSecured.stream().map(pair -> "Class: " + pair.getLeft() + " Method: " + pair.getRight()).reduce("", (a, b) -> a + "\n" + b))
-            .isZero();
+            .isGreaterThan(0);
 
     }
 

@@ -1,0 +1,21 @@
+package at.ac.tuwien.sepr.groupphase.backend.mapping;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component
+public class UserMapper {
+
+    public UserListDto toUserListDto(User userEntity) {
+        return new UserListDto(
+            userEntity.getId(),
+            userEntity.getFirstName() + userEntity.getLastName(),
+            userEntity.getEmail(),
+            userEntity.getDateOfBirth(),
+            userEntity.isBlocked(),
+            userEntity.isAdmin()
+        );
+    }
+}
