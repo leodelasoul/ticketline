@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
@@ -11,20 +13,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Component
-public class UniqueStageRowColumnValidator implements ConstraintValidator<UniqueStageRowColumn, Seat> {
+public class UniqueStageRowColumnValidator implements ConstraintValidator<UniqueStageRowColumn, SeatMinimalDto> {
 
     @Autowired
     private SeatRepository seatRepository;
 
     @Override
-    public boolean isValid(Seat seat, ConstraintValidatorContext context) {
+    public boolean isValid(SeatMinimalDto seat, ConstraintValidatorContext context) {
         if (seat == null || seatRepository == null) {
             return true;
         }
-        Seat existingSeat = seatRepository.findSeatByStageIdAndRowNumberAndColumnNumber(seat.getStage().getId(), seat.getRowNumber(), seat.getColumnNumber());
+        Seat existingSeat = seatRepository.findSeatByStageIdAndRowNumberAndColumnNumber(seat.getStageId(), seat.getRowNumber(), seat.getColumnNumber());
         if (existingSeat == null) {
             return true;
         }
-        return seat.equals(existingSeat);
+        return seat.getId() == existingSeat.getId();
+
     }
 }

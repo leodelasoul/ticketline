@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.UniqueOrderValidator;
 import at.ac.tuwien.sepr.groupphase.backend.validators.UniqueStageRowColumnValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;

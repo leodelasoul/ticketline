@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.customvalidatorstest;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
@@ -25,8 +27,11 @@ class SeatValidatorsTest {
     @Test
     void duplicatedSeatHasViolations() {
         Seat seat = seatRepository.findSeatById(1L);
-        seat.setId(-1L);
-        Set<ConstraintViolation<Seat>> violations = validator.validate(seat);
+        SeatMinimalDto seatDto = new SeatMinimalDto();
+        seatDto.setStageId(seat.getStage().getId());
+        seatDto.setColumnNumber(seat.getColumnNumber());
+        seatDto.setRowNumber(seat.getRowNumber());
+        Set<ConstraintViolation<SeatMinimalDto>> violations = validator.validate(seatDto);
         assertThat(violations).hasSize(1);
         assertThat(violations.iterator().next().getMessage()).isEqualTo("Combination of seat row and column must be unique for each stage");
     }
@@ -35,8 +40,29 @@ class SeatValidatorsTest {
     void duplicatedSeatWithTheSameIdHasNoViolations() {
         Seat seat = seatRepository.findSeatById(1L);
 
-        Set<ConstraintViolation<Seat>> violations = validator.validate(seat);
+        SeatWithIdDto seatDto = new SeatWithIdDto();
+        seatDto.setId(seat.getId());
+        seatDto.setStageId(seat.getStage().getId());
+        seatDto.setColumnNumber(seat.getColumnNumber());
+        seatDto.setRowNumber(seat.getRowNumber());
+
+        Set<ConstraintViolation<SeatMinimalDto>> violations = validator.validate(seatDto);
         assertThat(violations).isEmpty();
+    }
+
+    @Test
+    void duplicatedSeatWithTheDifferentIdHasViolations() {
+        Seat seat = seatRepository.findSeatById(1L);
+
+        SeatWithIdDto seatDto = new SeatWithIdDto();
+        seatDto.setId(0L);
+        seatDto.setStageId(seat.getStage().getId());
+        seatDto.setColumnNumber(seat.getColumnNumber());
+        seatDto.setRowNumber(seat.getRowNumber());
+
+        Set<ConstraintViolation<SeatMinimalDto>> violations = validator.validate(seatDto);
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getMessage()).isEqualTo("Combination of seat row and column must be unique for each stage");
     }
 
 }
