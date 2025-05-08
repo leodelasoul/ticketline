@@ -21,11 +21,11 @@
           </div></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn() && authService.getUserRole() == 'ADMIN'" routerLink="/news" routerLinkActive="active"><div class="btn btn-primary">Users
+          <a class="nav-link" *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'" routerLink="/news" routerLinkActive="active"><div class="btn btn-primary">Users
           </div></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn() && authService.getUserRole() == 'ADMIN'" routerLink="/news" routerLinkActive="active"><div class="btn btn-primary">Venues
+          <a class="nav-link" *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'" routerLink="/news" routerLinkActive="active"><div class="btn btn-primary">Venues
           </div></a>
         </li>
       </ul>
