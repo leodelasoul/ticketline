@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueStageRowColumn;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -21,6 +22,7 @@ import java.util.Objects;
 @Table(name = "seats", uniqueConstraints = {
     @UniqueConstraint(name = "UniqueSeatRowAndColumnAndStage", columnNames = {"stage_id", "row_number", "column_number"})
 })
+@UniqueStageRowColumn
 public class Seat {
 
     @Id
