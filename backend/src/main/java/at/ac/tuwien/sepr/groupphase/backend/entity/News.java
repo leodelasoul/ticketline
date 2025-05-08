@@ -37,10 +37,10 @@ public class News {
     @Size(max = MAXSUMMARYLENGHT, message = "News Summary can't be longer than " + MAXSUMMARYLENGHT + " signs")
     private String summary;
 
-    @Column(nullable = false, name = "publiched_at")
+    @Column(nullable = false, name = "publiched_date")
     @FutureOrPresent(message = "News date can't be in Past")
     @NotNull(message = "News date can't be null")
-    private LocalDateTime publichedAt;
+    private LocalDateTime publichedDate;
 
     @Column(nullable = false, length = MAXARTICLELENGHT)
     @Size(max = MAXARTICLELENGHT, message = "News Article can't be longer than " + MAXSUMMARYLENGHT + " signs")
@@ -80,12 +80,12 @@ public class News {
         this.summary = summary;
     }
 
-    public LocalDateTime getPublichedAt() {
-        return publichedAt;
+    public LocalDateTime getPublichedDate() {
+        return publichedDate;
     }
 
-    public void setPublichedAt(LocalDateTime publichedAt) {
-        this.publichedAt = publichedAt;
+    public void setPublichedDate(LocalDateTime publichedDate) {
+        this.publichedDate = publichedDate;
     }
 
     public String getArticle() {
@@ -116,11 +116,11 @@ public class News {
     public News() {
     }
 
-    public News(Long id, String title, String summary, LocalDateTime publichedAt, String article, byte[] image, Event event) {
+    public News(Long id, String title, String summary, LocalDateTime publichedDate, String article, byte[] image, Event event) {
         this.id = id;
         this.title = title;
         this.summary = summary;
-        this.publichedAt = publichedAt;
+        this.publichedDate = publichedDate;
         this.article = article;
         this.image = image;
         this.event = event;
@@ -137,13 +137,13 @@ public class News {
         }
         News news = (News) o;
         return Objects.equals(id, news.id) && Objects.equals(title, news.title)
-            && Objects.equals(publichedAt, news.publichedAt) && Objects.equals(event, news.event)
+            && Objects.equals(publichedDate, news.publichedDate) && Objects.equals(event, news.event)
             && Objects.equals(summary, news.summary) && Objects.equals(article, news.article);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, publichedAt, event, summary, article);
+        return Objects.hash(id, title, publichedDate, event, summary, article);
     }
 
     @Override
@@ -151,7 +151,7 @@ public class News {
         return "News{"
             + "id=" + id
             + ", title='" + title + '\''
-            + ", publichedAt=" + publichedAt
+            + ", publichedDate=" + publichedDate
             + ", event=" + event
             + '}';
     }
@@ -214,7 +214,7 @@ public class News {
             news.setTitle(title);
             news.setSummary(summary);
             news.setArticle(article);
-            news.setPublichedAt(publichedAt);
+            news.setPublichedDate(publichedAt);
             news.setEvent(event);
             news.setImage(image);
             return news;

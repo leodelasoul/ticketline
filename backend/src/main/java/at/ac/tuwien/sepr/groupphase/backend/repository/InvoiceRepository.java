@@ -1,7 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import jakarta.validation.Valid;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
@@ -32,4 +35,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
      * @return the saved invoice entity
      */
     Invoice save(Invoice invoice);
+
+    boolean existsByOrder(Order order);
+
 }

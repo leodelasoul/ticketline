@@ -1,6 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -31,4 +34,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @return the saved reservation entity
      */
     Reservation save(Reservation reservation);
+
+    List<Reservation> findReservationsByPerformanceAndSeat(Performance performance, Seat seat);
 }

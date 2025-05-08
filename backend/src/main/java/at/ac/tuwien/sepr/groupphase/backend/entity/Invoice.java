@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,6 +25,7 @@ public class Invoice {
     @NotNull(message = "Creation date can't be blank")
     private LocalDateTime creationDate;
 
+    @UniqueOrder(message = "Order needs to be unique")
     @OneToOne
     @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)
     @NotNull(message = "Order can't be null")

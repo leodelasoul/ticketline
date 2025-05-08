@@ -32,7 +32,7 @@ class NewsGenerationTest {
         assertThat(news.getSummary()).isEqualTo("Summary 0");
         assertThat(news.getArticle()).isEqualTo("Article 0");
         assertThat(news.getImage()).isNotNull();
-        assertThat(news.getPublichedAt().toLocalDate()).isEqualTo(LocalDate.now());
+        assertThat(news.getPublichedDate().toLocalDate()).isEqualTo(LocalDate.now());
     }
 
     @Test
@@ -42,6 +42,6 @@ class NewsGenerationTest {
         assertThat(news.getSummary()).isEqualTo("Summary 1");
         assertThat(news.getArticle()).isEqualTo("Article 1");
         assertThat(news.getImage()).isNull();
-        assertThat(news.getPublichedAt().toLocalDate()).isEqualTo(LocalDate.now().plusDays(1));
+        assertThat(news.getPublichedDate().toLocalDate()).isEqualTo(LocalDate.now().plusDays(1));
     }
 }
