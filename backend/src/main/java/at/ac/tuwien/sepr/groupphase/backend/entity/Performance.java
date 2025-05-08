@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentVenue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -18,6 +19,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "performances")
+@ConsistentVenue
 public class Performance {
     //String Parameters
     //TODO: set string length
