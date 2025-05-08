@@ -1,94 +1,82 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.ArtistDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.EventDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.InvoiceDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.NewsDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.OrderDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.PerformanceDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.PriceDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.ReservationDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.SeatDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.SectorDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.SeenNewsDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.StageDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.UserDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.VenueDataGenerator;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
-import jakarta.annotation.PostConstruct;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Profile("generateData")
 @Component
 public class DataGenerator {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-
-    private static final String USER_DATA_FILE = "test-data/users.csv";
-
-    private final UserRepository userRepository;
-
-    private final PasswordEncoder passwordEncoder;
+    private final SectorDataGenerator sectorDataGenerator;
+    private final OrderDataGenerator orderDataGenerator;
+    private final VenueDataGenerator venueDataGenerator;
+    private final StageDataGenerator stageDataGenerator;
+    private final InvoiceDataGenerator invoiceDataGenerator;
+    private final EventDataGenerator eventDataGenerator;
+    private final NewsDataGenerator newsDataGenerator;
+    private final PerformanceDataGenerator performanceDataGenerator;
+    private final SeatDataGenerator seatDataGenerator;
+    private final SeenNewsDataGenerator seenNewsDataGenerator;
+    private final PriceDataGenerator priceDataGenerator;
+    private final ReservationDataGenerator reservationDataGenerator;
+    private final UserDataGenerator userDataGenerator;
+    private final ArtistDataGenerator artistDataGenerator;
 
     @Autowired
-    public DataGenerator(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
+    public DataGenerator(UserDataGenerator userDataGenerator, ArtistDataGenerator artistDataGenerator, SectorDataGenerator sectorDataGenerator, OrderDataGenerator orderDataGenerator, VenueDataGenerator venueDataGenerator,
+                         StageDataGenerator stageDataGenerator, InvoiceDataGenerator invoiceDataGenerator, EventDataGenerator eventDataGenerator, NewsDataGenerator newsDataGenerator, PerformanceDataGenerator performanceDataGenerator,
+                         SeatDataGenerator seatDataGenerator, SeenNewsDataGenerator seenNewsDataGenerator, PriceDataGenerator priceDataGenerator, ReservationDataGenerator reservationDataGenerator) {
+        this.userDataGenerator = userDataGenerator;
+        this.artistDataGenerator = artistDataGenerator;
+        this.sectorDataGenerator = sectorDataGenerator;
+        this.orderDataGenerator = orderDataGenerator;
+        this.venueDataGenerator = venueDataGenerator;
+        this.stageDataGenerator = stageDataGenerator;
+        this.invoiceDataGenerator = invoiceDataGenerator;
+        this.eventDataGenerator = eventDataGenerator;
+        this.newsDataGenerator = newsDataGenerator;
+        this.performanceDataGenerator = performanceDataGenerator;
+        this.seatDataGenerator = seatDataGenerator;
+        this.seenNewsDataGenerator = seenNewsDataGenerator;
+        this.priceDataGenerator = priceDataGenerator;
+        this.reservationDataGenerator = reservationDataGenerator;
     }
-
 
     @PostConstruct
-    public void loadUserData() {
-        if (userRepository.count() > 0) {
-            LOGGER.info("Users already exist in database - skipping test data generation");
-            return;
-        }
-
-        LOGGER.info("Loading test user data from file: {}", USER_DATA_FILE);
-
-        List<User> users = readUsersFromCsv();
-        userRepository.saveAll(users);
-
-        LOGGER.info("Successfully loaded {} test users", users.size());
+    public void generateData() {
+        //Loading Entities without Foreign Keys
+        userDataGenerator.loadUserData();
+        artistDataGenerator.generateData();
+        sectorDataGenerator.generateData();
+        orderDataGenerator.generateData();
+        venueDataGenerator.generateData();
+        //Loading Entities with Foreign Keys (First layer)
+        stageDataGenerator.generateData();
+        invoiceDataGenerator.generateData();
+        eventDataGenerator.generateData();
+        //Loading Entities with Foreign Keys (Second layer)
+        newsDataGenerator.generateData();
+        performanceDataGenerator.generateData();
+        seatDataGenerator.generateData();
+        //Loading Entities with Foreign Keys (Third layer)
+        seenNewsDataGenerator.generateData();
+        priceDataGenerator.generateData();
+        reservationDataGenerator.generateData();
     }
 
-    private List<User> readUsersFromCsv() {
-        List<User> users = new ArrayList<>();
-        try {
-            BufferedReader br = new BufferedReader(new InputStreamReader(new ClassPathResource(USER_DATA_FILE).getInputStream()));
-            // Skip header line
-            br.readLine();
-            String line;
-            while ((line = br.readLine()) != null) {
-                String[] values = line.split(",");
-                User user = parseUser(values);
-                if (user != null) {
-                    users.add(user);
-                }
-            }
-        } catch (IOException e) {
-            LOGGER.error("Error reading user test data file", e);
-        }
-        return users;
-    }
-
-    private User parseUser(String[] values) {
-        try {
-            return new User(null, // ID will be auto-generated
-                values[2].trim(), // email
-                passwordEncoder.encode(values[3].trim()), // password
-                Boolean.parseBoolean(values[4].trim()), // admin
-                values[0].trim(), // firstName
-                values[1].trim(), // lastName
-                LocalDate.parse(values[5].trim()), // dateOfBirth
-                Boolean.parseBoolean(values[6].trim()) // blocked
-            );
-        } catch (Exception e) {
-            LOGGER.warn("Failed to parse user record: {}", String.join(",", values), e);
-            return null;
-        }
-    }
 }
