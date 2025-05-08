@@ -27,8 +27,8 @@ class UserGenerationTest {
     @Test
     void getFirstGeneratedAdmin() {
         User user = userRepository.findUserById(1L);
-        assertThat(user.getEmail()).isEqualTo("Admin0Lastname0@test.com");
-        assertThat(user.getFirstName()).isEqualTo("Admin 0");
+        assertThat(user.getEmail()).isEqualTo("AdminLastname0@test.com");
+        assertThat(user.getFirstName()).isEqualTo("Admin");
         assertThat(user.getLastName()).isEqualTo("Lastname 0");
         assertThat(user.isAdmin()).isTrue();
         assertThat(user.isBlocked()).isFalse();
@@ -38,8 +38,8 @@ class UserGenerationTest {
     @Test
     void getFirstGeneratedUser() {
         User user = userRepository.findUserById(31L);
-        assertThat(user.getEmail()).isEqualTo("User0Lastname0@test.com");
-        assertThat(user.getFirstName()).isEqualTo("User 0");
+        assertThat(user.getEmail()).isEqualTo("UserLastname0@test.com");
+        assertThat(user.getFirstName()).isEqualTo("User");
         assertThat(user.getLastName()).isEqualTo("Lastname 0");
         assertThat(user.isAdmin()).isFalse();
         assertThat(user.isBlocked()).isFalse();
