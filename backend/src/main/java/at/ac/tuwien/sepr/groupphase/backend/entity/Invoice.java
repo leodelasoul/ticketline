@@ -16,6 +16,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "invoices")
+@UniqueOrder
 public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,7 +26,7 @@ public class Invoice {
     @NotNull(message = "Creation date can't be blank")
     private LocalDateTime creationDate;
 
-    @UniqueOrder(message = "Order needs to be unique")
+
     @OneToOne
     @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)
     @NotNull(message = "Order can't be null")

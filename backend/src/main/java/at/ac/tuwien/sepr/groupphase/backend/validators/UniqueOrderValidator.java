@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.repository.InvoiceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import jakarta.validation.ConstraintValidator;
@@ -9,21 +9,24 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 
-
 @Component
-public class UniqueOrderValidator implements ConstraintValidator<UniqueOrder, Order> {
+public class UniqueOrderValidator implements ConstraintValidator<UniqueOrder, Invoice> {
 
     @Autowired
     private InvoiceRepository invoiceRepository;
 
     @Override
-    public boolean isValid(Order order, ConstraintValidatorContext context) {
-        if (order == null) {
+    public boolean isValid(Invoice invoice, ConstraintValidatorContext context) {
+        if (invoice == null) {
             return true;
         }
         if (invoiceRepository == null) {
             return true;
         }
-        return !invoiceRepository.existsByOrder(order);
+        Invoice existingInvoice = invoiceRepository.findInvoiceByOrderId(invoice.getOrder().getId());
+        if (existingInvoice == null) {
+            return true;
+        }
+        return existingInvoice.equals(invoice);
     }
 }
