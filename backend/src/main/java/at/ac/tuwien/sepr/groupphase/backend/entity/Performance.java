@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentVenue;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -43,12 +44,10 @@ public class Performance {
 
     @ManyToOne
     @JoinColumn(name = "stage_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private Stage stage;
 
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private Event event;
 
     @ManyToOne

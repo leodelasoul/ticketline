@@ -1,7 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentStage;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.OrderOnlyWhenBoughtOrCacelled;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -23,6 +25,8 @@ import java.util.Objects;
     @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})
 })
 @OrderOnlyWhenBoughtOrCacelled
+@ConsistentStage
+@UniquePerformanceSeatWhenActiveStatus
 public class Reservation {
 
     @Id

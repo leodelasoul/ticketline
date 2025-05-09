@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,6 +16,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "invoices")
+@UniqueOrder
 public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,6 +25,7 @@ public class Invoice {
     @Column(nullable = false, name = "creation_date")
     @NotNull(message = "Creation date can't be blank")
     private LocalDateTime creationDate;
+
 
     @OneToOne
     @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)

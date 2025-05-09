@@ -12,8 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+
 
 import java.util.Objects;
 
@@ -28,28 +27,21 @@ public class Seat {
     private Long id;
 
     @Column(nullable = false, length = 20)
-    @NotNull(message = "Seat type cant be null")
     @Enumerated(EnumType.STRING)
     private SeatType type;
 
     @Column(nullable = false, name = "column_number")
-    @Positive(message = "seat number needs to be positiv")
-    @NotNull(message = "Seat number cant be null")
     private Integer columnNumber;
 
     @Column(nullable = false, name = "row_number")
-    @Positive(message = "seat row needs to be positive")
-    @NotNull(message = "seat number cant be null")
     private Integer rowNumber;
 
     @ManyToOne
     @JoinColumn(name = "stage_id", referencedColumnName = "id", nullable = false)
-    @NotNull(message = "stage can't be null")
     private Stage stage;
 
     @ManyToOne
     @JoinColumn(name = "sector_id", referencedColumnName = "id", nullable = false)
-    @NotNull(message = "sector can't be null")
     private Sector sector;
 
     //Setters and getters
