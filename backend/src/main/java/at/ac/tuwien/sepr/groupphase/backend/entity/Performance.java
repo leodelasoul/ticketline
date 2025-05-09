@@ -19,7 +19,6 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "performances")
-@ConsistentVenue
 public class Performance {
     //String Parameters
     //TODO: set string length
@@ -45,12 +44,10 @@ public class Performance {
 
     @ManyToOne
     @JoinColumn(name = "stage_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private Stage stage;
 
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private Event event;
 
     @ManyToOne

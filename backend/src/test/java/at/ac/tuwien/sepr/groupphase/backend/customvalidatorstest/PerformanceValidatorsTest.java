@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.customvalidatorstest;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -29,18 +30,21 @@ class PerformanceValidatorsTest {
 
     @Test
     void validPerformanceHasNoViolations() {
-        Performance performance = performanceRepository.findPerformanceById(1L);
+        PerformanceMinimalDto performanceDTO = new PerformanceMinimalDto();
+        performanceDTO.setStageId(1L);
+        performanceDTO.setEventId(1L);
 
-        Set<ConstraintViolation<Performance>> violations = validator.validate(performance);
+        Set<ConstraintViolation<PerformanceMinimalDto>> violations = validator.validate(performanceDTO);
         assertThat(violations).isEmpty();
     }
 
     @Test
     void invalidPerformanceHasViolations() {
-        Performance performance = performanceRepository.findPerformanceById(1L);
-        performance.setStage(stageRepository.findStageById(3L));
+        PerformanceMinimalDto performanceDTO = new PerformanceMinimalDto();
+        performanceDTO.setStageId(1L);
+        performanceDTO.setEventId(10L);
 
-        Set<ConstraintViolation<Performance>> violations = validator.validate(performance);
+        Set<ConstraintViolation<PerformanceMinimalDto>> violations = validator.validate(performanceDTO);
         assertThat(violations).hasSize(1);
         assertThat(violations.iterator().next().getMessage()).isEqualTo("Stage and Event have to have the same venue");
     }
