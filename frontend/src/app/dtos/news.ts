@@ -3,5 +3,6 @@ export class News {
   title: string;
   summary: string;
   article: string;
-  publishedAt: string;
+  publishDate: string;
+  image?: string;
 }

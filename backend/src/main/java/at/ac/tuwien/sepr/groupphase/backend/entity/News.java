@@ -33,18 +33,18 @@ public class News {
     private String title;
 
     @Column(nullable = false, length = MAXSUMMARYLENGHT)
-    @NotBlank(message = "News Summary can't be Blank")
-    @Size(max = MAXSUMMARYLENGHT, message = "News Summary can't be longer than " + MAXSUMMARYLENGHT + " signs")
+    @NotBlank(message = "News summary can't be blank")
+    @Size(max = MAXSUMMARYLENGHT, message = "News summary can't exceed " + MAXSUMMARYLENGHT + " characters")
     private String summary;
 
-    @Column(nullable = false, name = "publiched_date")
-    @FutureOrPresent(message = "News date can't be in Past")
+    @Column(nullable = false, name = "publish_date")
+    @FutureOrPresent(message = "News date can't be in the past")
     @NotNull(message = "News date can't be null")
-    private LocalDateTime publichedDate;
+    private LocalDateTime publishDate;
 
     @Column(nullable = false, length = MAXARTICLELENGHT)
-    @Size(max = MAXARTICLELENGHT, message = "News Article can't be longer than " + MAXSUMMARYLENGHT + " signs")
-    @NotBlank(message = "News Article can't be Blank")
+    @Size(max = MAXARTICLELENGHT, message = "News article can't exceed " + MAXSUMMARYLENGHT + " characters")
+    @NotBlank(message = "News article can't be blank")
     private String article;
 
     @Lob
@@ -80,12 +80,12 @@ public class News {
         this.summary = summary;
     }
 
-    public LocalDateTime getPublichedDate() {
-        return publichedDate;
+    public LocalDateTime getPublishDate() {
+        return publishDate;
     }
 
-    public void setPublichedDate(LocalDateTime publichedDate) {
-        this.publichedDate = publichedDate;
+    public void setPublishDate(LocalDateTime publishDate) {
+        this.publishDate = publishDate;
     }
 
     public String getArticle() {
@@ -116,11 +116,11 @@ public class News {
     public News() {
     }
 
-    public News(Long id, String title, String summary, LocalDateTime publichedDate, String article, byte[] image, Event event) {
+    public News(Long id, String title, String summary, LocalDateTime publishDate, String article, byte[] image, Event event) {
         this.id = id;
         this.title = title;
         this.summary = summary;
-        this.publichedDate = publichedDate;
+        this.publishDate = publishDate;
         this.article = article;
         this.image = image;
         this.event = event;
@@ -137,13 +137,13 @@ public class News {
         }
         News news = (News) o;
         return Objects.equals(id, news.id) && Objects.equals(title, news.title)
-            && Objects.equals(publichedDate, news.publichedDate) && Objects.equals(event, news.event)
+            && Objects.equals(publishDate, news.publishDate) && Objects.equals(event, news.event)
             && Objects.equals(summary, news.summary) && Objects.equals(article, news.article);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, title, publichedDate, event, summary, article);
+        return Objects.hash(id, title, publishDate, event, summary, article);
     }
 
     @Override
@@ -151,7 +151,7 @@ public class News {
         return "News{"
             + "id=" + id
             + ", title='" + title + '\''
-            + ", publichedDate=" + publichedDate
+            + ", publishDate=" + publishDate
             + ", event=" + event
             + '}';
     }
@@ -161,7 +161,7 @@ public class News {
         private Long id;
         private String title;
         private String summary;
-        private LocalDateTime publichedAt;
+        private LocalDateTime publishDate;
         private String article;
         private byte[] image;
         private Event event;
@@ -188,8 +188,8 @@ public class News {
             return this;
         }
 
-        public NewsBuilder withPublichedAt(LocalDateTime publichedAt) {
-            this.publichedAt = publichedAt;
+        public NewsBuilder withPublishDate(LocalDateTime publishDate) {
+            this.publishDate = publishDate;
             return this;
         }
 
@@ -214,7 +214,7 @@ public class News {
             news.setTitle(title);
             news.setSummary(summary);
             news.setArticle(article);
-            news.setPublichedDate(publichedAt);
+            news.setPublishDate(publishDate);
             news.setEvent(event);
             news.setImage(image);
             return news;

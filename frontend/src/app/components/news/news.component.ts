@@ -14,12 +14,12 @@ import { AuthService } from '../../services/auth.service';
 export class NewsComponent implements OnInit {
   error = false;
   errorNews = '';
-  // After first submission attempt, form validation will start
+  // After the first submission attempt, form validation will start
   submitted = false;
 
   currentNews: News;
 
-  private news: News[];
+  private news: News[] = [];
 
   constructor(
     private newsService: NewsService,
@@ -56,7 +56,7 @@ export class NewsComponent implements OnInit {
     this.submitted = true;
 
     if (form.valid) {
-      this.currentNews.publishedAt = new Date().toISOString();
+      this.currentNews.publishDate = new Date().toISOString();
       this.createNews(this.currentNews);
       this.clearForm();
     }
@@ -83,7 +83,28 @@ export class NewsComponent implements OnInit {
   /**
    * Loads the specified page of News from the backend
    */
-  private loadNews() {}
+  private loadNews() {
+    this.newsService.getNews().subscribe({
+      next: (allNews: News[]) => {
+        // sort newest first, then keep only 10
+        this.news = allNews
+          .filter(news => new Date(news.publishDate).getTime() >= Date.now())
+          .sort((a, b) => {
+            const timeA = new Date(a.publishDate).getTime();
+            const timeB = new Date(b.publishDate).getTime();
+            if (timeA !== timeB) {
+              return timeA - timeB;
+            }
+            return a.title.localeCompare(b.title);
+          })
+          .slice(0, 10);
+      },
+      error: err => {
+        this.error = true;
+        this.errorNews = typeof err.error === 'object' ? err.error.error : err.error;
+      },
+    });
+  }
 
   private defaultServiceErrorHandling(error: any) {
     console.log(error);
