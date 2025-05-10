@@ -59,7 +59,7 @@ public class NewsDataGenerator {
                     .withTitle(TEST_NEWS_TITLE + " " + i)
                     .withSummary(TEST_NEWS_SUMMARY + " " + i)
                     .withArticle(TEST_NEWS_ARTICLE + " " + i)
-                    .withPublichedAt(TEST_NEWS_DATE.plusDays(i))
+                    .withPublishDate(TEST_NEWS_DATE.plusDays(i))
                     .withEvent(eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1));
                 if (i % 10 == 0) {
                     newsBuild.withImage(image);

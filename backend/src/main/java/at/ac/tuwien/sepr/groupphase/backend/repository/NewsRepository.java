@@ -1,7 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -32,4 +36,11 @@ public interface NewsRepository extends JpaRepository<News, Long> {
      * @return the saved news entity
      */
     News save(News news);
+
+    /**
+     * Finds the upcoming ten news ordered by date, then title.
+     *
+     * @return the list of news to be previewed
+     */
+    List<News> findTop10ByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(@FutureOrPresent(message = "News date can't be in the past") @NotNull(message = "News date can't be null") LocalDateTime publishDate);
 }
