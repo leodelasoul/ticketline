@@ -43,7 +43,7 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException, LockedException {
         LOGGER.debug("Load all user by email");
         try {
             User applicationUser = findApplicationUserByEmail(email);
@@ -57,7 +57,15 @@ public class UserService implements IUserService {
             if (applicationUser.isBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), grantedAuthorities);
+            return new org.springframework.security.core.userdetails.User(
+                applicationUser.getEmail(),
+                applicationUser.getPassword(),
+                !applicationUser.isBlocked(),
+                true,
+                true,
+                true,
+                grantedAuthorities
+            );
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }

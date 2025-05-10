@@ -7,13 +7,16 @@ import { AuthService } from 'src/app/services/auth.service';
 @Injectable({
   providedIn: 'root',
 })
-export class PreventLoginAccessGuard implements CanActivate{
-    constructor(private authService: AuthService, private router: Router) {}
-    canActivate(): boolean {
-        if (this.authService.isLoggedIn()) {
-        this.router.navigate(['/']); 
-        return false;
-        }
-        return true;
+export class PreventLoginAccessGuard implements CanActivate {
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
+  canActivate(): boolean {
+    if (this.authService.isLoggedIn()) {
+      this.router.navigate(['/']);
+      return false;
     }
+    return true;
+  }
 }

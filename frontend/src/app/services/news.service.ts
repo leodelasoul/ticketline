@@ -1,18 +1,19 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {News} from '../dtos/news';
-import {Observable} from 'rxjs';
-import {Globals} from '../global/globals';
+import { News } from '../dtos/news';
+import { Observable } from 'rxjs';
+import { Globals } from '../global/globals';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NewsService {
-
   private NewsBaseUri: string = this.globals.backendUri + '/news';
 
-  constructor(private httpClient: HttpClient, private globals: Globals) {
-  }
+  constructor(
+    private httpClient: HttpClient,
+    private globals: Globals
+  ) {}
 
   /**
    * Loads all Newss from the backend

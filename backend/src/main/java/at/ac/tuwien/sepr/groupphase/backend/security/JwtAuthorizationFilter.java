@@ -1,13 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.security;
 
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,17 +34,31 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final SecurityProperties securityProperties;
+    private final UserService userService;
 
-    public JwtAuthorizationFilter(SecurityProperties securityProperties) {
+    public JwtAuthorizationFilter(SecurityProperties securityProperties, UserService userService) {
         this.securityProperties = securityProperties;
+        this.userService = userService;
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws IOException, ServletException {
+
+        if (request.getRequestURI().equals("/api/v1/user/blocked")) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         try {
             UsernamePasswordAuthenticationToken authToken = getAuthToken(request);
             if (authToken != null) {
+                if (isUserBlocked(authToken.getName())) {
+                    LOGGER.debug("Blocked user method call attempt: {}", authToken.getName());
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.getWriter().write("User account is blocked");
+                    return;
+                }
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }
         } catch (IllegalArgumentException | JwtException e) {
@@ -49,6 +68,16 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    private boolean isUserBlocked(String email) {
+        try {
+            User user = userService.findApplicationUserByEmail(email);
+            return user.isBlocked();
+        } catch (NotFoundException e) {
+            LOGGER.debug("User not found while checking blocked status: {}", email);
+            return false;
+        }
     }
 
     private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request)
@@ -64,9 +93,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
         byte[] signingKey = securityProperties.getJwtSecret().getBytes();
 
-        if (!token.startsWith("Bearer ")) {
-            throw new IllegalArgumentException("Token must start with 'Bearer'");
-        }
         Claims claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(signingKey)).build()
             .parseSignedClaims(token.replace(securityProperties.getAuthTokenPrefix(), ""))
             .getPayload();

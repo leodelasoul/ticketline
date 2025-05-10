@@ -1,18 +1,16 @@
-import {Component, OnInit} from '@angular/core';
-import {UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
-import {Router} from '@angular/router';
-import {AuthService} from '../../services/auth.service';
-import {AuthRequest} from '../../dtos/auth-request';
-
+import { Component, OnInit } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { AuthRequest } from '../../dtos/auth-request';
 
 @Component({
-    selector: 'app-login',
-    templateUrl: './login.component.html',
-    styleUrls: ['./login.component.scss'],
-    standalone: false
+  selector: 'app-login',
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
+  standalone: false,
 })
 export class LoginComponent implements OnInit {
-
   loginForm: UntypedFormGroup;
   // After first submission attempt, form validation will start
   submitted = false;
@@ -20,11 +18,15 @@ export class LoginComponent implements OnInit {
   error = false;
   errorMessage = '';
 
-  constructor(private formBuilder: UntypedFormBuilder, private authService: AuthService, private router: Router) {
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(8)]],
-      rememberEmail: [false]  
+      rememberEmail: [false],
     });
   }
 
@@ -41,7 +43,10 @@ export class LoginComponent implements OnInit {
         localStorage.removeItem('rememberedUsername');
       }
 
-      const authRequest: AuthRequest = new AuthRequest(this.loginForm.controls.username.value, this.loginForm.controls.password.value);
+      const authRequest: AuthRequest = new AuthRequest(
+        this.loginForm.controls.username.value,
+        this.loginForm.controls.password.value
+      );
       this.authenticateUser(authRequest);
     } else {
       console.log('Invalid input');
@@ -49,7 +54,8 @@ export class LoginComponent implements OnInit {
   }
 
   /**
-   * Send authentication data to the authService. If the authentication was successfully, the user will be forwarded to the message page
+   * Send authentication data to the authService. If the authentication was successfully,
+   * the user will be forwarded to the message page
    *
    * @param authRequest authentication data from the user login form
    */
@@ -69,11 +75,11 @@ export class LoginComponent implements OnInit {
         } else {
           this.errorMessage = error.error;
         }
-      }
+      },
     });
   }
 
-  forgotPassword(){
+  forgotPassword() {
     this.router.navigate(['/forgot-password']);
   }
 
@@ -89,9 +95,8 @@ export class LoginComponent implements OnInit {
     if (rememberedUsername) {
       this.loginForm.patchValue({
         username: rememberedUsername,
-        rememberEmail: true
+        rememberEmail: true,
       });
     }
   }
-
 }

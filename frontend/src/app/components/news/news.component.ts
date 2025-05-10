@@ -1,18 +1,17 @@
-import {ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren} from '@angular/core';
-import {NewsService} from '../../services/news.service';
-import {News} from '../../dtos/news';
-import {NgbModal, NgbPaginationConfig} from '@ng-bootstrap/ng-bootstrap';
-import {UntypedFormBuilder, NgForm} from '@angular/forms';
-import {AuthService} from '../../services/auth.service';
+import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
+import { NewsService } from '../../services/news.service';
+import { News } from '../../dtos/news';
+import { NgbModal, NgbPaginationConfig } from '@ng-bootstrap/ng-bootstrap';
+import { UntypedFormBuilder, NgForm } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
-    selector: 'app-news',
-    templateUrl: './news.component.html',
-    styleUrls: ['./news.component.scss'],
-    standalone: false
+  selector: 'app-news',
+  templateUrl: './news.component.html',
+  styleUrls: ['./news.component.scss'],
+  standalone: false,
 })
 export class NewsComponent implements OnInit {
-
   error = false;
   errorNews = '';
   // After first submission attempt, form validation will start
@@ -22,16 +21,17 @@ export class NewsComponent implements OnInit {
 
   private news: News[];
 
-  constructor(private newsService: NewsService,
-              private ngbPaginationConfig: NgbPaginationConfig,
-              private formBuilder: UntypedFormBuilder,
-              private cd: ChangeDetectorRef,
-              private authService: AuthService,
-              private modalService: NgbModal) {
-  }
+  constructor(
+    private newsService: NewsService,
+    private ngbPaginationConfig: NgbPaginationConfig,
+    private formBuilder: UntypedFormBuilder,
+    private cd: ChangeDetectorRef,
+    private authService: AuthService,
+    private modalService: NgbModal
+  ) {}
 
   ngOnInit() {
-    //this.loadNews();
+    this.loadNews();
   }
 
   /**
@@ -43,20 +43,10 @@ export class NewsComponent implements OnInit {
 
   openAddModal(newsAddModal: TemplateRef<any>) {
     this.currentNews = new News();
-    this.modalService.open(newsAddModal, {ariaLabelledBy: 'modal-basic-title'});
+    this.modalService.open(newsAddModal, { ariaLabelledBy: 'modal-basic-title' });
   }
 
-  openExistingNewsModal(id: number, newsAddModal: TemplateRef<any>) {
-    // this.newsService.getNewsById(id).subscribe({
-    //   next: res => {
-    //     this.currentNews = res;
-    //     this.modalService.open(newsAddModal, {ariaLabelledBy: 'modal-basic-title'});
-    //   },
-    //   error: err => {
-    //     this.defaultServiceErrorHandling(err);
-    //   }
-    // });
-  }
+  openExistingNewsModal(id: number, newsAddModal: TemplateRef<any>) {}
 
   /**
    * Starts form validation and builds a News dto for sending a creation request if the form is valid.
@@ -64,7 +54,6 @@ export class NewsComponent implements OnInit {
    */
   addNews(form) {
     this.submitted = true;
-
 
     if (form.valid) {
       this.currentNews.publishedAt = new Date().toISOString();
@@ -89,32 +78,12 @@ export class NewsComponent implements OnInit {
    *
    * @param News the News which should be created
    */
-  private createNews(News: News) {
-    // this.newsService.createNews(News).subscribe({
-    //     next: () => {
-    //       this.loadNews();
-    //     },
-    //     error: error => {
-    //       this.defaultServiceErrorHandling(error);
-    //     }
-    //   }
-    // );
-  }
+  private createNews(News: News) {}
 
   /**
    * Loads the specified page of News from the backend
    */
-  private loadNews() {
-    // this.newsService.getNews().subscribe({
-    //   next: (News: News[]) => {
-    //     this.news = News;
-    //   },
-    //   error: error => {
-    //     this.defaultServiceErrorHandling(error);
-    //   }
-    // });
-  }
-
+  private loadNews() {}
 
   private defaultServiceErrorHandling(error: any) {
     console.log(error);
@@ -130,5 +99,4 @@ export class NewsComponent implements OnInit {
     this.currentNews = new News();
     this.submitted = false;
   }
-
 }
