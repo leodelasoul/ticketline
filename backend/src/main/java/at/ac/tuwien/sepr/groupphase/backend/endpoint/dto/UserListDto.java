@@ -51,4 +51,11 @@ public class UserListDto {
     public void setDateOfBirth(LocalDate dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
     }
+
+    public boolean isBlocked() {
+        return blocked;
+    }
+    public boolean isAdmin() {
+        return admin;
+    }
 }

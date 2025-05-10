@@ -108,12 +108,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     /**
-     * Finds a user by email (returns Optional).
+     * Finds a user by email.
      *
      * @param email the email to search for
-     * @return Optional containing the user if found
+     * @return containing the user if found
      */
-    Optional<User> findByEmail(String email);
+    User findByEmail(String email);
 
     /**
      * Finds users by first name containing the given string (case-insensitive).

@@ -5,12 +5,14 @@ import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
+import { User } from '../dtos/user';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private authBaseUri: string = this.globals.backendUri + '/authentication';
+  public loggedInUser: User;
 
   constructor(
     private httpClient: HttpClient,

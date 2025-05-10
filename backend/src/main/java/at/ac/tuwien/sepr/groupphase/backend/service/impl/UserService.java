@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService implements IUserService {
@@ -111,17 +113,27 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public boolean isBlocked(Long id) {
-        return userRepository.findById(id)
-            .map(User::isBlocked)
-            .orElseGet(() -> {
-                LOGGER.warn("User with ID {} not found when checking blocked status", id);
-                return false;
-            });
+    public boolean isBlocked(String email) {
+        User user = userRepository.findUserByEmail(email);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        }
+        return userRepository.findByEmail(email).isBlocked();
+    }
+
+    @Override
+    public UserDetailDto getByEmail(String email) {
+        LOGGER.debug("Find user by email");
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        }
+        return this.userMapper.toUserDetailDto(user);
     }
 
     @Override
     public List<UserListDto> getAllUsers() {
+        LOGGER.debug("Get all users");
         return this.userRepository.findAll().stream().map(this.userMapper::toUserListDto).toList();
     }
 }

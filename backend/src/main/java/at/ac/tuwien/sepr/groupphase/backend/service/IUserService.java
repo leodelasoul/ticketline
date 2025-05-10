@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
@@ -57,10 +58,18 @@ public interface IUserService extends UserDetailsService {
     /**
      * checks if a user with valid JWT is blocked and restrains it from interacting with the system.
      *
-     * @param id userId
+     * @param email the users email
      * @return the current block status
      */
-    boolean isBlocked(Long id);
+    boolean isBlocked(String email);
+
+    /**
+     * gets a user by email.
+     *
+     * @param email
+     * @return
+     */
+    UserDetailDto getByEmail(String email);
 
     /**
      * return all user for admin.

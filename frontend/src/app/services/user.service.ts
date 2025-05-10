@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
 import { AuthService } from './auth.service';
+import { UserDetailDto } from '../dtos/user';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,14 @@ export class UserService {
   ) {}
 
   getUserBlocked(): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.userBaseUri + '/blocked?userId=' + 1);
+    return this.httpClient.get<boolean>(this.userBaseUri + '/blocked?email=' + localStorage.getItem('userEmail'));
+  }
+
+  getById(id: number): Observable<UserDetailDto> {
+    return this.httpClient.get<UserDetailDto>(`${this.userBaseUri}/${id}`);
+  }
+
+  getByEmail(email: string): Observable<UserDetailDto> {
+    return this.httpClient.get<UserDetailDto>(`${this.userBaseUri}?email=${email}`);
   }
 }

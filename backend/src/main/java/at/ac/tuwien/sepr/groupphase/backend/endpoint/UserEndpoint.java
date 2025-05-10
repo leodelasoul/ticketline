@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import org.slf4j.Logger;
@@ -33,13 +34,26 @@ public class UserEndpoint {
      * REST endpoint to check whether a user is blocked.
      * http://localhost:8080/api/v1/user/blocked?userId=1 example
      *
-     * @param userId the ID of the user to check
+     * @param email the email of the user to be checked
      * @return true if the user is blocked, false otherwise
      */
     @GetMapping("/blocked")
-    public ResponseEntity<Boolean> isUserBlocked(@RequestParam("userId") Long userId) {
-        boolean blocked = userService.isBlocked(userId);
+    public ResponseEntity<Boolean> isUserBlocked(@RequestParam("email") String email) {
+        boolean blocked = userService.isBlocked(email);
         return ResponseEntity.ok(blocked);
+    }
+
+    /**
+     * REST endpoint to check whether a user is blocked.
+     * http://localhost:8080/api/v1/user?=abc@mail.com example
+     *
+     * @param email the email of the user to be checked
+     * @return A user with detail info
+     */
+    @GetMapping("/")
+    public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
+        UserDetailDto user = userService.getByEmail(email);
+        return ResponseEntity.ok(user);
     }
 
 
@@ -51,6 +65,7 @@ public class UserEndpoint {
     @GetMapping()
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserListDto>> getUsers() {
+        LOGGER.info("GET " + "/api/v1/user");
         List<UserListDto> users = userService.getAllUsers();
         return ResponseEntity.ok(users);
     }
