@@ -35,5 +35,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     Reservation save(Reservation reservation);
 
-    List<Reservation> findReservationsByPerformanceAndSeat(Performance performance, Seat seat);
+
+    List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);
 }

@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,27 +8,23 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
 @Table(name = "invoices")
-@UniqueOrder
 public class Invoice {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, name = "creation_date")
-    @NotNull(message = "Creation date can't be blank")
     private LocalDateTime creationDate;
 
 
     @OneToOne
     @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)
-    @NotNull(message = "Order can't be null")
     private Order order;
 
     //Setters and getters

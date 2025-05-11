@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
@@ -12,19 +13,19 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 @Component
-public class UniquePerformanceSeatWhenActiveStatusValidator implements ConstraintValidator<UniquePerformanceSeatWhenActiveStatus, Reservation> {
+public class UniquePerformanceSeatWhenActiveStatusValidator implements ConstraintValidator<UniquePerformanceSeatWhenActiveStatus, ReservationMinimalDto> {
     @Autowired
     private ReservationRepository reservationRepository;
 
     @Override
-    public boolean isValid(Reservation reservation, ConstraintValidatorContext context) {
+    public boolean isValid(ReservationMinimalDto reservation, ConstraintValidatorContext context) {
         if (reservation == null) {
             return true;
         }
         if (reservationRepository == null) {
             return true;
         }
-        List<Reservation> reservations = reservationRepository.findReservationsByPerformanceAndSeat(reservation.getPerformance(), reservation.getSeat());
+        List<Reservation> reservations = reservationRepository.findReservationsByPerformanceIdAndSeatId(reservation.getPerformanceId(), reservation.getSeatId());
         if (reservations.isEmpty()) {
             return true;
         }
