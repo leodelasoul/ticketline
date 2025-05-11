@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentStage;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.OrderOnlyWhenBoughtOrCacelled;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,9 +21,6 @@ import java.util.Objects;
 @Table(name = "reservations", uniqueConstraints = {
     @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})
 })
-@OrderOnlyWhenBoughtOrCacelled
-@ConsistentStage
-@UniquePerformanceSeatWhenActiveStatus
 public class Reservation {
 
     @Id
@@ -35,7 +29,6 @@ public class Reservation {
 
     @Column(nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
-    @NotNull(message = "reservation status can't be null")
     private ReservationStatus status;
 
     @Column(nullable = false, name = "number")
@@ -45,12 +38,10 @@ public class Reservation {
 
     @ManyToOne
     @JoinColumn(name = "performance_id", referencedColumnName = "id", nullable = false)
-    @NotNull(message = "performance can't be null")
     private Performance performance;
 
     @ManyToOne
     @JoinColumn(name = "seat_id", referencedColumnName = "id", nullable = false)
-    @NotNull(message = "seat can't be null")
     private Seat seat;
 
     @ManyToOne
