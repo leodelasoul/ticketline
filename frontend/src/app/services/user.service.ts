@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Globals } from '../global/globals';
 import { AuthService } from './auth.service';
-import { UserDetailDto } from '../dtos/user';
+import { UserCreateDto, UserDetailDto, UserVerificationDto } from '../dtos/user';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +27,10 @@ export class UserService {
   }
 
   getByEmail(email: string): Observable<UserDetailDto> {
-    return this.httpClient.get<UserDetailDto>(`${this.userBaseUri}?email=${email}`);
+    return this.httpClient.get<UserDetailDto>(`${this.userBaseUri}/find?email=${email}`);
+  }
+
+  createtUserVerification(user: UserVerificationDto): Observable<UserVerificationDto> {
+    return this.httpClient.post<UserVerificationDto>(`${this.userBaseUri}/verification`, user);
   }
 }

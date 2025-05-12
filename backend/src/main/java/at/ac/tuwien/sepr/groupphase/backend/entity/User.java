@@ -131,9 +131,8 @@ public class User {
     public User() {
     }
 
-    public User(Long id, String email, String password, Boolean admin, String firstName,
+    public User(String email, String password, Boolean admin, String firstName,
                 String lastName, LocalDate dateOfBirth, Boolean blocked) {
-        this.id = id;
         this.email = email;
         this.password = password;
         this.admin = admin;
@@ -175,7 +174,7 @@ public class User {
             + '}';
     }
 
-    //Builder definition
+    //Builder definition, for datagen purpose ?
     public static final class UserBuilder {
         private Long id;
         private String email;

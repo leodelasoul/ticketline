@@ -4,12 +4,20 @@ import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
 import { AuthGuard } from './guards/auth.guard';
 import { NewsComponent } from './components/news/news.component';
-import { PreventLoginAccessGuard } from './guards/guards/prevent-login-access.guard';
+import { PreventLoginAccessGuard } from './guards/prevent-login-access.guard';
+import { UserComponent } from './components/user/user.component';
+import { AdminGuard } from './guards/admin.guard';
+import { UserCreateEditMode } from './enums/user.enum';
+import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
+  { path: 'user', canActivate: mapToCanActivate([AdminGuard]), component: UserComponent },
+  { path: 'create', canActivate: mapToCanActivate([AdminGuard]), component: UserCreateEditComponent, data: { mode: UserCreateEditMode.CREATE } },
+  { path: 'edit/:id', canActivate: mapToCanActivate([AdminGuard]), component: UserCreateEditComponent, data: { mode: UserCreateEditMode.EDIT } },
+  { path: 'register', component: UserCreateEditComponent, data: { mode: UserCreateEditMode.REGISTER } },
 ];
 
 @NgModule({

@@ -1,0 +1,20 @@
+    /* Make date picker calendar match width of parent column */
+    .datepicker-input::-webkit-calendar-picker-indicator {
+        position: absolute;
+        right: 10px;
+        cursor: pointer;
+    }
+    
+    .datepicker-input {
+        position: relative;
+    }
+    
+    /* This forces browsers to show the full-width calendar */
+    input[type="date"]::-webkit-datetime-edit {
+        width: 100%;
+    }
+    
+    /* Ensure the date input takes full width of its container */
+    input[type="date"].form-control {
+        width: 100%;
+    }

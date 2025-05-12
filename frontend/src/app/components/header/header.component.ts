@@ -5,6 +5,7 @@ import { UserService } from 'src/app/services/user.service';
 import { NavigationEnd, Router } from '@angular/router';
 import { User, UserDetailDto } from 'src/app/dtos/user';
 import { EMPTY, filter, switchMap } from 'rxjs';
+import { tap } from 'lodash';
 
 @Component({
   selector: 'app-header',
@@ -13,7 +14,6 @@ import { EMPTY, filter, switchMap } from 'rxjs';
   standalone: false,
 })
 export class HeaderComponent implements OnInit {
-  currentUrl: string;
   currentUser: UserDetailDto;
 
   constructor(
@@ -50,7 +50,14 @@ export class HeaderComponent implements OnInit {
           )
           .subscribe({
             next: user => (this.currentUser = user),
-            error: err => console.error('Error fetching user details:', err),
+            error: () => {
+              this.authService.logoutUser();
+              this.router.navigate(['/login']);
+              this.toastr.error('Your account is blocked. Please contact support.', 'Error', {
+                enableHtml: true,
+                timeOut: 10000,
+              });
+            }
           });
       });
   }

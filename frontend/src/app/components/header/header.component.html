@@ -34,7 +34,7 @@
           <a
             class="nav-link"
             *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'"
-            routerLink="/news"
+            routerLink="/user"
             routerLinkActive="active"
             ><div class="btn btn-primary">Users</div></a
           >

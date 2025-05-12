@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -77,4 +79,16 @@ public interface IUserService extends UserDetailsService {
      * @return a list of all users.
      */
     List<UserListDto> getAllUsers();
+
+
+
+
+    UserRegisterDto createVerificationCode(UserCreateDto userCreateDto);
+
+    /**
+     * verifies a code that contains all user data to create
+     *
+     */
+    UserDetailDto verify(String verificationCode);
+
 }

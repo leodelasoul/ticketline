@@ -1,5 +1,5 @@
 export interface User {
-  id: number;
+  id?: number;
   admin: boolean;
   blocked: boolean;
   email: string;
@@ -23,6 +23,13 @@ export interface UserCreateDto {
   firstName: string;
   lastName: string;
   password: string;
+}
+
+export interface UserVerificationDto {
+  email: string;
+  firstName: string;
+  lastName: string;
+  verificationCode: string;
 }
 
 export interface UserDetailDto {

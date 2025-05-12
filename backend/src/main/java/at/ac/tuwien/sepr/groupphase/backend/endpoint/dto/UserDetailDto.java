@@ -25,4 +25,28 @@ public class UserDetailDto {
         this.blocked = blocked;
         this.admin = admin;
     }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public boolean isAdmin() {
+        return admin;
+    }
+    public String getFirstName() {
+        return firstName;
+    }
+    public String getLastName() {
+        return lastName;
+    }
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+    public boolean isBlocked() {
+        return blocked;
+    }
 }

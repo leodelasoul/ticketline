@@ -14,18 +14,22 @@ import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, NewsComponent],
+  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, NewsComponent, UserCreateEditComponent],
   bootstrap: [AppComponent],
   imports: [
+    BrowserModule,
+    FormsModule,
     BrowserAnimationsModule,
     CommonModule,
     BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule,
+    RouterLink,
     ToastrModule.forRoot({
       enableHtml: true,
       timeOut: 3000,

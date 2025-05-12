@@ -1,13 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
+import at.ac.tuwien.sepr.groupphase.backend.security.Cryptography;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import org.slf4j.Logger;
@@ -24,7 +30,7 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 
 @Service
 public class UserService implements IUserService {
@@ -35,13 +41,16 @@ public class UserService implements IUserService {
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
     private int loginAttempts = 0;
+    private VerificationCodeRepository verificationCodeRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
+                       UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
+        this.verificationCodeRepository = verificationCodeRepository;
     }
 
     @Override
@@ -131,9 +140,52 @@ public class UserService implements IUserService {
         return this.userMapper.toUserDetailDto(user);
     }
 
+
+
     @Override
     public List<UserListDto> getAllUsers() {
         LOGGER.debug("Get all users");
         return this.userRepository.findAll().stream().map(this.userMapper::toUserListDto).toList();
     }
+
+
+    private UserDetailDto createUser(UserCreateDto userCreateDto) {
+        LOGGER.debug("Create a new user with {}", userCreateDto.getEmail());
+        return this.userMapper.toUserDetailDto(this.userRepository.save(this.userMapper.toUserEntity(userCreateDto)));
+    }
+
+    @Override
+    public UserRegisterDto createVerificationCode(UserCreateDto userCreateDto) {
+        LOGGER.debug("Create a new verification code for user with {}", userCreateDto.toString());
+        String encryptedUserData = "";
+        try {
+             encryptedUserData =  Cryptography.encrypt(userCreateDto.toString());
+        }catch (Exception e) {
+            LOGGER.error("Could not encrypt user data", e);
+        }
+        verificationCodeRepository.save(new VerificationCode(encryptedUserData));
+        return this.userMapper.toUserRegisterDto(userCreateDto,encryptedUserData);
+    }
+
+    @Override
+    public UserDetailDto verify(String verificationCode){
+        if(verificationCode != null) {
+            String userDataDecrypted = "";
+            try {
+                userDataDecrypted = Cryptography.decrypt(verificationCode);
+            }catch (Exception e) {
+                LOGGER.error("Could not decrypt user data", e);
+            }
+            //this.verificationCodeRepository.findById(UUID)
+            if(true){
+                UserCreateDto userDto = UserCreateDto.fromString(userDataDecrypted);
+                return this.createUser(userDto);
+            }
+
+        } else {
+            throw new UserCreateVerificationException("Verification code is null");
+        }
+        return null;
+    }
+
 }

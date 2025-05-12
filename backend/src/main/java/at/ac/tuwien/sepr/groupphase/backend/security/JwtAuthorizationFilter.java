@@ -44,12 +44,6 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws IOException, ServletException {
-
-        if (request.getRequestURI().equals("/api/v1/user/blocked")) {
-            chain.doFilter(request, response);
-            return;
-        }
-
         try {
             UsernamePasswordAuthenticationToken authToken = getAuthToken(request);
             if (authToken != null) {
