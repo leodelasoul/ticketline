@@ -14,9 +14,18 @@ import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, NewsComponent],
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent,
+    HomeComponent,
+    LoginComponent,
+    NewsComponent,
+    NewsDetailComponent,
+  ],
   bootstrap: [AppComponent],
   imports: [
     BrowserAnimationsModule,

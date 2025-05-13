@@ -4,6 +4,7 @@ import { News } from '../../dtos/news';
 import { NgbModal, NgbPaginationConfig } from '@ng-bootstrap/ng-bootstrap';
 import { UntypedFormBuilder, NgForm } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { NewsDetail } from '../../dtos/news-detail';
 
 @Component({
   selector: 'app-news',
@@ -20,6 +21,9 @@ export class NewsComponent implements OnInit {
   currentNews: News;
 
   private news: News[] = [];
+  private newsRows: News[][] = [];
+
+  expandedNews: NewsDetail | null = null;
 
   constructor(
     private newsService: NewsService,
@@ -46,7 +50,18 @@ export class NewsComponent implements OnInit {
     this.modalService.open(newsAddModal, { ariaLabelledBy: 'modal-basic-title' });
   }
 
-  openExistingNewsModal(id: number, newsAddModal: TemplateRef<any>) {}
+  openExistingNewsModal(id: number) {
+    const prevId = this.expandedNews?.id;
+    this.newsService.getNewsDetail(id).subscribe({
+      next: detail => {
+        if (prevId != null && prevId !== detail.id) {
+          this.news = this.news.filter(news => news.id !== prevId);
+        }
+        this.expandedNews = detail;
+      },
+      error: err => this.defaultServiceErrorHandling(err),
+    });
+  }
 
   /**
    * Starts form validation and builds a News dto for sending a creation request if the form is valid.
@@ -76,7 +91,7 @@ export class NewsComponent implements OnInit {
   /**
    * Sends News creation request
    *
-   * @param News the News which should be created
+   * @param News the News, which should be created
    */
   private createNews(News: News) {}
 
@@ -88,10 +103,10 @@ export class NewsComponent implements OnInit {
       next: (allNews: News[]) => {
         // sort newest first, then keep only 10
         this.news = allNews
-          .filter(news => new Date(news.publishDate).getTime() >= Date.now())
+          .filter(news => this.parseDMY(news.publishDate).getTime() >= Date.now())
           .sort((a, b) => {
-            const timeA = new Date(a.publishDate).getTime();
-            const timeB = new Date(b.publishDate).getTime();
+            const timeA = this.parseDMY(a.publishDate).getTime();
+            const timeB = this.parseDMY(b.publishDate).getTime();
             if (timeA !== timeB) {
               return timeA - timeB;
             }
@@ -119,5 +134,49 @@ export class NewsComponent implements OnInit {
   private clearForm() {
     this.currentNews = new News();
     this.submitted = false;
+  }
+  /** Helper to split an array into chunks of `size`. */
+  private chunk<T>(arr: T[], size: number): T[][] {
+    const chunks: T[][] = [];
+    for (let i = 0; i < arr.length; i += size) {
+      chunks.push(arr.slice(i, i + size));
+    }
+    return chunks;
+  }
+
+  /**
+   * Returns an array of “rows” where each row is either:
+   *   • { expanded: NewsDetail } → a full-width expanded card
+   *   • { items: News[] } → up to three normal cards
+   *
+   * The expanded card is injected at floor(originalIndex/3).
+   */
+  get layoutRows(): Array<{ expanded?: NewsDetail; items?: News[] }> {
+    const all = this.news;
+    // no expansion → just chunk into normal rows
+    if (!this.expandedNews) {
+      return this.chunk(all, 3).map(items => ({ items }));
+    }
+
+    // remove the expanded item and re-chunk
+    const expId = this.expandedNews.id;
+    const originalIndex = all.findIndex(n => n.id === expId);
+    const plain = all.filter(n => n.id !== expId);
+    const chunks = this.chunk(plain, 3);
+    const expRow = Math.floor(originalIndex / 3);
+
+    const layout: Array<{ expanded?: NewsDetail; items?: News[] }> = [];
+    for (let i = 0; i < chunks.length; i++) {
+      if (i === expRow) {
+        layout.push({ expanded: this.expandedNews });
+      }
+      layout.push({ items: chunks[i] });
+    }
+    return layout;
+  }
+
+  private parseDMY(s: string): Date {
+    const [d, m, y] = s.split('/').map(Number);
+    return new Date(y, m - 1, d);
   }
 }
