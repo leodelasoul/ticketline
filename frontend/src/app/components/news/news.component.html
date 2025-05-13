@@ -7,119 +7,32 @@
 
 <div class="mt-4 container">
   <div class="row p-2 mb-4">
-    <button (click)="openAddModal(newsAddModal)" *ngIf="isAdmin()" class="btn btn-secondary btn-sm mr-4" type="button">
-      Add News
-    </button>
+    <ng-container *ngFor="let row of layoutRows">
+      <app-news-detail *ngIf="row.expanded" [newsDetail]="row.expanded"> </app-news-detail>
 
-    <div class="row align-items-center">
-      <div *ngFor="let news of getNews()" class="col-4 mb-4">
-        <div class="card">
-          <img *ngIf="news.image" [src]="news.image" alt="News image" class="card-img-top" />
-
-          <div class="card-body d-flex flex-column">
-            <h5 class="card-title">{{ news.title }}</h5>
-            <h6 class="card-subtitle mb-2 text-muted">
-              {{ news.publishDate | date: 'dd/MM/yyyy' }}
-            </h6>
-            <p class="card-text">{{ news.summary }}</p>
-
-            <button
-              (click)="openExistingNewsModal(news.id, newsAddModal)"
-              *ngIf="isAdmin()"
-              class="mt-auto btn btn-primary btn-sm"
-            >
-              Details
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <ng-template #newsAddModal let-modal>
-      <div class="modal-header">
-        <h5 class="modal-title">News</h5>
-        <button (click)="modal.dismiss('X')" aria-label="Close" class="close" type="button">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form #newsForm="ngForm" (ngSubmit)="addNews(newsForm)">
-          <div class="form-group">
-            <label for="inputTitle">Title</label>
-            <input
-              [(ngModel)]="currentNews.title"
-              [readOnly]="currentNews.id"
-              aria-describedby="titleHelp"
-              class="form-control"
-              id="inputTitle"
-              name="title"
-              placeholder="Enter title"
-              required
-              type="text"
-            />
-            <div *ngIf="submitted && newsForm.controls.title.errors" class="error">
-              <small *ngIf="newsForm.controls.title.errors.required" class="form-text text-warning"
-                >Your title is required!
-              </small>
+      <div *ngIf="row.items" class="row align-items-center p-2 mb-4">
+        <ng-container *ngFor="let news of row.items">
+          <div class="col-4 mb-4">
+            <div class="card">
+              <img *ngIf="news.image" [src]="news.image" class="card-img-top" />
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ news.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">
+                  {{ news.publishDate }}
+                </h6>
+                <p class="card-text">{{ news.summary }}</p>
+                <button
+                  *ngIf="isAdmin()"
+                  (click)="openExistingNewsModal(news.id)"
+                  class="mt-auto btn btn-primary btn-sm"
+                >
+                  Details
+                </button>
+              </div>
             </div>
           </div>
-
-          <div class="form-group">
-            <label for="inputSummary">Summary</label>
-            <textarea
-              [(ngModel)]="currentNews.summary"
-              [readOnly]="currentNews.id"
-              aria-describedby="summaryHelp"
-              class="form-control"
-              id="inputSummary"
-              name="summary"
-              placeholder="Enter summary"
-              required
-              rows="3"
-            ></textarea>
-            <div *ngIf="submitted && newsForm.controls.summary.errors" class="error">
-              <small *ngIf="newsForm.controls.summary.errors.required" class="form-text text-warning"
-                >Your summary is required!
-              </small>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="inputText">Article</label>
-            <textarea
-              [(ngModel)]="currentNews.article"
-              [readOnly]="currentNews.id"
-              aria-describedby="textHelp"
-              class="form-control"
-              id="inputText"
-              name="text"
-              placeholder="Enter text"
-              required
-              rows="6"
-            ></textarea>
-            <div *ngIf="submitted && newsForm.controls.text.errors" class="error">
-              <small *ngIf="newsForm.controls.text.errors.required" class="form-text text-warning"
-                >Your text is required!
-              </small>
-            </div>
-          </div>
-
-          <button
-            (click)="addNews(newsForm)"
-            *ngIf="!currentNews.id"
-            class="btn btn-success float-right"
-            id="add-msg"
-            type="button"
-          >
-            Add news
-          </button>
-        </form>
+        </ng-container>
       </div>
-      <div class="modal-footer">
-        <button (click)="modal.dismiss('close')" class="btn btn-secondary" id="close-modal-btn" type="button">
-          Close
-        </button>
-      </div>
-    </ng-template>
+    </ng-container>
   </div>
 </div>

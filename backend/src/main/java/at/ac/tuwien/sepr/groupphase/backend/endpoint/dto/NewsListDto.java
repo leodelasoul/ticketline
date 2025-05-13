@@ -1,17 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class NewsListDto {
     private Long id;
     private String title;
     private String summary;
-    private LocalDateTime publishDate;
+    private LocalDate publishDate;
     private String image;
 
     public NewsListDto() { }
 
-    public NewsListDto(Long id, String title, String summary, LocalDateTime publishDate, String image) {
+    public NewsListDto(Long id, String title, String summary, LocalDate publishDate, String image) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -35,7 +36,7 @@ public class NewsListDto {
         return title;
     }
 
-    public LocalDateTime getPublishDate() {
+    public LocalDate getPublishDate() {
         return publishDate;
     }
 
@@ -47,7 +48,7 @@ public class NewsListDto {
         this.image = image;
     }
 
-    public void setPublishDate(LocalDateTime publishDate) {
+    public void setPublishDate(LocalDate publishDate) {
         this.publishDate = publishDate;
     }
 

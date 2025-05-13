@@ -7,8 +7,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -21,8 +24,9 @@ class UpcomingNewsTest {
     @Test
     @DisplayName("Empty DB → findTop10… returns empty list")
     void returnsEmptyListWhenNoNewsExist() {
+        Pageable limit10 = PageRequest.of(0, 10);
         List<News> newsList =
-            newsRepository.findTop10ByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now());
+            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDate.now(), limit10);
 
         assertThat(newsList).isEmpty();
     }
@@ -30,12 +34,13 @@ class UpcomingNewsTest {
     @Test
     @DisplayName("Only news with publishDate ≥ now are returned")
     void returnsOnlyNewsAfterNow() {
+        Pageable limit10 = PageRequest.of(0, 10);
         // older than now → should be filtered out
         // the given dates are increased by a day to simulate the "past" news to be old
-        LocalDateTime base = LocalDateTime.now();
+        LocalDate base = LocalDate.now();
 
-        LocalDateTime oldDate = base.plusDays(1);
-        LocalDateTime newDate = base.plusDays(3);
+        LocalDate oldDate = base.plusDays(1);
+        LocalDate newDate = base.plusDays(3);
 
         News past = News.NewsBuilder.aNews()
             .withTitle("Old News")
@@ -54,10 +59,10 @@ class UpcomingNewsTest {
             .build();
         newsRepository.save(future);
 
-        LocalDateTime simulatedNow = LocalDateTime.now().plusDays(2);
+        LocalDate simulatedNow = LocalDate.now().plusDays(2);
 
         List<News> newsList =
-            newsRepository.findTop10ByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(simulatedNow);
+            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(simulatedNow, limit10);
 
         assertThat(newsList)
             .hasSize(1)
@@ -68,7 +73,8 @@ class UpcomingNewsTest {
     @Test
     @DisplayName("Sorting: by publishDate, then by title when dates are equal")
     void returnsNewsSortedByDateAndTitle() {
-        LocalDateTime sameDate = LocalDateTime.now().plusDays(2);
+        Pageable limit10 = PageRequest.of(0, 10);
+        LocalDate sameDate = LocalDate.now().plusDays(2);
 
         News bNews = News.NewsBuilder.aNews()
             .withTitle("B Title")
@@ -87,7 +93,7 @@ class UpcomingNewsTest {
         newsRepository.save(aNews);
 
         List<News> newsList =
-            newsRepository.findTop10ByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now());
+            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDate.now(), limit10);
 
         assertThat(newsList)
             .hasSize(2)
@@ -97,7 +103,8 @@ class UpcomingNewsTest {
     @Test
     @DisplayName("Limiting results to 10 items")
     void returnsAtMostTenResults() {
-        LocalDateTime base = LocalDateTime.now().plusDays(1);
+        Pageable limit10 = PageRequest.of(0, 10);
+        LocalDate base = LocalDate.now().plusDays(1);
 
         // create 15 future items on consecutive days
         for (int i = 0; i < 15; i++) {
@@ -111,7 +118,7 @@ class UpcomingNewsTest {
         }
 
         List<News> newsList =
-            newsRepository.findTop10ByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now());
+            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDate.now(), limit10);
 
         assertThat(newsList)
             .hasSize(10)

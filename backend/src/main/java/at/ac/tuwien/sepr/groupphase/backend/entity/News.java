@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
@@ -40,7 +40,7 @@ public class News {
     @Column(nullable = false, name = "publish_date")
     @FutureOrPresent(message = "News date can't be in the past")
     @NotNull(message = "News date can't be null")
-    private LocalDateTime publishDate;
+    private LocalDate publishDate;
 
     @Column(nullable = false, length = MAXARTICLELENGHT)
     @Size(max = MAXARTICLELENGHT, message = "News article can't exceed " + MAXSUMMARYLENGHT + " characters")
@@ -80,11 +80,11 @@ public class News {
         this.summary = summary;
     }
 
-    public LocalDateTime getPublishDate() {
+    public LocalDate getPublishDate() {
         return publishDate;
     }
 
-    public void setPublishDate(LocalDateTime publishDate) {
+    public void setPublishDate(LocalDate publishDate) {
         this.publishDate = publishDate;
     }
 
@@ -116,7 +116,7 @@ public class News {
     public News() {
     }
 
-    public News(Long id, String title, String summary, LocalDateTime publishDate, String article, byte[] image, Event event) {
+    public News(Long id, String title, String summary, LocalDate publishDate, String article, byte[] image, Event event) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -161,7 +161,7 @@ public class News {
         private Long id;
         private String title;
         private String summary;
-        private LocalDateTime publishDate;
+        private LocalDate publishDate;
         private String article;
         private byte[] image;
         private Event event;
@@ -188,7 +188,7 @@ public class News {
             return this;
         }
 
-        public NewsBuilder withPublishDate(LocalDateTime publishDate) {
+        public NewsBuilder withPublishDate(LocalDate publishDate) {
             this.publishDate = publishDate;
             return this;
         }
