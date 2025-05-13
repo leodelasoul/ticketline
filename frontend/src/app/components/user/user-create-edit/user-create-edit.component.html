@@ -37,13 +37,19 @@
           <div class="col-md-6">
             <div class="form-group">
               <label class="font-weight-bold">Email</label>
-              <input type="text" class="form-control" placeholder="Enter email" />
+              <input type="text" class="form-control" placeholder="Enter email" [(ngModel)]="user.email" name="email" />
             </div>
           </div>
           <div class="col-md-6">
             <div class="form-group">
               <label class="font-weight-bold">Date of Birth</label>
-              <input type="date" class="form-control datepicker-input" placeholder="DD/MM/YYYY" />
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="user.dateOfBirth"
+                name="dateOfBirth"
+                placeholder="DD/MM/YYYY"
+              />
             </div>
           </div>
         </div>
@@ -52,13 +58,27 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label class="font-weight-bold">Password</label>
-                <input type="text" class="form-control" placeholder="Password" />
+                <input
+                  type="text"
+                  type="text"
+                  class="form-control"
+                  placeholder="Enter password"
+                  [(ngModel)]="user.password"
+                  name="password"
+                />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
                 <label class="font-weight-bold">Repeat Password</label>
-                <input type="text" class="form-control" placeholder="Password" />
+                <input
+                  type="text"
+                  type="text"
+                  class="form-control"
+                  placeholder="Enter password"
+                  [(ngModel)]="user.password"
+                  name="password"
+                />
               </div>
             </div>
           </div>

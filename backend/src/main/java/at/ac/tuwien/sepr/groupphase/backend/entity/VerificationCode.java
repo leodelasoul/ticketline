@@ -2,10 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
@@ -16,14 +13,14 @@ public class VerificationCode {
     @UuidGenerator(style = UuidGenerator.Style.TIME)
     private UUID uuid;
     @Column(nullable = false)
-    private String verificationCode;
+    private String userData;
 
     // Required no-arg constructor
     public VerificationCode() {}
 
     // Convenience constructor
     public VerificationCode(String verificationCode) {
-        this.verificationCode = verificationCode;
+        this.userData = verificationCode;
     }
 
     // Accessors
@@ -31,12 +28,12 @@ public class VerificationCode {
         return uuid;
     }
 
-    public String getVerificationCode() {
-        return verificationCode;
+    public String getUserData() {
+        return userData;
     }
 
-    public void setVerificationCode(String verificationCode) {
-        this.verificationCode = verificationCode;
+    public void setUserData(String verificationCode) {
+        this.userData = verificationCode;
     }
 }
 

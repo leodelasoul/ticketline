@@ -13,19 +13,30 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
+import { V } from '@angular/router/router_module.d-6zbCxc1T';
+import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 
 @NgModule({
-  declarations: [AppComponent, HeaderComponent, FooterComponent, HomeComponent, LoginComponent, NewsComponent, UserCreateEditComponent],
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent,
+    HomeComponent,
+    LoginComponent,
+    NewsComponent,
+    UserCreateEditComponent,
+    VerificationSuccessComponent,
+  ],
+
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,
     FormsModule,
     BrowserAnimationsModule,
     CommonModule,
-    BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
@@ -37,6 +48,6 @@ import { UserCreateEditComponent } from './components/user/user-create-edit/user
       preventDuplicates: true,
     }),
   ],
-  providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
+  providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })
 export class AppModule {}

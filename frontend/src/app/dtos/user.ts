@@ -6,6 +6,7 @@ export interface User {
   firstName: string;
   lastName: string;
   password?: string;
+  dateOfBirth: string;
 }
 
 export interface UserListDto {
@@ -22,14 +23,16 @@ export interface UserCreateDto {
   email: string;
   firstName: string;
   lastName: string;
-  password: string;
+  password?: string;
+  dateOfBirth: string;
 }
 
-export interface UserVerificationDto {
+export interface UserRegisterDto {
   email: string;
   firstName: string;
   lastName: string;
   verificationCode: string;
+  password: string;
 }
 
 export interface UserDetailDto {
@@ -39,6 +42,7 @@ export interface UserDetailDto {
   email: string;
   firstName: string;
   lastName: string;
+  dateOfBirth: string;
 }
 
 export interface UserUpdateDto extends UserDetailDto {

@@ -27,7 +27,7 @@ export class HeaderComponent implements OnInit {
     this.router.events
       .pipe(
         filter(event => event instanceof NavigationEnd),
-        filter(() => !['/login', '/register'].includes(this.router.url))
+        filter(() => !['/login', '/register', '/verification-success'].includes(this.router.url))
       )
       .subscribe(() => {
         this.userService
@@ -53,11 +53,11 @@ export class HeaderComponent implements OnInit {
             error: () => {
               this.authService.logoutUser();
               this.router.navigate(['/login']);
-              this.toastr.error('Your account is blocked. Please contact support.', 'Error', {
+              this.toastr.error('You have been logged', 'Error', {
                 enableHtml: true,
                 timeOut: 10000,
               });
-            }
+            },
           });
       });
   }

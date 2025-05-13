@@ -68,8 +68,8 @@ public interface IUserService extends UserDetailsService {
     /**
      * gets a user by email.
      *
-     * @param email
-     * @return
+     * @param email user email
+     * @return the associated user
      */
     UserDetailDto getByEmail(String email);
 
@@ -81,13 +81,20 @@ public interface IUserService extends UserDetailsService {
     List<UserListDto> getAllUsers();
 
 
-
-
+    /**
+     * creates a new verification code in verificationcode table and sends a reponse
+     * with thw all necessary data for the user to verify via email.
+     *
+     * @param userCreateDto the user data
+     * @return user register data with a verificationcode
+     */
     UserRegisterDto createVerificationCode(UserCreateDto userCreateDto);
 
     /**
-     * verifies a code that contains all user data to create
+     * verifies a code that contains all user data to create.
      *
+     * @param verificationCode a uuid that refernces the verificationcode table
+     * @return the associated user created with this code
      */
     UserDetailDto verify(String verificationCode);
 

@@ -1,26 +1,34 @@
 package at.ac.tuwien.sepr.groupphase.backend.security;
 
-import org.springframework.stereotype.Component;
-
 import javax.crypto.Cipher;
+import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
 
 public class Cryptography {
 
-    private static final String ALGORITHM = "AES";
-    //TODO refactor this to better standards
-    private static final byte[] KEY = "Your256BitSecretKey".getBytes();
+    private static final String ALGORITHM = "AES/CBC/PKCS5Padding";
+    private static final String KEY_ALGORITHM = "AES";
+
+    private static final byte[] KEY = "1234567890123456".getBytes();
+
+    private static final byte[] IV = "abcdefghijklmnop".getBytes();
 
     public static String encrypt(String data) throws Exception {
         Cipher cipher = Cipher.getInstance(ALGORITHM);
-        cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(KEY, ALGORITHM));
-        return Base64.getEncoder().encodeToString(cipher.doFinal(data.getBytes()));
+        SecretKeySpec secretKey = new SecretKeySpec(KEY, KEY_ALGORITHM);
+        IvParameterSpec iv = new IvParameterSpec(IV);
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey, iv);
+        byte[] encrypted = cipher.doFinal(data.getBytes());
+        return Base64.getEncoder().encodeToString(encrypted);
     }
 
     public static String decrypt(String encryptedData) throws Exception {
         Cipher cipher = Cipher.getInstance(ALGORITHM);
-        cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(KEY, ALGORITHM));
-        return new String(cipher.doFinal(Base64.getDecoder().decode(encryptedData)));
+        SecretKeySpec secretKey = new SecretKeySpec(KEY, KEY_ALGORITHM);
+        IvParameterSpec iv = new IvParameterSpec(IV);
+        cipher.init(Cipher.DECRYPT_MODE, secretKey, iv);
+        byte[] decrypted = cipher.doFinal(Base64.getDecoder().decode(encryptedData));
+        return new String(decrypted);
     }
 }

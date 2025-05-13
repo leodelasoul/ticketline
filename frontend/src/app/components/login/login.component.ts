@@ -72,7 +72,7 @@ export class LoginComponent implements OnInit {
         console.log(error);
         this.error = true;
         if (typeof error.error === 'object') {
-          this.errorMessage = error.error.error;
+          this.errorMessage = error.error;
         } else {
           this.errorMessage = error.error;
         }

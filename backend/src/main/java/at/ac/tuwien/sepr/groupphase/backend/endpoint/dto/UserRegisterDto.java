@@ -6,16 +6,30 @@ import jakarta.validation.constraints.NotNull;
 
 public class UserRegisterDto {
 
-    @NotNull
     private String firstName;
-    @NotNull
     private String lastName;
-    @NotNull
-    @Valid()
     private String email;
-    @NotNull
     private String verificationCode;
 
     public UserRegisterDto(String firstName, String lastName, String email, String verificationCode) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.verificationCode = verificationCode;
+    }
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getVerificationCode() {
+        return verificationCode;
     }
 }

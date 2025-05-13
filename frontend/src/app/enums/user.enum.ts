@@ -1,6 +1,6 @@
 export enum UserCreateEditMode {
-    CREATE = 'CREATE',
-    EDIT = 'EDIT',
-    REGISTER = 'REGISTER',
-    DETAIL = 'DETAIL',
+  CREATE = 'CREATE',
+  EDIT = 'EDIT',
+  REGISTER = 'REGISTER',
+  DETAIL = 'DETAIL',
 }
