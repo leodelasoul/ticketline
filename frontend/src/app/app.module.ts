@@ -30,6 +30,7 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
     UserCreateEditComponent,
     VerificationSuccessComponent,
     NewsDetailComponent,
+    NewsDetailComponent,
   ],
 
   bootstrap: [AppComponent],
