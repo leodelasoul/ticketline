@@ -13,7 +13,10 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
+import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 
 @NgModule({
@@ -24,17 +27,22 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
     HomeComponent,
     LoginComponent,
     NewsComponent,
+    UserCreateEditComponent,
+    VerificationSuccessComponent,
+    NewsDetailComponent,
     NewsDetailComponent,
   ],
+
   bootstrap: [AppComponent],
   imports: [
+    BrowserModule,
+    FormsModule,
     BrowserAnimationsModule,
     CommonModule,
-    BrowserModule,
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
-    FormsModule,
+    RouterLink,
     ToastrModule.forRoot({
       enableHtml: true,
       timeOut: 3000,
@@ -42,6 +50,6 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
       preventDuplicates: true,
     }),
   ],
-  providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
+  providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })
 export class AppModule {}

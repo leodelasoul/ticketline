@@ -29,37 +29,24 @@ public class User {
     private Long id;
 
     @Column(unique = true, nullable = false, length = MAXMAILLENGHT)
-    @NotBlank(message = "Email cannot be blank")
-    @Email(message = "Email should be valid")
-    @Size(max = MAXMAILLENGHT, message = "Email cannot exceed " + MAXMAILLENGHT + " characters")
     private String email;
 
     @Column(nullable = false, length = MAXPASSWORDLENGHT)
-    @NotBlank(message = "Password cannot be blank")
-    @Size(min = 8, max = MAXPASSWORDLENGHT, message = "Password must be at least 8 characters long and less than " + MAXPASSWORDLENGHT + " characters")
     private String password;
 
     @Column(nullable = false)
-    @NotNull(message = "Admin status must be specified")
     private Boolean admin;
 
     @Column(nullable = false, length = MAXNAMELENGHT)
-    @NotBlank(message = "First name cannot be blank")
-    @Size(max = MAXNAMELENGHT, message = "First name cannot exceed " + MAXNAMELENGHT + " characters")
     private String firstName;
 
     @Column(nullable = false, length = MAXNAMELENGHT)
-    @NotBlank(message = "Last name cannot be blank")
-    @Size(max = MAXNAMELENGHT, message = "Last name cannot exceed " + MAXNAMELENGHT + " characters")
     private String lastName;
 
     @Column(nullable = false)
-    @NotNull(message = "Date of birth cannot be null")
-    @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
 
     @Column(nullable = false)
-    @NotNull(message = "Blocked status must be specified")
     private Boolean blocked;
 
     //Setters and getters
@@ -131,9 +118,8 @@ public class User {
     public User() {
     }
 
-    public User(Long id, String email, String password, Boolean admin, String firstName,
+    public User(String email, String password, Boolean admin, String firstName,
                 String lastName, LocalDate dateOfBirth, Boolean blocked) {
-        this.id = id;
         this.email = email;
         this.password = password;
         this.admin = admin;
@@ -175,7 +161,7 @@ public class User {
             + '}';
     }
 
-    //Builder definition
+    //Builder definition, for datagen purpose ?
     public static final class UserBuilder {
         private Long id;
         private String email;

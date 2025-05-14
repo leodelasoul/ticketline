@@ -1,12 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
+import at.ac.tuwien.sepr.groupphase.backend.security.Cryptography;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import org.slf4j.Logger;
@@ -23,6 +30,9 @@ import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService implements IUserService {
@@ -33,13 +43,16 @@ public class UserService implements IUserService {
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
     private int loginAttempts = 0;
+    private final VerificationCodeRepository verificationCodeRepository;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
+                       UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
+        this.verificationCodeRepository = verificationCodeRepository;
     }
 
     @Override
@@ -57,15 +70,7 @@ public class UserService implements IUserService {
             if (applicationUser.isBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(
-                applicationUser.getEmail(),
-                applicationUser.getPassword(),
-                !applicationUser.isBlocked(),
-                true,
-                true,
-                true,
-                grantedAuthorities
-            );
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.isBlocked(), true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -111,17 +116,72 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public boolean isBlocked(Long id) {
-        return userRepository.findById(id)
-            .map(User::isBlocked)
-            .orElseGet(() -> {
-                LOGGER.warn("User with ID {} not found when checking blocked status", id);
-                return false;
-            });
+    public boolean isBlocked(String email) {
+        User user = userRepository.findUserByEmail(email);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        }
+        return userRepository.findByEmail(email).isBlocked();
     }
 
     @Override
+    public UserDetailDto getByEmail(String email) {
+        LOGGER.debug("Find user by email");
+        User user = userRepository.findByEmail(email);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
+        }
+        return this.userMapper.toUserDetailDto(user);
+    }
+
+
+    @Override
     public List<UserListDto> getAllUsers() {
+        LOGGER.debug("Get all users");
         return this.userRepository.findAll().stream().map(this.userMapper::toUserListDto).toList();
     }
+
+
+    private UserDetailDto createUser(UserCreateDto userCreateDto) {
+        LOGGER.debug("Create a new user with {}", userCreateDto.getEmail());
+        return this.userMapper.toUserDetailDto(this.userRepository.save(this.userMapper.toUserEntity(userCreateDto)));
+    }
+
+    @Override
+    public UserRegisterDto createVerificationCode(UserCreateDto userCreateDto) {
+        LOGGER.debug("Create a new verification code for user with {}", userCreateDto.toString());
+        String encryptedUserData = "";
+        try {
+            encryptedUserData = Cryptography.encrypt(userCreateDto.toString());
+        } catch (Exception e) {
+            LOGGER.error("Could not encrypt user data", e);
+        }
+        VerificationCode code = verificationCodeRepository.save(new VerificationCode(encryptedUserData));
+        return this.userMapper.toUserRegisterDto(userCreateDto, code.getUuid().toString());
+    }
+
+    @Override
+    public UserDetailDto verify(String verificationCode) {
+        if (verificationCode != null) {
+            Optional<VerificationCode> data = this.verificationCodeRepository.findById(UUID.fromString(verificationCode));
+            if (data.isPresent()) {
+                VerificationCode encryptedUserData = data.get();
+                String userDataDecrypted = "";
+                try {
+                    userDataDecrypted = Cryptography.decrypt(encryptedUserData.getUserData());
+                } catch (Exception e) {
+                    LOGGER.error("Could not decrypt user data", e);
+                    return null;
+                }
+                UserCreateDto userDto = UserCreateDto.fromString(userDataDecrypted);
+                userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
+                return this.createUser(userDto);
+            }
+
+        } else {
+            throw new UserCreateVerificationException("Verification code is null");
+        }
+        return null;
+    }
+
 }

@@ -12,17 +12,25 @@ export class AuthInterceptor implements HttpInterceptor {
   ) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const authUri = this.globals.backendUri + '/authentication';
+    const publicEndpoints = [
+      this.globals.backendUri + '/api/v1/user/authentication',
+      this.globals.backendUri + '/api/v1/user/verificationCode',
+    ];
 
-    // Do not intercept authentication requests
-    if (req.url === authUri) {
+    const isPublicEndpoint = publicEndpoints.some(url => req.url.includes(url));
+
+    if (isPublicEndpoint) {
       return next.handle(req);
     }
 
-    const authReq = req.clone({
-      headers: req.headers.set('Authorization', 'Bearer ' + this.authService.getToken()),
-    });
+    const token = this.authService.getToken();
+    if (token) {
+      const authReq = req.clone({
+        headers: req.headers.set('Authorization', `Bearer ${token}`),
+      });
+      return next.handle(authReq);
+    }
 
-    return next.handle(authReq);
+    return next.handle(req);
   }
 }
