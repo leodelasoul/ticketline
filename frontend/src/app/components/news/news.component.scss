@@ -14,3 +14,14 @@
   display: flex;
   flex-direction: column;
 }
+
+.card.d-flex.flex-row .card-img-top {
+  height: auto;
+  max-height: 200px;
+}
+.detail-card .card-title,
+.detail-card .card-text,
+.card-body .card-title,
+.card-body .card-text{
+  white-space: pre-line;
+}

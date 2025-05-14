@@ -1,31 +1,30 @@
-
 @import './custom-variables';
 @import 'bootstrap/scss/bootstrap';
 
 //@import 'ngx-toastr/toastr';
 @import 'ngx-toastr/toastr-bs5-alert';
 
-.btn-success  {
+.btn-success {
   background-color: $success !important;
   border-color: $success !important;
 }
-.btn-primary  {
+.btn-primary {
   background-color: $primary !important;
   border-color: $primary !important;
 }
-.btn-secondary  {
+.btn-secondary {
   background-color: $secondary !important;
   border-color: $secondary !important;
 }
-.btn-info  {
+.btn-info {
   background-color: $info !important;
   border-color: $info !important;
 }
-.btn-warning  {
+.btn-warning {
   background-color: $warning !important;
   border-color: $warning !important;
 }
-.btn-danger  {
+.btn-danger {
   background-color: $danger !important;
   border-color: $danger !important;
 }
@@ -35,12 +34,11 @@
 
 .form-check-input:checked {
   background-color: #000 !important;
-  border-color:#000 !important;
+  border-color: #000 !important;
 }
 
-
 .navbar-dark.bg-dark {
-  background-color: $dark !important; 
+  background-color: $dark !important;
 }
 
 .form-check {
@@ -49,17 +47,17 @@
       background-color: $custom-checkbox-color;
       border-color: $custom-checkbox-color;
     }
-    
+
     &:focus {
       border-color: darken($custom-checkbox-border, 10%);
       box-shadow: 0 0 0 0.25rem $custom-checkbox-focus-shadow;
     }
-    
+
     &:disabled {
       opacity: 0.6;
     }
   }
-  
+
   &.form-switch {
     .form-check-input {
       &:checked {
@@ -82,4 +80,8 @@
     transform: scale(1.2);
     margin-top: 0.18rem;
   }
+}
+.disabled {
+  pointer-events: none;
+  opacity: 0.7;
 }

@@ -10,7 +10,6 @@ public class UserDetailDto {
     private final String firstName;
     private final String lastName;
     private final String email;
-    //@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
     private final LocalDate dateOfBirth;
     private final boolean blocked;
     private final boolean admin;

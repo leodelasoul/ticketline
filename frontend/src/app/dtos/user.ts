@@ -6,7 +6,7 @@ export interface User {
   firstName: string;
   lastName: string;
   password?: string;
-  dateOfBirth: string;
+  dateOfBirth: Date;
 }
 
 export interface UserListDto {

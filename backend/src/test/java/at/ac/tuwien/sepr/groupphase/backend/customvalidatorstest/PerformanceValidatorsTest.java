@@ -1,8 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.customvalidatorstest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import jakarta.validation.ConstraintViolation;

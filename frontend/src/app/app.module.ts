@@ -16,8 +16,8 @@ import { ToastrModule } from 'ngx-toastr';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
-import { V } from '@angular/router/router_module.d-6zbCxc1T';
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 
 @NgModule({
   declarations: [
@@ -29,6 +29,7 @@ import { VerificationSuccessComponent } from './components/verification-success/
     NewsComponent,
     UserCreateEditComponent,
     VerificationSuccessComponent,
+    NewsDetailComponent,
   ],
 
   bootstrap: [AppComponent],
