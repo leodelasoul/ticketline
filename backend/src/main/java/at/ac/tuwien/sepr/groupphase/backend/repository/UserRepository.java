@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -46,7 +48,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return the saved user entity
      */
     User save(User user);
-
 
     /**
      * Updates a user's information.
@@ -108,12 +109,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     /**
-     * Finds a user by email (returns Optional).
+     * Finds a user by email.
      *
      * @param email the email to search for
-     * @return Optional containing the user if found
+     * @return containing the user if found
      */
-    Optional<User> findByEmail(String email);
+    User findByEmail(String email);
 
     /**
      * Finds users by first name containing the given string (case-insensitive).

@@ -1,7 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -57,10 +60,18 @@ public interface IUserService extends UserDetailsService {
     /**
      * checks if a user with valid JWT is blocked and restrains it from interacting with the system.
      *
-     * @param id userId
+     * @param email the users email
      * @return the current block status
      */
-    boolean isBlocked(Long id);
+    boolean isBlocked(String email);
+
+    /**
+     * gets a user by email.
+     *
+     * @param email user email
+     * @return the associated user
+     */
+    UserDetailDto getByEmail(String email);
 
     /**
      * return all user for admin.
@@ -68,4 +79,23 @@ public interface IUserService extends UserDetailsService {
      * @return a list of all users.
      */
     List<UserListDto> getAllUsers();
+
+
+    /**
+     * creates a new verification code in verificationcode table and sends a reponse
+     * with thw all necessary data for the user to verify via email.
+     *
+     * @param userCreateDto the user data
+     * @return user register data with a verificationcode
+     */
+    UserRegisterDto createVerificationCode(UserCreateDto userCreateDto);
+
+    /**
+     * verifies a code that contains all user data to create.
+     *
+     * @param verificationCode a uuid that refernces the verificationcode table
+     * @return the associated user created with this code
+     */
+    UserDetailDto verify(String verificationCode);
+
 }

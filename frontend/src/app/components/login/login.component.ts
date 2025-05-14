@@ -64,6 +64,7 @@ export class LoginComponent implements OnInit {
     this.authService.loginUser(authRequest).subscribe({
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
+        localStorage.setItem('userEmail', authRequest.email);
         this.router.navigate(['/news']);
       },
       error: error => {
@@ -71,7 +72,7 @@ export class LoginComponent implements OnInit {
         console.log(error);
         this.error = true;
         if (typeof error.error === 'object') {
-          this.errorMessage = error.error.error;
+          this.errorMessage = error.error;
         } else {
           this.errorMessage = error.error;
         }

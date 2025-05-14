@@ -19,4 +19,12 @@ export class AuthGuard {
       return false;
     }
   }
+  canActivateAsAdmin(): boolean {
+    if (this.authService.isLoggedIn() && this.authService.getUserRole() === 'ADMIN') {
+      return true;
+    } else {
+      this.router.navigate(['/']);
+      return false;
+    }
+  }
 }
