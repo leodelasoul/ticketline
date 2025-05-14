@@ -8,9 +8,8 @@ describe('VerificationSuccessComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VerificationSuccessComponent]
-    })
-    .compileComponents();
+      imports: [VerificationSuccessComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(VerificationSuccessComponent);
     component = fixture.componentInstance;

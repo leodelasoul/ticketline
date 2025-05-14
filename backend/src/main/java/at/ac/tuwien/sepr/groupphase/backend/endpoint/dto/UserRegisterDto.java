@@ -1,15 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
-
 public class UserRegisterDto {
 
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String verificationCode;
+    private final String firstName;
+    private final String lastName;
+    private final String email;
+    private final String verificationCode;
 
     public UserRegisterDto(String firstName, String lastName, String email, String verificationCode) {
         this.firstName = firstName;
@@ -17,6 +13,7 @@ public class UserRegisterDto {
         this.email = email;
         this.verificationCode = verificationCode;
     }
+
     public String getFirstName() {
         return firstName;
     }

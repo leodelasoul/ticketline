@@ -53,7 +53,7 @@ export class HeaderComponent implements OnInit {
             error: () => {
               this.authService.logoutUser();
               this.router.navigate(['/login']);
-              this.toastr.error('You have been logged', 'Error', {
+              this.toastr.error('You have been logged out', 'Error', {
                 enableHtml: true,
                 timeOut: 10000,
               });

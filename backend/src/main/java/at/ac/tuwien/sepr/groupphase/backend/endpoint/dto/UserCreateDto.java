@@ -53,6 +53,16 @@ public class UserCreateDto {
     public UserCreateDto() {
     }
 
+    public static UserCreateDto fromString(String jsonString) {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        try {
+            return mapper.readValue(jsonString, UserCreateDto.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("Failed to deserialize UserCreateDto", e);
+        }
+    }
+
     public String getFirstName() {
         return firstName;
     }
@@ -94,15 +104,6 @@ public class UserCreateDto {
             return mapper.writeValueAsString(this);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
-        }
-    }
-    public static UserCreateDto fromString(String jsonString) {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        try {
-            return mapper.readValue(jsonString, UserCreateDto.class);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to deserialize UserCreateDto", e);
         }
     }
 }
