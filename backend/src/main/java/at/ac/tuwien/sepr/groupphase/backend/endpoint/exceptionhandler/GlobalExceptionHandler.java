@@ -86,7 +86,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleBadCredentialsException(BadCredentialsException ex, WebRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", new Date());
-        body.put("status", HttpStatus.FORBIDDEN.value());
+        body.put("status", HttpStatus.UNAUTHORIZED.value());
         body.put("error", "Forbidden");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
