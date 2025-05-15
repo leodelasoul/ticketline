@@ -82,6 +82,14 @@ public interface IUserService extends UserDetailsService {
 
 
     /**
+     * creates a user by  an admin.
+     *
+     * @param userCreateDto userData
+     * @return the created User
+     */
+    UserDetailDto createUser(UserCreateDto userCreateDto);
+
+    /**
      * creates a new verification code in verificationcode table and sends a reponse
      * with thw all necessary data for the user to verify via email.
      *

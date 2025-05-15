@@ -57,6 +57,9 @@ export class UserCreateEditComponent implements OnInit {
         return '';
     }
   }
+  get isAdminCreateMode(): boolean {
+    return this.mode === UserCreateEditMode.CREATE;
+  }
 
   get isEditMode(): boolean {
     return this.mode === UserCreateEditMode.EDIT;
@@ -98,7 +101,7 @@ export class UserCreateEditComponent implements OnInit {
     if (form.valid) {
       switch (this.mode) {
         case UserCreateEditMode.CREATE:
-          this.user$ = this.userService.createtUserVerificationCode({
+          this.user$ = this.userService.createUser({
             ...this.user,
             dateOfBirth: this.datePipe.transform(this.user.dateOfBirth, 'dd/MM/yyyy') || '',
             password: this.generatePassword(),
@@ -136,7 +139,12 @@ export class UserCreateEditComponent implements OnInit {
             );
           } else {
             this.toastr.success(
-              `User ${this.user.firstName} ${this.user.lastName} successfully ${this.modeActionFinished}.`
+              `User ${this.user.firstName} ${this.user.lastName} successfully ${this.modeActionFinished}.`,
+              'Success',
+              {
+                enableHtml: true,
+                timeOut: 10000,
+              }
             );
           }
           this.router.navigate(['/user']);

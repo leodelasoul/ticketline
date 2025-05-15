@@ -34,6 +34,10 @@ export class UserService {
     return this.httpClient.post<UserRegisterDto>(this.userBaseUri + '/verificationCode', user);
   }
 
+  createUser(user: UserCreateDto): Observable<UserRegisterDto> {
+    return this.httpClient.post<UserRegisterDto>(this.userBaseUri, user);
+  }
+
   update(user: UserDetailDto): Observable<UserDetailDto> {
     return this.httpClient.put<UserDetailDto>(`${this.userBaseUri}`, user, {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' }),

@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -81,16 +82,8 @@ public class UserEndpoint {
     @PostMapping(value = "/verificationCode")
     public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
         UserRegisterDto userData = userService.createVerificationCode(userDto);
-
         String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
-
-        String emailSubject = "User Registration Verification Link";
-        String emailBody = String.format("Hello %s %s,\n\nPlease verify your account by clicking the link below:\n%s\n\nThank you for registering!",
-            userData.getFirstName(), userData.getLastName(), verificationLink);
-
-        //TODO userDto.getEmail()
-        emailService.sendEmail("ticketline425@gmail.com", emailSubject, emailBody);
-
+        emailService.sendVerificationCodeEmail(userDto, verificationLink);
         return ResponseEntity.status(HttpStatus.CREATED).body(userData);
     }
 
@@ -105,11 +98,28 @@ public class UserEndpoint {
     @PermitAll
     @GetMapping("/verificationCode")
     public ResponseEntity<UserDetailDto> verifyCodeAndCreateUser(@RequestParam("code") String code) {
+        LOGGER.info("GET " + "/api/v1/user/verificationCode");
         UserDetailDto user = userService.verify(code);
         URI redirectUri = URI.create("http://localhost:4200/#/verification-success");
         HttpHeaders headers = new HttpHeaders();
         headers.setLocation(redirectUri);
         return new ResponseEntity<>(headers, HttpStatus.FOUND);
+    }
+
+
+    /**
+     * gets all users if authorized as admin.
+     *
+     * @return a user list with display data
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping()
+    public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
+        LOGGER.info("POST " + "/api/v1/user");
+        String tempPassword = userDto.getPassword();
+        UserDetailDto user = userService.createUser(userDto);
+        emailService.sendUserCreateEmail(userDto, tempPassword);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
 

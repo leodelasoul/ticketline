@@ -10,17 +10,28 @@ import { AdminGuard } from './guards/admin.guard';
 import { UserCreateEditMode } from './enums/user.enum';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { ResetPasswordMode } from './enums/reset-pw.enum';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
-  { path: 'user', canActivate: mapToCanActivate([AdminGuard]), component: UserComponent },
   {
-    path: 'create',
-    canActivate: mapToCanActivate([AdminGuard]),
-    component: UserCreateEditComponent,
-    data: { mode: UserCreateEditMode.CREATE },
+    path: 'user',
+    children: [
+      {
+        path: '',
+        canActivate: mapToCanActivate([AdminGuard]),
+        component: UserComponent,
+      },
+      {
+        path: 'create',
+        canActivate: mapToCanActivate([AdminGuard]),
+        component: UserCreateEditComponent,
+        data: { mode: UserCreateEditMode.CREATE },
+      },
+    ],
   },
   {
     path: 'edit/:id',
@@ -30,6 +41,7 @@ const routes: Routes = [
   },
   { path: 'register', component: UserCreateEditComponent, data: { mode: UserCreateEditMode.REGISTER } },
   { path: 'verification-success', component: VerificationSuccessComponent },
+  { path: 'forgot-password', component: ResetPasswordComponent, data: { mode: ResetPasswordMode.FORGOT } },
 ];
 
 @NgModule({

@@ -142,8 +142,10 @@ public class UserService implements IUserService {
     }
 
 
-    private UserDetailDto createUser(UserCreateDto userCreateDto) {
+    @Override
+    public UserDetailDto createUser(UserCreateDto userCreateDto) {
         LOGGER.debug("Create a new user with {}", userCreateDto.getEmail());
+        userCreateDto.setPassword(passwordEncoder.encode(userCreateDto.getPassword()));
         return this.userMapper.toUserDetailDto(this.userRepository.save(this.userMapper.toUserEntity(userCreateDto)));
     }
 
@@ -174,7 +176,6 @@ public class UserService implements IUserService {
                     return null;
                 }
                 UserCreateDto userDto = UserCreateDto.fromString(userDataDecrypted);
-                userDto.setPassword(passwordEncoder.encode(userDto.getPassword()));
                 return this.createUser(userDto);
             }
 
