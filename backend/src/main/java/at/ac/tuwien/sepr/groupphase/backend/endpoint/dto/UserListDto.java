@@ -11,7 +11,6 @@ public class UserListDto {
 	private long id;
 	private String fullName;
 	private String email;
-	//@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
 	private LocalDate dateOfBirth;
 	private final boolean blocked;
 	private final boolean admin;

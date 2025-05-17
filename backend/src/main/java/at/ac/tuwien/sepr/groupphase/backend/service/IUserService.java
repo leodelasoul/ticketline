@@ -5,8 +5,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -57,13 +61,16 @@ public interface IUserService extends UserDetailsService {
      */
     void blockUser(String email) throws OnlyAdminException;
 
+
+    void unblockUser(Long id) throws NotFoundException;
+
     /**
      * checks if a user with valid JWT is blocked and restrains it from interacting with the system.
      *
      * @param email the users email
      * @return the current block status
      */
-    boolean isBlocked(String email);
+    boolean isBlocked(String email) throws NotFoundException;
 
     /**
      * gets a user by email.
@@ -71,15 +78,27 @@ public interface IUserService extends UserDetailsService {
      * @param email user email
      * @return the associated user
      */
-    UserDetailDto getByEmail(String email);
+    UserDetailDto getByEmail(String email) throws NotFoundException;
+
+
+    /**
+     * gets a user by id.
+     *
+     * @param id user id
+     * @return the associated user
+     */
+    UserDetailDto getById(Long id) throws NotFoundException;
+
 
     /**
      * return all user for admin.
      *
      * @return a list of all users.
      */
-    List<UserListDto> getAllUsers();
+    Page<UserListDto> getAllUsers(Pageable pageable);
 
+
+    Page<UserListDto> search(UserSearchDto searchParams, Pageable pageable);
 
     /**
      * creates a user by  an admin.

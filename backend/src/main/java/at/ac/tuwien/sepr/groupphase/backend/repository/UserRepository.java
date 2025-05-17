@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -81,6 +83,24 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("UPDATE User u Set u.blocked = true WHERE u.email = :email")
     void blockUser(@Param("email") String email);
 
+
+    @Query("""
+        SELECT u FROM User u
+        WHERE
+            (:fullName IS NULL OR LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :fullName, '%'))) AND
+            (:dateOfBirthAfter IS NULL OR u.dateOfBirth >= :dateOfBirthAfter) AND
+            (:email IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :email, '%'))) AND
+            (:admin IS NULL OR u.admin = :admin) AND
+            (:blocked IS NULL OR u.blocked = :blocked)
+        """)
+    Page<User> findBySearchParams(
+        @Param("fullName") String fullName,
+        @Param("dateOfBirthAfter") LocalDate dateOfBirthAfter,
+        @Param("email") String email,
+        @Param("admin") Boolean admin,
+        @Param("blocked") Boolean blocked,
+        Pageable pageable
+    );
 
     /**
      * unblock a user.

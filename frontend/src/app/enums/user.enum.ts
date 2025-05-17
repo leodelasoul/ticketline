@@ -4,3 +4,9 @@ export enum UserCreateEditMode {
   REGISTER = 'REGISTER',
   DETAIL = 'DETAIL',
 }
+
+export enum ConfirmativeMethod {
+  BLOCK = 'Block',
+  UNBLOCK = 'Unblock',
+  DELETE = 'Delete',
+}
