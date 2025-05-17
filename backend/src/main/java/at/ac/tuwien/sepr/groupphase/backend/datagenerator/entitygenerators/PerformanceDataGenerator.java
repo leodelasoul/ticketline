@@ -8,8 +8,10 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,6 +29,8 @@ public class PerformanceDataGenerator {
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusDays(7);
+    private byte[] image;
+    private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
 
 
     @Autowired
@@ -41,6 +45,12 @@ public class PerformanceDataGenerator {
         if (performanceRepository.count() > 0) {
             LOGGER.info("Performance already generated");
         } else {
+            LOGGER.info("Loading example image");
+            try {
+                image = new ClassPathResource("test-data/example.png").getContentAsByteArray();
+            } catch (IOException e) {
+                LOGGER.error("Could not read test-data/example.png", e);
+            }
             List<Performance> performance = generatePerformance();
             LOGGER.info("Successfully generated {} performance", performance.size());
         }
@@ -51,14 +61,18 @@ public class PerformanceDataGenerator {
         try {
             LOGGER.info("generating {} performance entries", NUMBER_OF_ORDERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ORDERS_TO_GENERATE; i++) {
-                Performance performance = Performance.PerformanceBuilder.aPerformance()
-                    .withDuration(i + 1)
-                    .withGenre(TEST_PERFORMANCE_GENRE + " " + i)
-                    .withStartTime(TEST_PERFORMANCE_DATE.plusDays(i % 10).plusMinutes(i % 4))
-                    .withEvent(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
-                    .withArtist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
-                    .withStage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1))
-                    .build();
+                Performance.PerformanceBuilder performanceBuilder = Performance.builder()
+                    .duration(i + 1)
+                    .genre(TEST_PERFORMANCE_GENRE + " " + i)
+                    .startTime(TEST_PERFORMANCE_DATE.plusDays(i % 10).plusMinutes(i % 4))
+                    .event(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
+                    .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
+                    .stage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1));
+                if (i % 10 == 0) {
+                    performanceBuilder.image(image).mimeType(mimeType);
+                }
+                Performance performance = performanceBuilder.build();
+
                 LOGGER.debug("saving performance {}", performance);
                 performanceRepository.save(performance);
                 performances.add(performance);

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 
@@ -33,4 +34,5 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return the saved performance entity
      */
     Performance save(Performance performance);
+
 }

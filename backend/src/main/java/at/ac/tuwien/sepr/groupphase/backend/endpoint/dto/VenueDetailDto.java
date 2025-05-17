@@ -1,25 +1,23 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistingVenue;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @ExistingVenue
 public class VenueDetailDto {
+
     private long id;
-    //other fields
-
-    public VenueDetailDto() {}
-
-    public VenueDetailDto(long id) {
-        this.id = id;
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
-
+    private String name;
+    private String street;
+    private String city;
+    private String country;
+    private String zipcode;
 
 }

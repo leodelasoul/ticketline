@@ -1,25 +1,42 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+import java.util.List;
 import java.util.Objects;
 
 
 @Entity
 @Table(name = "events")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@EqualsAndHashCode
 public class Event {
     //String Parameters
     //TODO: set string length
@@ -45,82 +62,22 @@ public class Event {
     @Enumerated(EnumType.STRING)
     private EventType type;
 
+    @Lob
+    @Column(columnDefinition = "BLOB")
+    @EqualsAndHashCode.Exclude
+    private byte[] image;
+
+    @Column(length = MAXNAMELENGHT)
+    @Size(max = MAXNAMELENGHT, message = "Image Type cannot exceed " + MAXNAMELENGHT + " characters")
+    private String mimeType;
+
     @ManyToOne
     @JoinColumn(name = "venue_id", referencedColumnName = "id", nullable = false)
     private Venue venue;
 
-    //Setters and getters
-    public Long getId() {
-        return id;
-    }
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Performance> performances;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public EventType getType() {
-        return type;
-    }
-
-    public void setType(EventType type) {
-        this.type = type;
-    }
-
-    public Venue getVenue() {
-        return venue;
-    }
-
-    public void setVenue(Venue venue) {
-        this.venue = venue;
-    }
-
-    //Constructors
-    public Event() {
-    }
-
-    public Event(Long id, String name, String description, EventType type, Venue venue) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.type = type;
-        this.venue = venue;
-    }
-
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Event event = (Event) o;
-        return Objects.equals(id, event.id) && Objects.equals(name, event.name)
-            && Objects.equals(venue, event.venue) && Objects.equals(description, event.description)
-            && type == event.type;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, venue, description, type);
-    }
 
     @Override
     public String toString() {
@@ -131,57 +88,6 @@ public class Event {
             + ", type='" + type + '\''
             + ", venue=" + venue
             + '}';
-    }
-
-    //Builder definition
-    public static final class EventBuilder {
-        private Long id;
-        private String name;
-        private String description;
-        private EventType type;
-        private Venue venue;
-
-        private EventBuilder() {
-        }
-
-        public static EventBuilder anEvent() {
-            return new EventBuilder();
-        }
-
-        public EventBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public EventBuilder withName(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public EventBuilder withDescription(String description) {
-            this.description = description;
-            return this;
-        }
-
-        public EventBuilder withType(EventType type) {
-            this.type = type;
-            return this;
-        }
-
-        public EventBuilder withVenue(Venue venue) {
-            this.venue = venue;
-            return this;
-        }
-
-        public Event build() {
-            Event event = new Event();
-            event.setId(id);
-            event.setName(name);
-            event.setDescription(description);
-            event.setType(type);
-            event.setVenue(venue);
-            return event;
-        }
     }
 
 
