@@ -46,8 +46,8 @@ public class EventEndpoint {
             .body(imageDto.getImage());
     }
 
-    @GetMapping("/upcoming")
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping()
     public Page<EventListDto> getUpcomingEventsPage(@PageableDefault(size = 20) Pageable pageable) {
         return eventService.getUpcomingEventsPage(pageable);
     }

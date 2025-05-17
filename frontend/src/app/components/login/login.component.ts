@@ -65,7 +65,7 @@ export class LoginComponent implements OnInit {
       next: () => {
         console.log('Successfully logged in user: ' + authRequest.email);
         localStorage.setItem('userEmail', authRequest.email);
-        this.router.navigate(['/news']);
+        this.router.navigate(['/event']);
       },
       error: error => {
         console.log('Could not log in due to:');

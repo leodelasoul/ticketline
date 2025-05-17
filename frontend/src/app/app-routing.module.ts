@@ -12,11 +12,14 @@ import { UserCreateEditComponent } from './components/user/user-create-edit/user
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { ResetPasswordMode } from './enums/reset-pw.enum';
+import { EventComponent } from './components/event/event.component';
+
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
+  { path: 'event', canActivate: mapToCanActivate([AuthGuard]), component: EventComponent },
   {
     path: 'user',
     children: [

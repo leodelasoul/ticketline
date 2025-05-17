@@ -46,7 +46,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     SELECT DISTINCT e
     FROM Event e
     JOIN FETCH e.performances p
-    LEFT JOIN FETCH p.prices
     WHERE p.startTime > CURRENT_TIMESTAMP
     """)
     List<Event> findAllWithUpcomingPerformances();
