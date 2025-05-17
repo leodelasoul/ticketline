@@ -14,7 +14,7 @@ public class UserMapper {
     public UserListDto toUserListDto(User userEntity) {
         return new UserListDto(
             userEntity.getId(),
-            userEntity.getFirstName() + userEntity.getLastName(),
+            userEntity.getFirstName() + " " + userEntity.getLastName(),
             userEntity.getEmail(),
             userEntity.getDateOfBirth(),
             userEntity.isBlocked(),

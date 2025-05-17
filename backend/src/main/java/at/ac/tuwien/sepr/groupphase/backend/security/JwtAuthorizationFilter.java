@@ -11,6 +11,7 @@ import io.jsonwebtoken.security.Keys;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.util.Arrays;
 import java.util.List;
 
 import jakarta.servlet.FilterChain;
@@ -36,6 +37,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final SecurityProperties securityProperties;
     private final UserService userService;
 
+    private final List<String> excludeUrls = List.of(
+        "/api/v1/authentication",
+        "/api/v1/user/verificationCode",
+        "/health",
+        "/prepareShutdown"
+    );
+
+
     public JwtAuthorizationFilter(SecurityProperties securityProperties, UserService userService) {
         this.securityProperties = securityProperties;
         this.userService = userService;
@@ -44,7 +53,12 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
         throws IOException, ServletException {
+        String path = request.getRequestURI();
 
+        if (excludeUrls.contains(path)) {
+            chain.doFilter(request, response);
+            return;
+        }
         try {
             UsernamePasswordAuthenticationToken authToken = getAuthToken(request);
             if (authToken != null) {

@@ -16,19 +16,19 @@
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
       <ul class="navbar-nav me-auto">
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active"
-            ><div class="btn btn-primary">News</div></a
-          >
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active">
+            <div class="btn btn-primary">News</div>
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active"
-            ><div class="btn btn-primary">Events and Performances</div></a
-          >
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active">
+            <div class="btn btn-primary">Events and Performances</div>
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active"
-            ><div class="btn btn-primary">Tickets</div></a
-          >
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/news" routerLinkActive="active">
+            <div class="btn btn-primary">Tickets</div>
+          </a>
         </li>
         <li class="nav-item">
           <a
@@ -36,8 +36,9 @@
             *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'"
             routerLink="/user"
             routerLinkActive="active"
-            ><div class="btn btn-primary">Users</div></a
           >
+            <div class="btn btn-primary">Users</div>
+          </a>
         </li>
         <li class="nav-item">
           <a
@@ -45,30 +46,31 @@
             *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'"
             routerLink="/news"
             routerLinkActive="active"
-            ><div class="btn btn-primary">Venues</div></a
           >
+            <div class="btn btn-primary">Venues</div>
+          </a>
         </li>
       </ul>
       <ul class="navbar-nav ms-auto">
         <li class="nav-item">
-          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/login" routerLinkActive="active"
-            ><div class="btn btn-secondary">Sign In</div></a
-          >
+          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/login" routerLinkActive="active">
+            <div class="btn btn-secondary">Sign In</div>
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/register" routerLinkActive="active"
-            ><div class="btn btn-primary">Register</div></a
-          >
+          <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/register" routerLinkActive="active">
+            <div class="btn btn-primary">Register</div>
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/"
-            ><div class="btn btn-primary">Account</div></a
-          >
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/">
+            <div class="btn btn-primary">Account</div>
+          </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/login" (click)="authService.logoutUser()"
-            ><div class="btn btn-secondary">Logout</div></a
-          >
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/login" (click)="authService.logoutUser()">
+            <div class="btn btn-secondary">Logout</div>
+          </a>
         </li>
       </ul>
     </div>

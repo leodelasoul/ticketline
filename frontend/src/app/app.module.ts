@@ -14,10 +14,12 @@ import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
 import { CommonModule, DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterModule } from '@angular/router';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
+import { UserComponent } from './components/user/user.component';
 
 @NgModule({
   declarations: [
@@ -30,7 +32,8 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
     UserCreateEditComponent,
     VerificationSuccessComponent,
     NewsDetailComponent,
-    NewsDetailComponent,
+    ConfirmDeleteDialogComponent,
+    UserComponent,
   ],
 
   bootstrap: [AppComponent],
@@ -49,6 +52,7 @@ import { NewsDetailComponent } from './components/news/news-detail/news-detail.c
       positionClass: 'toast-top-right',
       preventDuplicates: true,
     }),
+    RouterModule,
   ],
   providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
 })

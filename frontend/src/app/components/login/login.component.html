@@ -1,5 +1,6 @@
 <div *ngIf="error" class="alert alert-warning alert-dismissible fade show" role="alert">
-  <strong>Authentication problems!</strong> {{ errorMessage }}
+  <strong>Authentication problems!</strong>
+  {{ errorMessage }}
   <button type="button" (click)="vanishError()" class="close" data-dismiss="alert" aria-label="Close">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -25,8 +26,8 @@
                 placeholder="Enter username"
               />
               <div *ngIf="submitted && loginForm.controls.username.errors" class="error">
-                <small class="form-text text-danger" *ngIf="loginForm.controls.username.errors.required"
-                  >Your username is required!
+                <small class="form-text text-danger" *ngIf="loginForm.controls.username.errors.required">
+                  Your username is required!
                 </small>
               </div>
             </div>
@@ -42,11 +43,11 @@
                 placeholder="Password"
               />
               <div *ngIf="submitted && loginForm.controls.password.errors" class="error">
-                <small class="form-text text-danger" *ngIf="loginForm.controls.password.errors.required"
-                  >Your password is required!
+                <small class="form-text text-danger" *ngIf="loginForm.controls.password.errors.required">
+                  Your password is required!
                 </small>
-                <small class="form-text text-danger" *ngIf="loginForm.controls.password.errors.minlength"
-                  >Your password must be at least 8 characters long!
+                <small class="form-text text-danger" *ngIf="loginForm.controls.password.errors.minlength">
+                  Your password must be at least 8 characters long!
                 </small>
               </div>
             </div>
