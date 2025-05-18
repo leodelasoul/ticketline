@@ -40,15 +40,20 @@ public class EventMapper {
 
         Long numberOfPerformances = (long) performances.size();
 
+        Boolean hasImage = event.getImage() != null;
+
+
         return new EventListDto(
             event.getId(),
             event.getName(),
             event.getDescription(),
             event.getType(),
+            hasImage,
             lowestPrice,
             firstDate,
             lastDate,
-            numberOfPerformances
+            numberOfPerformances,
+            event.getVenue().getCity()
         );
     }
 

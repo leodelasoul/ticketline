@@ -41,17 +41,8 @@ public class EventEndpoint {
         LOG.info("GET /event – returning event image with id {}", id);
 
         ImageDto imageDto = eventService.getImageById(id);
-        if (imageDto == null || imageDto.getImage() == null || imageDto.getMimeType() == null) {
-            return ResponseEntity.notFound().build();
-        }
+        MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
 
-        MediaType mediaType;
-        try {
-            mediaType = MediaType.parseMediaType(imageDto.getMimeType());
-        } catch (InvalidMediaTypeException e) {
-            LOG.warn("Invalid MIME type '{}'", imageDto.getMimeType());
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok()
             .contentType(mediaType)
             .body(imageDto.getImage());

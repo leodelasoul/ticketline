@@ -20,8 +20,10 @@ public class EventListDto {
     private String name;
     private String description;
     private EventType type;
+    private Boolean hasImage;
     private Double lowestPrice;
     private LocalDate firstPerformanceDate;
     private LocalDate lastPerformanceDate;
     private Long numberOfPerformances;
+    private String city;
 }
