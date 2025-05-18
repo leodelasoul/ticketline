@@ -24,4 +24,10 @@ export class EventService {
       .set('page', page);
     return this.http.get<Page<EventList>>(this.NewsBaseUri, { params });
   }
+
+  getImageById(id: number): Observable<Blob> {
+    return this.http.get(`${this.NewsBaseUri}/${id}/image`, {
+      responseType: 'blob' as const
+    });
+  }
 }

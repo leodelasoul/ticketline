@@ -15,6 +15,8 @@ export class EventComponent implements OnInit {
   totalPages = 0;
   size = 10;
 
+  imageUrls: { [key: number]: string } = {};
+
   constructor(private eventService: EventService) {}
 
   ngOnInit(): void {
@@ -26,6 +28,10 @@ export class EventComponent implements OnInit {
       this.events = data.content;
       this.currentPage = data.number;
       this.totalPages = data.totalPages;
+
+      for (const event of this.events) {
+        this.loadImageUrls(event.id);
+      }
     });
   }
 
@@ -58,5 +64,10 @@ export class EventComponent implements OnInit {
     return pages;
   }
 
-
+  loadImageUrls(id: number): void {
+    this.eventService.getImageById(id).subscribe(data => {
+      const url = URL.createObjectURL(data);
+      this.imageUrls[id] = url;
+    });
+  }
 }

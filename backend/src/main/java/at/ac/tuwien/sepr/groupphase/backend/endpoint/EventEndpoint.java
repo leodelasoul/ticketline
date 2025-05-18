@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,13 +35,23 @@ public class EventEndpoint {
         this.eventService = eventService;
     }
 
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable("id") Long id) {
         LOG.info("GET /event – returning event image with id {}", id);
 
         ImageDto imageDto = eventService.getImageById(id);
-        MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
+        if (imageDto == null || imageDto.getImage() == null || imageDto.getMimeType() == null) {
+            return ResponseEntity.notFound().build();
+        }
 
+        MediaType mediaType;
+        try {
+            mediaType = MediaType.parseMediaType(imageDto.getMimeType());
+        } catch (InvalidMediaTypeException e) {
+            LOG.warn("Invalid MIME type '{}'", imageDto.getMimeType());
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok()
             .contentType(mediaType)
             .body(imageDto.getImage());
@@ -49,6 +60,7 @@ public class EventEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping()
     public Page<EventListDto> getUpcomingEventsPage(@PageableDefault(size = 20) Pageable pageable) {
+        LOG.info("GET /event – returning page {} of upcaming events", pageable.getPageNumber());
         return eventService.getUpcomingEventsPage(pageable);
     }
 }
