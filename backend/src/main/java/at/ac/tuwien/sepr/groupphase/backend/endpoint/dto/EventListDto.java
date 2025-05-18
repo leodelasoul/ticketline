@@ -23,4 +23,5 @@ public class EventListDto {
     private Double lowestPrice;
     private LocalDate firstPerformanceDate;
     private LocalDate lastPerformanceDate;
+    private Long numberOfPerformances;
 }

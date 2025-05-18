@@ -26,7 +26,9 @@
             </div>
             <div class="text-end">
               <p class="mb-1 fw-bold fs-5">from € {{event.lowestPrice}}</p>
-              <button class="btn btn-primary mt-1">Performances</button>
+              <button class="btn btn-primary mt-1">
+                {{ event.numberOfPerformances === 1 ? '1 Performance' : event.numberOfPerformances + ' Performances' }}
+              </button>
             </div>
           </div>
           <p class="card-text text-truncate">{{event.description}}</p>

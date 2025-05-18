@@ -38,6 +38,8 @@ public class EventMapper {
             .min()
             .orElse(0.0);
 
+        Long numberOfPerformances = (long) performances.size();
+
         return new EventListDto(
             event.getId(),
             event.getName(),
@@ -45,7 +47,8 @@ public class EventMapper {
             event.getType(),
             lowestPrice,
             firstDate,
-            lastDate
+            lastDate,
+            numberOfPerformances
         );
     }
 

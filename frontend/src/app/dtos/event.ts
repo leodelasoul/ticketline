@@ -6,4 +6,5 @@ export interface EventList {
   lowestPrice: number;
   firstPerformanceDate: string;
   lastPerformanceDate: string;
+  numberOfPerformances: number;
 }
