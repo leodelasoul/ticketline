@@ -1,5 +1,6 @@
-gi<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
-  <strong>Error! </strong> {{ errorNews }}
+<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+  <strong>Error!</strong>
+  {{ errorNews }}
   <button (click)="vanishError()" aria-label="Close" class="close" data-dismiss="alert" type="button">
     <span aria-hidden="true">&times;</span>
   </button>
@@ -8,7 +9,7 @@ gi<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role
 <div class="mt-4 container">
   <div class="row p-2 mb-4">
     <ng-container *ngFor="let row of layoutRows">
-      <app-news-detail *ngIf="row.expanded" [newsDetail]="row.expanded"> </app-news-detail>
+      <app-news-detail *ngIf="row.expanded" [newsDetail]="row.expanded"></app-news-detail>
 
       <div *ngIf="row.items" class="row align-items-center p-2 mb-4">
         <ng-container *ngFor="let news of row.items">

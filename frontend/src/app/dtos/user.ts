@@ -13,6 +13,7 @@ export interface UserListDto {
   id: number;
   fullName: string;
   email: string;
+  dateOfBirth: string;
   blocked: boolean;
   admin: boolean;
 }

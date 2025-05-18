@@ -5,17 +5,23 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
-import java.util.List;
+
 
 @RestController
 @RequestMapping(value = "/api/v1/user")
@@ -108,6 +114,20 @@ public class UserEndpoint {
 
 
     /**
+     * REST endpoint to check for a user after login their login.
+     * http://localhost:8080/api/v1/user/find?email=abc@mail.com example
+     *
+     * @param id of the user to be checked
+     * @return A user with detail info
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
+        UserDetailDto user = userService.getById(id);
+        return ResponseEntity.ok(user);
+    }
+
+    /**
      * gets all users if authorized as admin.
      *
      * @return a user list with display data
@@ -122,17 +142,53 @@ public class UserEndpoint {
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
+    /**
+     * searches for user by searchparams. main method in the frontend to load user data.
+     *
+     * @param searchParameters optional search params
+     * @param page             send by the frontend to ask for a specfic page of all found users
+     * @return the found users
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserListDto>> search(@Valid UserSearchDto searchParameters,
+                                                    @RequestParam(value = "page", defaultValue = "0") int page) {
+        LOGGER.info("GET " + "/api/v1/user");
+        LOGGER.debug("request parameters: {}", searchParameters);
+        Page<UserListDto> users = userService.search(searchParameters, PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
+        return ResponseEntity.ok(users);
+    }
 
     /**
-     * gets all users if authorized as admin.
+     * get all users.
      *
-     * @return a user list with display data
+     * @param page send by the frontend to ask for a specfic page of all found users
+     * @return all users
      */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping()
-    public ResponseEntity<List<UserListDto>> getUsers() {
-        LOGGER.info("GET " + "/api/v1/user");
-        List<UserListDto> users = userService.getAllUsers();
+    public ResponseEntity<Page<UserListDto>> getUsers(@RequestParam(value = "page", defaultValue = "0") int page) {
+        LOGGER.info("GET " + "/api/v1/user?page={}", page);
+        Page<UserListDto> users = userService.getAllUsers(PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
         return ResponseEntity.ok(users);
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/unblock/{id}")
+    public ResponseEntity<Void> unblockUser(@PathVariable("id") long id) {
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", id);
+        userService.unblockUser(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/block/{email}")
+    public ResponseEntity<Void> unblockUser(@PathVariable("email") String email) {
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", email);
+        userService.blockUser(email);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+    }
+
 }

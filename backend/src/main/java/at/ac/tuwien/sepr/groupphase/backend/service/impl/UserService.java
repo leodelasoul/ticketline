@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -19,6 +20,8 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.GrantedAuthority;
@@ -27,10 +30,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import at.ac.tuwien.sepr.groupphase.backend.enums.UserStatusSearchParameter;
+
 
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,8 +46,8 @@ public class UserService implements IUserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
-    private int loginAttempts = 0;
     private final VerificationCodeRepository verificationCodeRepository;
+    private int loginAttempts = 0;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
@@ -116,6 +120,11 @@ public class UserService implements IUserService {
     }
 
     @Override
+    public void unblockUser(Long id) throws NotFoundException {
+        userRepository.unblockUser(id);
+    }
+
+    @Override
     public boolean isBlocked(String email) {
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
@@ -125,7 +134,7 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserDetailDto getByEmail(String email) {
+    public UserDetailDto getByEmail(String email) throws NotFoundException {
         LOGGER.debug("Find user by email");
         User user = userRepository.findByEmail(email);
         if (user == null) {
@@ -134,13 +143,42 @@ public class UserService implements IUserService {
         return this.userMapper.toUserDetailDto(user);
     }
 
-
     @Override
-    public List<UserListDto> getAllUsers() {
-        LOGGER.debug("Get all users");
-        return this.userRepository.findAll().stream().map(this.userMapper::toUserListDto).toList();
+    public UserDetailDto getById(Long id) throws NotFoundException {
+        LOGGER.debug("Find user by email");
+        User user = userRepository.findUserById(id);
+        if (user == null) {
+            throw new NotFoundException(String.format("Could not find the user with the id %s", id));
+        }
+        return this.userMapper.toUserDetailDto(user);
     }
 
+
+    @Override
+    public Page<UserListDto> getAllUsers(Pageable pageable) {
+        LOGGER.debug("Get all users");
+        return userRepository.findAll(pageable)
+            .map(this.userMapper::toUserListDto);
+    }
+
+    @Override
+    public Page<UserListDto> search(UserSearchDto searchParams, Pageable pageable) {
+        LOGGER.debug("Search for users with {}", searchParams);
+
+        Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin() == UserStatusSearchParameter.YES : null;
+        Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked() == UserStatusSearchParameter.YES : null;
+
+        Page<User> results = userRepository.findBySearchParams(
+            searchParams.getFullName(),
+            searchParams.getDateOfBirthAfter(),
+            searchParams.getEmail(),
+            admin,
+            blocked,
+            pageable
+        );
+        return results.map(this.userMapper::toUserListDto);
+
+    }
 
     @Override
     public UserDetailDto createUser(UserCreateDto userCreateDto) {
