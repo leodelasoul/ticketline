@@ -14,7 +14,6 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
 import { ResetPasswordMode } from './enums/reset-pw.enum';
 import { EventComponent } from './components/event/event.component';
 
-
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
