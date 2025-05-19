@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -115,11 +116,13 @@ public class EventService implements IEventService {
         if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
             throw new PaginationException("Page size must be between 1 and 100");
         }
+
+
         return eventRepository.searchEventsPage(
             searchParameters.getSearchTerm(),
             searchParameters.getType(),
-            searchParameters.getDateAfter().atTime(LocalTime.MAX),
-            searchParameters.getDateBefore().atStartOfDay(),
+            searchParameters.getDateAfter() == null ? null : searchParameters.getDateAfter().atTime(LocalTime.MAX),
+            searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
             searchParameters.getPriceLowerThan(),
             searchParameters.getPriceHigherThan(),
             pageable
