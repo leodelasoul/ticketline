@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -15,15 +16,36 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class EventListDto {
 
-    //TODO Add Annotation Validation
     private Long id;
     private String name;
     private String description;
     private EventType type;
     private Boolean hasImage;
     private Double lowestPrice;
-    private LocalDate firstPerformanceDate;
-    private LocalDate lastPerformanceDate;
+    private LocalDateTime firstPerformanceDate;
+    private LocalDateTime lastPerformanceDate;
     private Long numberOfPerformances;
     private String city;
+    private String venueName;
+
+
+    public EventListDto(Long id, String name, String description, EventType type,
+                        byte[] image, Double lowestPrice,
+                        LocalDateTime firstPerformanceDateTime,
+                        LocalDateTime lastPerformanceDateTime,
+                        Long numberOfPerformances, String city, String venueName) {
+        this.id = id;
+        this.name = name;
+        this.description = description;
+        this.type = type;
+        this.hasImage = image != null;
+        this.lowestPrice = lowestPrice;
+        this.firstPerformanceDate = firstPerformanceDateTime;
+        this.lastPerformanceDate = lastPerformanceDateTime;
+        this.numberOfPerformances = numberOfPerformances;
+        this.city = city;
+        this.venueName = venueName;
+    }
+
+
 }

@@ -1,12 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import jakarta.validation.ValidationException;
 import org.slf4j.Logger;
@@ -21,8 +24,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 
 import java.lang.invoke.MethodHandles;
-import java.util.Comparator;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class EventService implements IEventService {
@@ -30,10 +37,12 @@ public class EventService implements IEventService {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final EventMapper eventMapper;
     private final EventRepository eventRepository;
+    private final PerformanceRepository performanceRepository;
 
-    public EventService(EventRepository performanceRepository, EventMapper eventMapper, EventRepository eventRepository) {
+    public EventService(EventMapper eventMapper, EventRepository eventRepository, PerformanceRepository performanceRepository) {
         this.eventMapper = eventMapper;
         this.eventRepository = eventRepository;
+        this.performanceRepository = performanceRepository;
     }
 
 
@@ -66,29 +75,84 @@ public class EventService implements IEventService {
         return eventMapper.toImageDto(event);
     }
 
+    /*
 
-
-    @Override
     @Transactional(readOnly = true)
+    @Override
     public Page<EventListDto> getUpcomingEventsPage(Pageable pageable) {
-
-
-        if (pageable.getPageSize() > 100) {
-            throw new PaginationException("Max allowed page sizes: 100");
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            throw new PaginationException("Page size must be between 1 and 100");
         }
 
-        List<Event> events = eventRepository.findAllWithUpcomingPerformances();
+        Page<Event> eventPage = eventRepository.findUpcomingSortedByFirstPerformance(pageable);
 
-        List<EventListDto> sortedDtos = events.stream()
+        List<EventListDto> content = eventPage
+            .stream()
             .map(eventMapper::toListDto)
-            .sorted(Comparator.comparing(EventListDto::getFirstPerformanceDate))
             .toList();
 
-        int start = (int) pageable.getOffset();
-        int end = Math.min(start + pageable.getPageSize(), sortedDtos.size());
-
-        List<EventListDto> pageContent = sortedDtos.subList(start, end);
-        return new PageImpl<>(pageContent, pageable, sortedDtos.size());
+        return new PageImpl<>(content, pageable, eventPage.getTotalElements());
     }
 
+     */
+
+
+
+    @Transactional(readOnly = true)
+    @Override
+    public Page<EventListDto> getUpcomingEventsPage(Pageable pageable) {
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+
+        return eventRepository.findUpcomingEvents(pageable);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
+        LOG.debug("Search for event with {}", searchParameters);
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+        return eventRepository.searchEventsPage(
+            searchParameters.getSearchTerm(),
+            searchParameters.getType(),
+            searchParameters.getDateAfter().atTime(LocalTime.MAX),
+            searchParameters.getDateBefore().atStartOfDay(),
+            searchParameters.getPriceLowerThan(),
+            searchParameters.getPriceHigherThan(),
+            pageable
+        );
+    }
+
+
+    /*
+    old lazy load method
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
+        LOG.debug("Search for event with {}", searchParameters);
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+
+        Page<Event> eventPage = eventRepository.searchEventsPage(
+            searchParameters.getSearchTerm(),
+            searchParameters.getType(),
+            searchParameters.getDateAfter(),
+            searchParameters.getDateBefore(),
+            searchParameters.getPriceLowerThan(),
+            searchParameters.getPriceHigherThan(),
+            pageable
+        );
+
+        List<EventListDto> content = eventPage
+            .stream()
+            .map(eventMapper::toListDto)
+            .toList();
+
+        return new PageImpl<>(content, pageable, eventPage.getTotalElements());
+        }
+     */
 }

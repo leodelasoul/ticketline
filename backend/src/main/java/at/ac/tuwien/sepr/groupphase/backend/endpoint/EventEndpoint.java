@@ -1,13 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
@@ -16,6 +22,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Pageable;
 
@@ -54,4 +61,22 @@ public class EventEndpoint {
         LOG.info("GET /event – returning page {} of upcaming events", pageable.getPageNumber());
         return eventService.getUpcomingEventsPage(pageable);
     }
+
+    /**
+     * searches for events by searchparams.
+     *
+     * @param searchParameters optional search params
+     * @param pageable             send by the frontend to ask for a specfic page of all found events
+     * @return page of found events
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/search")
+    public ResponseEntity<Page<EventListDto>> search(@Valid EventSearchDto searchParameters,
+                                                    @PageableDefault(20) Pageable pageable) {
+        LOG.info("GET " + "/api/v1/user");
+        LOG.debug("request parameters: {}", searchParameters);
+        Page<EventListDto> users = eventService.search(searchParameters, pageable);
+        return ResponseEntity.ok(users);
+    }
+
 }

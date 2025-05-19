@@ -1,11 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -43,10 +48,75 @@ public interface EventRepository extends JpaRepository<Event, Long> {
      * @return all events with upcoming performances
      */
     @Query("""
-    SELECT DISTINCT e
-    FROM Event e
-    JOIN FETCH e.performances p
-    WHERE p.startTime > CURRENT_TIMESTAMP
+            SELECT e
+            FROM Event e
+            JOIN e.performances p
+            WHERE p.startTime > CURRENT_TIMESTAMP
+            GROUP BY e
+            ORDER BY MIN(p.startTime), e.id
+        """)
+    Page<Event> findUpcomingSortedByFirstPerformance(Pageable pageable);
+
+
+    @Query("""
+            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto(
+        CAST(e.id AS long),
+        CAST(e.name AS string),
+        CAST(e.description AS string),
+        e.type,
+        e.image,
+        CAST(MIN(pr.price) AS double),
+        CAST(MIN(p.startTime) AS java.time.LocalDateTime),
+        CAST(MAX(p.startTime) AS java.time.LocalDateTime),
+        COUNT(distinct p.id),
+        CAST(e.venue.city AS string),
+        CAST(e.venue.name AS string)
+    )
+            FROM Event e
+            JOIN e.performances p
+            JOIN p.prices pr
+            WHERE (:searchTerm IS NULL OR LOWER(e.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+                    LOWER(e.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')))
+            AND (:type IS NULL OR e.type = :type)
+            AND (:dateAfter IS NULL OR p.startTime >= :dateAfter)
+            AND (:dateBefore IS NULL OR p.startTime <= :dateBefore)
+            AND (:priceLowerThan IS NULL OR pr.price < :priceLowerThan)
+            AND (:priceHigherThan IS NULL OR pr.price > :priceHigherThan)
+            GROUP BY e
+            ORDER BY MIN(p.startTime), e.id
     """)
-    List<Event> findAllWithUpcomingPerformances();
+    Page<EventListDto> searchEventsPage(@Param("searchTerm") String searchTerm,
+                                 @Param("type") EventType type,
+                                 @Param("dateAfter") LocalDateTime dateAfter,
+                                 @Param("dateBefore") LocalDateTime dateBefore,
+                                 @Param("priceLowerThan") Double priceLowerThan,
+                                 @Param("priceHigherThan") Double priceHigherThan,
+                                 Pageable pageable);
+
+
+
+    @Query("""
+    SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto(
+        CAST(e.id AS long),
+        CAST(e.name AS string),
+        CAST(e.description AS string),
+        e.type,
+        e.image,
+        CAST(MIN(pr.price) AS double),
+        CAST(MIN(p.startTime) AS java.time.LocalDateTime),
+        CAST(MAX(p.startTime) AS java.time.LocalDateTime),
+        COUNT(distinct p.id),
+        CAST(e.venue.city AS string),
+        CAST(e.venue.name AS string)
+    )
+    FROM Event e
+    JOIN e.performances p
+    JOIN p.prices pr
+    WHERE p.startTime > CURRENT_TIMESTAMP
+    GROUP BY e.id, e.name, e.description, e.type, e.image, e.venue.city, e.venue.name
+    ORDER BY MIN(p.startTime), e.id
+""")
+    Page<EventListDto> findUpcomingEvents(Pageable pageable);
+
+
 }

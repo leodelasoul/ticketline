@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Component
 public class EventMapper {
@@ -22,14 +23,14 @@ public class EventMapper {
     public EventListDto toListDto(Event event) {
         var performances = event.getPerformances();
 
-        LocalDate firstDate = performances.stream()
-            .map(p -> p.getStartTime().toLocalDate())
-            .min(LocalDate::compareTo)
+        LocalDateTime firstDate = performances.stream()
+            .map(p -> p.getStartTime())
+            .min(LocalDateTime::compareTo)
             .orElse(null);
 
-        LocalDate lastDate = performances.stream()
-            .map(p -> p.getStartTime().toLocalDate())
-            .max(LocalDate::compareTo)
+        LocalDateTime lastDate = performances.stream()
+            .map(p -> p.getStartTime())
+            .max(LocalDateTime::compareTo)
             .orElse(null);
 
         Double lowestPrice = performances.stream()
@@ -53,7 +54,8 @@ public class EventMapper {
             firstDate,
             lastDate,
             numberOfPerformances,
-            event.getVenue().getCity()
+            event.getVenue().getCity(),
+            event.getVenue().getName()
         );
     }
 
