@@ -20,45 +20,6 @@ public class EventMapper {
     }
 
 
-    public EventListDto toListDto(Event event) {
-        var performances = event.getPerformances();
-
-        LocalDateTime firstDate = performances.stream()
-            .map(p -> p.getStartTime())
-            .min(LocalDateTime::compareTo)
-            .orElse(null);
-
-        LocalDateTime lastDate = performances.stream()
-            .map(p -> p.getStartTime())
-            .max(LocalDateTime::compareTo)
-            .orElse(null);
-
-        Double lowestPrice = performances.stream()
-            .flatMap(p -> p.getPrices().stream())
-            .mapToDouble(Price::getPrice)
-            .min()
-            .orElse(0.0);
-
-        Long numberOfPerformances = (long) performances.size();
-
-        Boolean hasImage = event.getImage() != null;
-
-
-        return new EventListDto(
-            event.getId(),
-            event.getName(),
-            event.getDescription(),
-            event.getType(),
-            hasImage,
-            lowestPrice,
-            firstDate,
-            lastDate,
-            numberOfPerformances,
-            event.getVenue().getCity(),
-            event.getVenue().getName()
-        );
-    }
-
 
 
 }

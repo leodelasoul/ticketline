@@ -3,33 +3,25 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
-import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Pageable;
 
 
 
 import java.lang.invoke.MethodHandles;
-import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/api/v1/event")
@@ -42,9 +34,14 @@ public class EventEndpoint {
         this.eventService = eventService;
     }
 
+    /**
+     * Retrieves and returns the image associated with a specific event.
+     *
+     * @return image of event if it exists
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable("id") Long id) {
+    public ResponseEntity<byte[]> getEventImage(@PathVariable("id") Long id) {
         LOG.info("GET /event – returning event image with id {}", id);
 
         ImageDto imageDto = eventService.getImageById(id);
@@ -55,6 +52,12 @@ public class EventEndpoint {
             .body(imageDto.getImage());
     }
 
+    /**
+     * get a page of eventListDto for upcoming events.
+     *
+     * @param pageable send by the frontend to ask for a specfic page of all found events
+     * @return page with listDto of found events
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping()
     public Page<EventListDto> getUpcomingEventsPage(@PageableDefault(size = 20) Pageable pageable) {
