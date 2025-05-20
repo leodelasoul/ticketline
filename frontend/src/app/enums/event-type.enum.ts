@@ -1,6 +1,6 @@
 export enum EventTypeEnum {
   MOVIE = 'MOVIE',
   CONCERT = 'CONCERT',
-  MEETING = 'MEETING',
+  THEATER = 'THEATER',
   KEYNOTE = 'KEYNOTE',
 }

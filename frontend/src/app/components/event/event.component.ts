@@ -1,37 +1,99 @@
 import { Component, OnInit } from '@angular/core';
-import { EventList } from '../../dtos/event';
 import { EventService } from '../../services/event.service';
-import { NgIf, NgFor } from '@angular/common';
+import { NgIf, NgFor, DecimalPipe } from '@angular/common';
+import { EventTypeEnum } from '../../enums/event-type.enum';
+import { AuthService } from '../../services/auth.service';
+import { FormsModule } from '@angular/forms';
+import { ConfirmativeMethod } from '../../enums/user.enum';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap';
+import { PaginatedResponse, Pagination } from '../../dtos/pagination';
+import { UserListDto } from '../../dtos/user';
+import { EventListDto, EventSearchDto } from '../../dtos/event';
+import { debounceTime, Subject } from 'rxjs';
+import { ToastrService } from 'ngx-toastr';
+import { ErrorFormatterService } from '../../services/error-formatter.service';
 
 @Component({
   selector: 'app-event',
-  imports: [NgIf, NgFor],
+  imports: [NgIf, NgFor, FormsModule, NgbPagination, DecimalPipe],
   templateUrl: './event.component.html',
   styleUrl: './event.component.scss',
 })
 export class EventComponent implements OnInit {
-  events: EventList[] = [];
-  currentPage = 0;
-  totalPages = 0;
-  size = 10;
+  events: EventListDto[];
 
-  imageUrls: { [key: number]: string } = {};
+  pagination: Pagination = {
+    page: 1,
+    size: 10,
+    totalItems: 0,
+    totalPages: 0,
+  };
 
-  constructor(private eventService: EventService) {}
+  searchParams: EventSearchDto = {
+    searchTerm: '',
+    type: '',
+    dateAfter: undefined,
+    dateBefore: undefined,
+    priceHigherThan: undefined,
+    priceLowerThan: undefined,
+  };
+
+  isAdmin = false;
+  isAdminView = false;
+  searchChangedObservable = new Subject<void>();
+
+  imageUrls: Map<number, string> = new Map();
+
+  fallbackImages: Map<EventTypeEnum, string> = new Map<EventTypeEnum, string>([
+    [EventTypeEnum.CONCERT, '/assets/fallbacks/concert.jpg'],
+    [EventTypeEnum.MOVIE, '/assets/fallbacks/movie.jpg'],
+    [EventTypeEnum.THEATER, '/assets/fallbacks/theater.jpg'],
+    [EventTypeEnum.KEYNOTE, '/assets/fallbacks/keynote.jpg'],
+  ]);
+
+  constructor(
+    private eventService: EventService,
+    private authService: AuthService,
+    private toastr: ToastrService,
+    private errorFormatter: ErrorFormatterService
+  ) {}
 
   ngOnInit(): void {
+    this.isAdmin = this.authService.isLoggedIn() && this.authService.getUserRole() === 'ADMIN';
+
     this.loadEvents(0);
+    this.searchChangedObservable.pipe(debounceTime(300)).subscribe({
+      next: () => {
+        this.loadEvents(0);
+      },
+    });
   }
 
   loadEvents(page: number): void {
-    this.eventService.getUpcomingEvents(page, this.size).subscribe(data => {
-      this.events = data.content;
-      this.currentPage = data.number;
-      this.totalPages = data.totalPages;
+    const backendCall = this.isAdminView
+      ? this.eventService.search(page - 1, this.pagination.size, this.searchParams)
+      : this.eventService.getUpcomingEvents(page - 1, this.pagination.size);
 
-      for (const event of this.events) {
-        this.loadImageUrls(event.id);
-      }
+    backendCall.subscribe({
+      next: (response: PaginatedResponse<EventListDto>) => {
+        this.events = response.content;
+        this.pagination = {
+          page: response.pageable.pageNumber + 1,
+          size: response.pageable.pageSize,
+          totalItems: response.totalElements,
+          totalPages: response.totalPages,
+        };
+
+        for (const event of this.events) {
+          if (!this.imageUrls.has(event.id) && event.hasImage) {
+            this.loadImageUrls(event.id);
+          }
+        }
+      },
+      error: error => {
+        //console.error('Error loading users:', error);
+        this.toastr.error(this.errorFormatter.format(error), 'Error loading events');
+      },
     });
   }
 
@@ -40,22 +102,25 @@ export class EventComponent implements OnInit {
   }
 
   goToPreviousPage(): void {
-    if (this.currentPage > 0) {
-      this.goToPage(this.currentPage - 1);
+    if (this.pagination.page > 1) {
+      this.goToPage(this.pagination.page - 1);
     }
   }
 
   goToNextPage(): void {
-    if (this.currentPage < this.totalPages - 1) {
-      this.goToPage(this.currentPage + 1);
+    if (this.pagination.page < this.pagination.totalPages) {
+      this.goToPage(this.pagination.page + 1);
     }
   }
 
   getMiddlePages(): number[] {
+    const current = this.pagination.page;
+    const total = this.pagination.totalPages;
+
     const pages: number[] = [];
 
-    const start = Math.max(1, this.currentPage - 1);
-    const end = Math.min(this.totalPages - 2, this.currentPage + 1);
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
 
     for (let i = start; i <= end; i++) {
       pages.push(i);
@@ -67,7 +132,56 @@ export class EventComponent implements OnInit {
   loadImageUrls(id: number): void {
     this.eventService.getImageById(id).subscribe(data => {
       const url = URL.createObjectURL(data);
-      this.imageUrls[id] = url;
+      this.imageUrls.set(id, url);
     });
+  }
+
+  toEventTypeEnum(type: string): EventTypeEnum | undefined {
+    return Object.values(EventTypeEnum).includes(type as EventTypeEnum) ? (type as EventTypeEnum) : undefined;
+  }
+
+  toggleView(): void {
+    this.isAdminView = !this.isAdminView;
+    if (!this.isAdminView) {
+      this.loadEvents(0);
+    }
+  }
+
+  get eventCount(): string {
+    if (this.pagination.totalItems === 0) {
+      return 'No events to show';
+    }
+
+    const from = (this.pagination.page - 1) * this.pagination.size + 1;
+    const to = Math.min(this.pagination.page * this.pagination.size, this.pagination.totalItems);
+
+    return `Showing ${from}–${to} of ${this.pagination.totalItems} events`;
+  }
+
+  onPageChange(page: number): void {
+    this.pagination.page = page;
+    this.loadEvents(page);
+  }
+
+  eventTypes = Object.values(EventTypeEnum);
+
+  searchChanged() {
+    this.searchChangedObservable.next();
+  }
+
+  public clearFilter() {
+    this.searchParams = {
+      searchTerm: '',
+      type: '',
+      dateAfter: undefined,
+      dateBefore: undefined,
+      priceHigherThan: undefined,
+      priceLowerThan: undefined,
+    };
+    this.searchChangedObservable.next();
+  }
+
+  getDateOnly(datetime: string): string {
+    return datetime.split('T')[0];
   }
 }

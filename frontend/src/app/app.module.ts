@@ -55,5 +55,6 @@ import { UserComponent } from './components/user/user.component';
     RouterModule,
   ],
   providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
+  exports: [ConfirmDeleteDialogComponent],
 })
 export class AppModule {}
