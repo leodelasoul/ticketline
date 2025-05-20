@@ -128,7 +128,7 @@
             </td>
             <td>{{ event.city }}</td>
             <td>{{ event.venueName }}</td>
-            <td>from €{{ event.lowestPrice | number: '1.2-2' }}</td>
+            <td>from €{{ event.lowestPrice }}</td>
             <td class="text-center">{{ event.numberOfPerformances }}</td>
             <td>{{ getDateOnly(event.firstPerformanceDate) }} - {{ getDateOnly(event.lastPerformanceDate) }}</td>
             <td>

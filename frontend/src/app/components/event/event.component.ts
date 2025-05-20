@@ -15,9 +15,9 @@ import { ErrorFormatterService } from '../../services/error-formatter.service';
 
 @Component({
   selector: 'app-event',
-  imports: [NgIf, NgFor, FormsModule, NgbPagination, DecimalPipe],
   templateUrl: './event.component.html',
   styleUrl: './event.component.scss',
+  standalone: false,
 })
 export class EventComponent implements OnInit {
   events: EventListDto[];
