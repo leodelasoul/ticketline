@@ -3,6 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -33,4 +35,17 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return the saved performance entity
      */
     Performance save(Performance performance);
+
+    @Query("""
+    SELECT DISTINCT p
+    FROM Performance p
+    LEFT JOIN FETCH p.prices
+    WHERE p.id IN :performanceIds
+""")
+    List<Performance> fetchPerformancesWithPrices(@Param("performanceIds") List<Long> performanceIds);
+
+
+
+
+
 }

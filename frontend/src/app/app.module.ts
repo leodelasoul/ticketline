@@ -13,13 +13,14 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
-import { CommonModule, DatePipe } from '@angular/common';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink, RouterModule } from '@angular/router';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
 import { UserComponent } from './components/user/user.component';
+import { EventComponent } from './components/event/event.component';
 
 @NgModule({
   declarations: [
@@ -34,6 +35,7 @@ import { UserComponent } from './components/user/user.component';
     NewsDetailComponent,
     ConfirmDeleteDialogComponent,
     UserComponent,
+    EventComponent,
   ],
 
   bootstrap: [AppComponent],
@@ -46,6 +48,7 @@ import { UserComponent } from './components/user/user.component';
     ReactiveFormsModule,
     NgbModule,
     RouterLink,
+    DecimalPipe,
     ToastrModule.forRoot({
       enableHtml: true,
       timeOut: 3000,
@@ -55,5 +58,6 @@ import { UserComponent } from './components/user/user.component';
     RouterModule,
   ],
   providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
+  exports: [ConfirmDeleteDialogComponent],
 })
 export class AppModule {}

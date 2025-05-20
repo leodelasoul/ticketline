@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
-@ActiveProfiles("test")
+@ActiveProfiles({"test", "generateData"})
 @Transactional  // ensure each test runs in a transaction and rolls back
 class NewsDetailTest {
 

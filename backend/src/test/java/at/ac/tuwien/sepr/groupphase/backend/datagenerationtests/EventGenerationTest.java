@@ -15,6 +15,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class EventGenerationTest {
 
+    private static final String LOREMIPSUM = """
+         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
+         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+         At vero eos et accusam et justo duo dolores et ea rebum. Stet
+         """;
+
     @Autowired
     private EventRepository eventRepository;
 
@@ -28,7 +34,7 @@ class EventGenerationTest {
     void getFirstGeneratedEvent() {
         Event event = eventRepository.findEventById(1L);
         assertThat(event.getName()).isEqualTo("Event 1");
-        assertThat(event.getDescription()).isEqualTo("Event Description 1");
+        assertThat(event.getDescription()).isEqualTo("Event Description 1" + LOREMIPSUM);
         assertThat(event.getVenue().getId()).isEqualTo(2);
         assertThat(event.getVenue().getName()).isEqualTo("Venue 1");
     }
@@ -37,7 +43,7 @@ class EventGenerationTest {
     void getSecondGeneratedEvent() {
         Event event = eventRepository.findEventById(2L);
         assertThat(event.getName()).isEqualTo("Event 2");
-        assertThat(event.getDescription()).isEqualTo("Event Description 2");
+        assertThat(event.getDescription()).isEqualTo("Event Description 2" + LOREMIPSUM);
         assertThat(event.getVenue().getId()).isEqualTo(3);
         assertThat(event.getVenue().getName()).isEqualTo("Venue 2");
     }

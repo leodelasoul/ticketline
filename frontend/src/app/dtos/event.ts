@@ -1,0 +1,31 @@
+import { EventTypeEnum } from '../enums/event-type.enum';
+//TODO Venue?
+export interface Event {
+  id?: number;
+  name: string;
+  description?: string;
+  type: EventTypeEnum;
+}
+
+export interface EventListDto {
+  id: number;
+  name: string;
+  description: string;
+  type: string;
+  hasImage: boolean;
+  lowestPrice: number;
+  firstPerformanceDate: string;
+  lastPerformanceDate: string;
+  numberOfPerformances: number;
+  city: string;
+  venueName: string;
+}
+
+export interface EventSearchDto {
+  searchTerm: string;
+  type: string;
+  dateAfter: string;
+  dateBefore: string;
+  priceHigherThan: number;
+  priceLowerThan: number;
+}

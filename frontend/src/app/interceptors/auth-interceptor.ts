@@ -25,8 +25,11 @@ export class AuthInterceptor implements HttpInterceptor {
 
     const token = this.authService.getToken();
     if (token) {
+      //Hey I added this as before it would prefix the Bearer token with an additional "Bearer"
+      //maybe there is a better way, storing the token with Bearer in it seems bad
+      const formattedToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
       const authReq = req.clone({
-        headers: req.headers.set('Authorization', `Bearer ${token}`),
+        headers: req.headers.set('Authorization', `${formattedToken}`),
       });
       return next.handle(authReq);
     }
