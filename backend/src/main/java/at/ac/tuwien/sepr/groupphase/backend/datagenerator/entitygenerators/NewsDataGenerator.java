@@ -1,8 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +15,9 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -20,6 +25,7 @@ public class NewsDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final NewsRepository newsRepository;
     private final EventRepository eventRepository;
+    private final PerformanceRepository performanceRepository;
 
     private static final int NUMBER_OF_NEWS_TO_GENERATE = 30;
     private static final String TEST_NEWS_TITLE = "Title";
@@ -30,9 +36,10 @@ public class NewsDataGenerator {
 
 
     @Autowired
-    public NewsDataGenerator(NewsRepository newsRepository, EventRepository eventRepository) {
+    public NewsDataGenerator(NewsRepository newsRepository, EventRepository eventRepository, PerformanceRepository performanceRepository) {
         this.newsRepository = newsRepository;
         this.eventRepository = eventRepository;
+        this.performanceRepository = performanceRepository;
     }
 
     public void generateData() {
@@ -55,12 +62,25 @@ public class NewsDataGenerator {
         try {
             LOGGER.info("generating {} newsList entries", NUMBER_OF_NEWS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_NEWS_TO_GENERATE; i++) {
+                Event event = eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1);
+                List<Performance> performance = performanceRepository.getPerformanceByEvent(event);
+                LocalDateTime expirationDate = LocalDateTime.MAX;
+                if (!performance.isEmpty()) {
+                    expirationDate = performance.getFirst().getStartTime();
+                }
+                for (int j = 1; j < performance.size(); j++) {
+                    Performance performance1 = performance.get(j);
+                    if (performance1.getStartTime().isBefore(expirationDate)) {
+                        expirationDate = performance1.getStartTime();
+                    }
+                }
                 News.NewsBuilder newsBuild = News.NewsBuilder.aNews()
                     .withTitle(TEST_NEWS_TITLE + " " + i)
                     .withSummary(TEST_NEWS_SUMMARY + " " + i)
                     .withArticle(TEST_NEWS_ARTICLE + " " + i)
                     .withPublishDate(TEST_NEWS_DATE.plusDays(i))
-                    .withEvent(eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1));
+                    .withExpirationDate(expirationDate)
+                    .withEvent(event);
                 if (i % 10 == 0) {
                     newsBuild.withImage(image);
                 }

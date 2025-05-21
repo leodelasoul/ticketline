@@ -1,8 +1,9 @@
-package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
+package at.ac.tuwien.sepr.groupphase.backend.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistingVenue;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;

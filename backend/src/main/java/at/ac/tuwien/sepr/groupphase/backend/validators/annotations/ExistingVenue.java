@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.ConsistenVenueValidator;
+import at.ac.tuwien.sepr.groupphase.backend.validators.ExistingVenueValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 

@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -41,6 +42,9 @@ public class News {
     @FutureOrPresent(message = "News date can't be in the past")
     @NotNull(message = "News date can't be null")
     private LocalDate publishDate;
+
+    @Column(nullable = true, name = "expiration_date")
+    private LocalDateTime expirationDate;
 
     @Column(nullable = false, length = MAXARTICLELENGHT)
     @Size(max = MAXARTICLELENGHT, message = "News article can't exceed " + MAXSUMMARYLENGHT + " characters")
@@ -112,11 +116,20 @@ public class News {
         this.event = event;
     }
 
+    public LocalDateTime getExpirationDate() {
+        return expirationDate;
+    }
+
+    public void setExpirationDate(LocalDateTime expirationDate) {
+        this.expirationDate = expirationDate;
+    }
+
+
     //Constructors
     public News() {
     }
 
-    public News(Long id, String title, String summary, LocalDate publishDate, String article, byte[] image, Event event) {
+    public News(Long id, String title, String summary, LocalDate publishDate, LocalDateTime expirationDate, String article, byte[] image, Event event) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -124,6 +137,7 @@ public class News {
         this.article = article;
         this.image = image;
         this.event = event;
+        this.expirationDate = expirationDate;
     }
 
     //Mandatory funktion definitions
@@ -165,6 +179,7 @@ public class News {
         private String article;
         private byte[] image;
         private Event event;
+        private LocalDateTime expirationDate;
 
         private NewsBuilder() {
         }
@@ -208,6 +223,11 @@ public class News {
             return this;
         }
 
+        public NewsBuilder withExpirationDate(LocalDateTime expirationDate) {
+            this.expirationDate = expirationDate;
+            return this;
+        }
+
         public News build() {
             News news = new News();
             news.setId(id);
@@ -215,10 +235,10 @@ public class News {
             news.setSummary(summary);
             news.setArticle(article);
             news.setPublishDate(publishDate);
+            news.setExpirationDate(expirationDate);
             news.setEvent(event);
             news.setImage(image);
             return news;
-
         }
 
 
