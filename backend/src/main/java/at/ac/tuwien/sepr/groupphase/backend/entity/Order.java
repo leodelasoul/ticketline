@@ -12,7 +12,9 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.Objects;
 
-
+/**
+ * Represents Order entity in persistent data store.
+ */
 @Entity
 @Table(name = "orders")
 public class Order {

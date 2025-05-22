@@ -9,7 +9,9 @@ import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-
+/**
+ * Validator for checking if given Invoice has unique Order.
+ */
 @Component
 public class UniqueOrderValidator implements ConstraintValidator<UniqueOrder, InvoiceMinimalDto> {
 

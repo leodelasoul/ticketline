@@ -12,7 +12,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Class for data generation for Order.
+ */
 @Component
 public class OrderDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -27,6 +29,9 @@ public class OrderDataGenerator {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (orderRepository.count() > 0) {
             LOGGER.info("Orders already generated");

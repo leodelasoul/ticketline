@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Objects;
 
+/**
+ * Represents combined primary key of price entity.
+ */
 @Embeddable
 public class PriceId implements Serializable {
 

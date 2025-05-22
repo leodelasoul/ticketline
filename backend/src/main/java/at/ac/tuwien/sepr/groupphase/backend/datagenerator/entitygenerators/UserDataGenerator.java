@@ -13,7 +13,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Class for data generation for User.
+ */
 @Component
 public class UserDataGenerator {
 
@@ -40,6 +42,9 @@ public class UserDataGenerator {
         adminPassword = passwordEncoder.encode("Password1");
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (userRepository.count() > 0) {
             LOGGER.info("Users already exist in database - skipping test data generation");

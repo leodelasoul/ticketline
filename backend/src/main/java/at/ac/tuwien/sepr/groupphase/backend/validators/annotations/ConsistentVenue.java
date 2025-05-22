@@ -12,6 +12,9 @@ import java.lang.annotation.Target;
 import static java.lang.annotation.ElementType.ANNOTATION_TYPE;
 import static java.lang.annotation.ElementType.TYPE;
 
+/**
+ * Validator Bean for type Validation of Performance. Checks if Stage and Event in given Performance have the same Venue.
+ */
 @Documented
 @Constraint(validatedBy = ConsistenVenueValidator.class)
 @Target({TYPE, ANNOTATION_TYPE})

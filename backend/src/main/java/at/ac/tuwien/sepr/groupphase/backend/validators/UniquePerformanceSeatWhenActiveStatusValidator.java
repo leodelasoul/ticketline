@@ -12,6 +12,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+/**
+ * Validator for checking if given Reservation has unique Performance and Seat, when reservation status is not cancelled.
+ */
 @Component
 public class UniquePerformanceSeatWhenActiveStatusValidator implements ConstraintValidator<UniquePerformanceSeatWhenActiveStatus, ReservationMinimalDto> {
     @Autowired

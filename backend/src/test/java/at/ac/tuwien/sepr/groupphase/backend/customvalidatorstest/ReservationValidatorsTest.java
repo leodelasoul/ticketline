@@ -109,4 +109,19 @@ class ReservationValidatorsTest {
         assertThat(violations).hasSize(1);
         assertThat(violations.iterator().next().getMessage()).contains("No order should exist for reserved tickets");
     }
+
+    @Test
+    void reservationWithNotExistingPerformanceIdHasViolations() {
+        Reservation reservation = reservationRepository.findReservationById(1L);
+
+        ReservationWithOrderAndIdDto invalidReservation = new ReservationWithOrderAndIdDto();
+        invalidReservation.setId(reservation.getId());
+        invalidReservation.setSeatId(reservation.getSeat().getId());
+        invalidReservation.setPerformanceId(-1L);
+        invalidReservation.setStatus(reservation.getStatus());
+
+        Set<ConstraintViolation<ReservationWithOrderAndIdDto>> violations = validator.validate(invalidReservation);
+        assertThat(violations).hasSize(1);
+        assertThat(violations.iterator().next().getMessage()).contains("Assigned Performance needs to exist");
+    }
 }

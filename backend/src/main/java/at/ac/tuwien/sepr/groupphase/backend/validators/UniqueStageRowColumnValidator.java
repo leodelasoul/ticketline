@@ -1,17 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithIdDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueStageRowColumn;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+/**
+ * Validator for checking if given Seat has unique Stage, Row, Column combination.
+ */
 @Component
 public class UniqueStageRowColumnValidator implements ConstraintValidator<UniqueStageRowColumn, SeatMinimalDto> {
 

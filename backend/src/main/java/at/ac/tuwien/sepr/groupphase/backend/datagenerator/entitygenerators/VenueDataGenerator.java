@@ -12,7 +12,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Class for data generation for Venue.
+ */
 @Component
 public class VenueDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -31,6 +33,9 @@ public class VenueDataGenerator {
         this.venueRepository = venueRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (venueRepository.count() > 0) {
             LOGGER.info("Venues already generated");

@@ -11,7 +11,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Class for data generation for Sector.
+ */
 @Component
 public class SectorDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -26,6 +28,9 @@ public class SectorDataGenerator {
         this.sectorRepository = sectorRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (sectorRepository.count() > 0) {
             LOGGER.info("Sectors already generated");

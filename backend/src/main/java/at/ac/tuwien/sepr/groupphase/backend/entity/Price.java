@@ -12,6 +12,9 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.Objects;
 
+/**
+ * Represents Price entity in persistent data store.
+ */
 @Entity
 @Table(name = "prices")
 public class Price {

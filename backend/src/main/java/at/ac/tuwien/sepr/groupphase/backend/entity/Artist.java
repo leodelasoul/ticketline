@@ -11,7 +11,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Objects;
 
-
+/**
+ * Represents Artist entity in persistent data store.
+ */
 @Entity
 @Table(name = "artists")
 public class Artist {

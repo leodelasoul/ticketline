@@ -8,6 +8,9 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;
 
+/**
+ * Validator for checking if given Event has existing Venue.
+ */
 public class ExistingVenueValidator implements ConstraintValidator<ExistingVenue, VenueDetailDto> {
     @Autowired
     private VenueRepository venueRepository;

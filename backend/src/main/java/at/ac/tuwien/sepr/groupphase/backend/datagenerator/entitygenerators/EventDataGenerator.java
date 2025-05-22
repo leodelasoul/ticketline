@@ -16,6 +16,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Event.
+ */
 @Component
 public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -29,10 +32,10 @@ public class EventDataGenerator {
     private static final String mimeType = "image/png"; //be careful when chanign testimage, type is hardcoded
 
     private static final String LOREMIPSUM = """
-         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-         At vero eos et accusam et justo duo dolores et ea rebum. Stet
-         """;
+        Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
+        tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+        At vero eos et accusam et justo duo dolores et ea rebum. Stet
+        """;
 
 
     @Autowired
@@ -41,6 +44,9 @@ public class EventDataGenerator {
         this.venueRepository = venueRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (eventRepository.count() > 0) {
             LOGGER.info("Events already generated");

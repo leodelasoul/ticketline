@@ -12,6 +12,9 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Represents Invoice entity in persistent data store.
+ */
 @Entity
 @Table(name = "invoices")
 public class Invoice {
