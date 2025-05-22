@@ -12,6 +12,9 @@ import java.lang.annotation.Target;
 import static java.lang.annotation.ElementType.ANNOTATION_TYPE;
 import static java.lang.annotation.ElementType.TYPE;
 
+/**
+ * Validator Bean for type Validation of Reservation. Checks if Seat and Performance combination is unique when status is bought or pickUp.
+ */
 @Documented
 @Constraint(validatedBy = UniquePerformanceSeatWhenActiveStatusValidator.class)
 @Target({TYPE, ANNOTATION_TYPE})

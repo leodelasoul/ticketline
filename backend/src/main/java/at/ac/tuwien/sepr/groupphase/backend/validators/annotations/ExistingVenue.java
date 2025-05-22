@@ -12,6 +12,9 @@ import java.lang.annotation.Target;
 import static java.lang.annotation.ElementType.ANNOTATION_TYPE;
 import static java.lang.annotation.ElementType.TYPE;
 
+/**
+ * Validator Bean for type Validation of Event. Checks if Venue exists in database.
+ */
 @Documented
 @Constraint(validatedBy = ExistingVenueValidator.class)
 @Target({TYPE, ANNOTATION_TYPE})

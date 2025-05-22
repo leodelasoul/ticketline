@@ -17,9 +17,11 @@ import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Class for data generation for News.
+ */
 @Component
 public class NewsDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -42,6 +44,9 @@ public class NewsDataGenerator {
         this.performanceRepository = performanceRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (newsRepository.count() > 0) {
             LOGGER.info("News already generated");

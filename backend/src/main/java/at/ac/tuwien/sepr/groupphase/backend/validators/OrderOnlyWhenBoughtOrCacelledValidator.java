@@ -6,7 +6,9 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.stereotype.Component;
 
-
+/**
+ * Validator for checking if given Reservation has order only when status is not pick up.
+ */
 @Component
 public class OrderOnlyWhenBoughtOrCacelledValidator implements ConstraintValidator<OrderOnlyWhenBoughtOrCacelled, ReservationWithOrderAndIdDto> {
 

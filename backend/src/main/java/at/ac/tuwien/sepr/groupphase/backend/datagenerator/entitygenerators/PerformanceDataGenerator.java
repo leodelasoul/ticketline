@@ -17,6 +17,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Performance.
+ */
 @Component
 public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -41,6 +44,9 @@ public class PerformanceDataGenerator {
         this.artistRepository = artistRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (performanceRepository.count() > 0) {
             LOGGER.info("Performance already generated");

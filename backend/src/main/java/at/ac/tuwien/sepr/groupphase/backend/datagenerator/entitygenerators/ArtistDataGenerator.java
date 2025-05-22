@@ -11,7 +11,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Class for data generation for Artist.
+ */
 @Component
 public class ArtistDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -27,6 +29,9 @@ public class ArtistDataGenerator {
         this.artistRepository = artistRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (artistRepository.count() > 0) {
             LOGGER.info("Artists already generated");

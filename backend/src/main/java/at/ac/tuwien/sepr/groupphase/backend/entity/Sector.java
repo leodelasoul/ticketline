@@ -12,6 +12,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Objects;
 
+/**
+ * Represents Sector entity in persistent data store.
+ */
 @Entity
 @Table(name = "sectors")
 public class Sector {

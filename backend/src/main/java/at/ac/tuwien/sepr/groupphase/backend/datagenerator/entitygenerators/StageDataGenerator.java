@@ -13,6 +13,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Stage.
+ */
 @Component
 public class StageDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -29,6 +32,9 @@ public class StageDataGenerator {
         this.venueRepository = venueRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (stageRepository.count() > 0) {
             LOGGER.info("Stages already generated");

@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentStage;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistPerformanceId;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.constraints.NotNull;
 
@@ -9,8 +11,10 @@ import jakarta.validation.constraints.NotNull;
 @UniquePerformanceSeatWhenActiveStatus
 public class ReservationMinimalDto {
     @NotNull(message = "performance can't be null")
+    @ExistPerformanceId
     private long performanceId;
     @NotNull(message = "seat can't be null")
+    @ExistSeatId
     private long seatId;
     @NotNull(message = "reservation status can't be null")
     private ReservationStatus status;

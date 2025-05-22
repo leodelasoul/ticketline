@@ -14,6 +14,9 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Objects;
 
+/**
+ * Represents Stage entity in persistent data store.
+ */
 @Entity
 @Table(name = "stages")
 public class Stage {

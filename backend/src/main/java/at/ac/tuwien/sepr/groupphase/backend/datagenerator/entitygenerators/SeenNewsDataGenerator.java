@@ -14,6 +14,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for SeenNews.
+ */
 @Component
 public class SeenNewsDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -30,6 +33,9 @@ public class SeenNewsDataGenerator {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (seenNewsRepository.count() > 0) {
             LOGGER.info("Seen news already generated");

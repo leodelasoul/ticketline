@@ -17,6 +17,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Represents News entity in persistent data store.
+ */
 @Entity
 public class News {
     //TODO: set string length

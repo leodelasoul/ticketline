@@ -10,6 +10,9 @@ import jakarta.validation.constraints.NotNull;
 
 import java.util.Objects;
 
+/**
+ * Represents SeenNews entity in persistent data store.
+ */
 @Entity
 @Table(name = "seen_news")
 public class SeenNews {

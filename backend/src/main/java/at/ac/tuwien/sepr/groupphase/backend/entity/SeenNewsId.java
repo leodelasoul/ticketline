@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Objects;
 
+/**
+ * Represents combined primary key of SeenNews entity.
+ */
 @Embeddable
 public class SeenNewsId implements Serializable {
 

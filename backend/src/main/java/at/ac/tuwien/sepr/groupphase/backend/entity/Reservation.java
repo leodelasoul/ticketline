@@ -17,6 +17,9 @@ import jakarta.validation.constraints.Positive;
 
 import java.util.Objects;
 
+/**
+ * Represents Reservation entity in persistent data store.
+ */
 @Entity
 @Table(name = "reservations", uniqueConstraints = {
     @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})

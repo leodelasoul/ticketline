@@ -7,6 +7,9 @@ import org.hibernate.annotations.UuidGenerator;
 
 import java.util.UUID;
 
+/**
+ * Represents VerificationCode entity in persistent data store.
+ */
 @Entity
 public class VerificationCode {
     @Id
@@ -16,7 +19,8 @@ public class VerificationCode {
     private String userData;
 
     // Required no-arg constructor
-    public VerificationCode() {}
+    public VerificationCode() {
+    }
 
     // Convenience constructor
     public VerificationCode(String verificationCode) {

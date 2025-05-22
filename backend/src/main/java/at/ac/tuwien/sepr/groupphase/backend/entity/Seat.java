@@ -13,9 +13,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-
 import java.util.Objects;
 
+/**
+ * Represents Seat entity in persistent data store.
+ */
 @Entity
 @Table(name = "seats", uniqueConstraints = {
     @UniqueConstraint(name = "UniqueSeatRowAndColumnAndStage", columnNames = {"stage_id", "row_number", "column_number"})
