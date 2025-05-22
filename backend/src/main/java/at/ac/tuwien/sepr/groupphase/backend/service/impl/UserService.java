@@ -223,4 +223,12 @@ public class UserService implements IUserService {
         return null;
     }
 
+    @Override
+    public void deleteUser(Long id) throws NotFoundException {
+        if (!userRepository.existsById(id)) {
+            throw new NotFoundException(String.format("Could not find the user with the id %s", id));
+        }
+        userRepository.deleteById(id);
+    }
+
 }

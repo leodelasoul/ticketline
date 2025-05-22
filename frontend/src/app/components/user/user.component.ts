@@ -134,5 +134,17 @@ export class UserComponent implements OnInit {
 
   deleteUser(user: UserListDto) {
     console.log('delete user', user);
+    this.userService.delete(user.id).subscribe({
+      next: () => {
+        this.toastr.success(`User ${user.fullName} successfully deleted.`, 'Success', {
+          enableHtml: true,
+          timeOut: 10000,
+        });
+        this.loadUsers();
+      },
+      error: error => {
+        console.error('Error block user:', error);
+      },
+    });
   }
 }

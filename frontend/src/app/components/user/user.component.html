@@ -134,7 +134,7 @@
               }
               <button
                 class="btn btn-sm responsive-danger-button"
-                (click)="selectedUser = user"
+                (click)="selectedUser = user; whichConfirmativeMethod = ConfirmativeMethod.DELETE"
                 data-bs-toggle="modal"
                 data-bs-target="#confirm-dialog"
                 aria-label="Delete User"
