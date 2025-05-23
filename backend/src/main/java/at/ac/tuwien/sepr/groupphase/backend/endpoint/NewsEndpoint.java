@@ -12,18 +12,19 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.lang.invoke.MethodHandles;
@@ -46,11 +47,16 @@ public class NewsEndpoint {
         this.newsMapper = newsMapper;
     }
 
+    /**
+     * Retrieves the upcoming news for the user.
+     *
+     * @param userId id of the user who wants to see the news. This is needed to filter out the news that the user has seen.
+     * @return list of news that the user hasn't seen.
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping
     public List<NewsListDto> getLatestNews(@RequestParam(value = "userId") Long userId) {
         LOG.info("GET /news – returning 10 most recent items for user {}", userId);
-        // Pageable? Just increase limit? Remove limit?
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
         Set<Long> seenIds = seenNewsService.getSeenNewsIds(userId);
         return newsDtoList.stream()
@@ -59,6 +65,13 @@ public class NewsEndpoint {
             .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieves and returns the details of a specific news entity.
+     *
+     * @param id    id of the news to be retrieved
+     * @param userId id of the user who wants to see the news. This is needed to mark the news as seen.
+     * @return details of the news
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}")
     public NewsDetailDto getNewsDetail(@PathVariable("id") Long id, @RequestParam(value = "userId") Long userId) {
@@ -89,4 +102,32 @@ public class NewsEndpoint {
     NewsCreateDto createdNews = newsService.create(newsCreateDto, picture);
     return ResponseEntity.status(HttpStatus.CREATED).body(createdNews);
   }
+
+    /**
+     * Retrieves and returns the image of a specific news entity if it has one.
+     *
+     * @param id id of the news to query.
+     * @return image of the news if it exists.
+     */
+    @GetMapping(value = "/{id}/image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
+        byte[] image = newsService.getImageById(id);
+        return ResponseEntity
+            .ok()
+            .body(image);
+    }
+
+    /**
+     * Deletes a specific news entity. Admin only.
+     *
+     * @param id id of the news to delete
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteNews(@PathVariable("id") Long id) {
+        LOG.info("DELETE /news/{} – deleting news", id);
+        newsService.deleteNews(id);
+        return ResponseEntity.noContent().build();
+    }
 }

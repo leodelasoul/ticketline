@@ -25,3 +25,69 @@
 .card-body .card-text{
   white-space: pre-line;
 }
+
+.card {
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.summary-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.long-card .summary-text {
+  -webkit-line-clamp: 2;
+}
+.card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+.hot-news-heading {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+.hot-news-subheading {
+  font-size: 1.25rem;
+  font-weight: normal;
+  margin-top: 0.25rem;
+}
+.card.short-card {
+  height: 220px;
+  overflow: hidden;
+}
+.card.long-card {
+  height: 360px;
+  overflow: hidden;
+}
+.delete-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* red background circle with white X */
+  background-color: red;
+  color: white;
+  border: 2px solid white;
+  border-radius: 50%;
+
+  /* center of circle sits exactly at the parent’s top-left */
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+
+  /* remove default Bootstrap padding */
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.delete-btn:hover {
+  /* slightly darker on hover */
+  background-color: darkred;
+}

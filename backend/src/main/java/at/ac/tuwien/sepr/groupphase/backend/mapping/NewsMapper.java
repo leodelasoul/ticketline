@@ -5,8 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import org.springframework.stereotype.Component;
-
-import java.util.Base64;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Component
 public class NewsMapper {
@@ -16,21 +15,22 @@ public class NewsMapper {
             news.getTitle(),
             news.getSummary(),
             news.getPublishDate(),
-            encodeImage(news.getImage())
+            buildImageUrl(news),
+            news.getExpirationDate()
         );
     }
 
     public NewsDetailDto toNewsDetailDto(News news) {
-        String img = encodeImage(news.getImage());
         Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
         return new NewsDetailDto(
             news.getId(),
             news.getTitle(),
             news.getSummary(),
             news.getPublishDate(),
-            img,
+            buildImageUrl(news),
             news.getArticle(),
-            eventId
+            eventId,
+            news.getExpirationDate()
         );
     }
 
@@ -47,11 +47,14 @@ public class NewsMapper {
       );
     }
 
-    private String encodeImage(byte[] img) {
-        if (img == null) {
+    private String buildImageUrl(News news) {
+        if (news.getImage() == null) {
             return null;
         }
-        String base64 = Base64.getEncoder().encodeToString(img);
-        return "data:image/png;base64," + base64;
+        return ServletUriComponentsBuilder.fromCurrentContextPath()
+            .path("/api/v1/news/")
+            .path(news.getId().toString())
+            .path("/image")
+            .toUriString();
     }
 }

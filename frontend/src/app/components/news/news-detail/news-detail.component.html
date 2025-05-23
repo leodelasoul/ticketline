@@ -1,24 +1,19 @@
-<div class="row p-2 mb-4">
-  <div class="col-12 mb-4">
-    <div class="card detail-card position-relative">
-      <div class="row g-0">
-        <div class="col-4 p-2">
-          <img *ngIf="newsDetail.image" [src]="newsDetail.image" class="card-img-top" />
-          <h5 class="card-title mt-2">{{ newsDetail.title }}</h5>
-          <h6 class="card-subtitle text-muted">
-            {{ newsDetail.publishDate }}
-          </h6>
-          <p class="card-text">{{ newsDetail.summary }}</p>
-        </div>
-        <div class="col-8 p-2 d-flex flex-column">
-          <p class="card-text">{{ newsDetail.article }}</p>
-          <button
-            *ngIf="newsDetail.eventId !== null"
-            class="btn btn-primary btn-sm position-absolute bottom-0 end-0 m-3"
-          >
-            Go to Event
-          </button>
-        </div>
+<div class="card detail-card mb-4 position-relative">
+  <div class="row g-0">
+    <div class="row g-0">
+      <div class="col-4 p-2">
+        <img *ngIf="newsDetail.image" [src]="newsDetail.image" class="card-img-top" />
+        <h5 class="card-title mt-2">{{ newsDetail.title }}</h5>
+        <h6 class="card-subtitle text-muted">
+          {{ getDateOnly(newsDetail.expirationDate) }}
+        </h6>
+        <p class="card-text">{{ newsDetail.summary }}</p>
+      </div>
+      <div class="col-8 p-2 d-flex flex-column">
+        <p class="card-text">{{ newsDetail.article }}</p>
+        <button *ngIf="newsDetail.eventId !== null" class="btn btn-primary btn-sm position-absolute bottom-0 end-0 m-3">
+          Go to Event
+        </button>
       </div>
     </div>
   </div>

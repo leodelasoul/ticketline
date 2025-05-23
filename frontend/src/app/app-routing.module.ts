@@ -12,8 +12,8 @@ import { UserCreateEditComponent } from './components/user/user-create-edit/user
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { ResetPasswordMode } from './enums/reset-pw.enum';
-import { CreateNewsComponent } from './components/news/create/create-news.component';
 import { VenueComponent } from './components/venue/venue.component';
+import { CreateNewsComponent } from './components/news/create/create-news.component';
 import { EventComponent } from './components/event/event.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 

@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cglib.core.Local;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -68,15 +69,17 @@ public class NewsDataGenerator {
             for (int i = 0; i < NUMBER_OF_NEWS_TO_GENERATE; i++) {
                 Event event = eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1);
                 List<Performance> performance = performanceRepository.getPerformanceByEvent(event);
-                LocalDateTime expirationDate = LocalDateTime.MAX;
+                LocalDateTime expirationDate;
                 if (!performance.isEmpty()) {
                     expirationDate = performance.getFirst().getStartTime();
+                    for (int j = 1; j < performance.size(); j++) {
+                        Performance performance1 = performance.get(j);
+                        if (performance1.getStartTime().isBefore(expirationDate)) {
+                            expirationDate = performance1.getStartTime();
+                        }
                 }
-                for (int j = 1; j < performance.size(); j++) {
-                    Performance performance1 = performance.get(j);
-                    if (performance1.getStartTime().isBefore(expirationDate)) {
-                        expirationDate = performance1.getStartTime();
-                    }
+                } else {
+                    expirationDate = LocalDateTime.now().plusDays(7 * (i + 1));
                 }
                 News.NewsBuilder newsBuild = News.NewsBuilder.aNews()
                     .withTitle(TEST_NEWS_TITLE + " " + i)
