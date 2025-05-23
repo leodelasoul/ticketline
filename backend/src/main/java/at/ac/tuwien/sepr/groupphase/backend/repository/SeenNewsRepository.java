@@ -12,30 +12,33 @@ import java.util.List;
  * Repository for Seen News entity.
  */
 public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
-    /**
-     * Finds seen news by SeenNewsID.
-     *
-     * @param id the seen news SeenNewsID object to search for
-     * @return the seen news entity with the given ID
-     */
-    SeenNews findSeenNewsById(SeenNewsId id);
+  /**
+   * Finds seen news by SeenNewsID.
+   *
+   * @param id the seen news SeenNewsID object to search for
+   * @return the seen news entity with the given ID
+   */
+  SeenNews findSeenNewsById(SeenNewsId id);
 
-    /**
-     * Retrieves all seen news from the database.
-     *
-     * @return list of all seen news entities
-     */
-    List<SeenNews> findAll();
+  /**
+   * Retrieves all seen news from the database.
+   *
+   * @return list of all seen news entities
+   */
+  List<SeenNews> findAll();
 
-    /**
-     * Saves seen news entity.
-     *
-     * @param seenNews the seen news to save
-     * @return the saved seen news entity
-     */
-    SeenNews save(SeenNews seenNews);
+  /**
+   * Saves seen news entity.
+   *
+   * @param seenNews the seen news to save
+   * @return the saved seen news entity
+   */
+  SeenNews save(SeenNews seenNews);
 
-  void removeSeenNewsById(SeenNewsId id);
-
-    void removeSeenNewsByUser(@NotNull User user);
+  /**
+   * Removes seen news with given user.
+   *
+   * @param user of seenNews to remove by
+   */
+  void removeSeenNewsByUser(@NotNull User user);
 }

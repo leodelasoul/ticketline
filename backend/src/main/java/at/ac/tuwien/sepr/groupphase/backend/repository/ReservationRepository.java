@@ -36,8 +36,19 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     Reservation save(Reservation reservation);
 
-
+    /**
+     * Finds all reservation with given performance and seat id.
+     *
+     * @param performanceId id of performence
+     * @param seatId id of seat
+     * @return List containing all reservations with given seat and performance id
+     */
     List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);
 
-  void removeReservationByUser(@NotNull(message = "user can't be null") User user);
+    /**
+     * Removes Reservation with a given User.
+     *
+     * @param user to remove Reservations by
+     */
+    void removeReservationByUser(@NotNull(message = "user can't be null") User user);
 }
