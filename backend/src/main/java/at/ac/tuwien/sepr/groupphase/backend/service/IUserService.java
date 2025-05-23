@@ -126,10 +126,10 @@ public interface IUserService extends UserDetailsService {
     UserDetailDto verify(String verificationCode);
 
     /**
-     * deletes user with given id
+     * deletes user with given id.
      *
-     * @param id a userId of User to be deleted
+     * @param email an email of User to be deleted
      */
-    void deleteUser(Long id);
+    void deleteUser(String email);
 
 }

@@ -20,6 +20,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -192,12 +195,21 @@ public class UserEndpoint {
 
     }
 
-    // Possible for User to delete account different from his own???
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("/delete/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-        LOGGER.info("GET " + "/api/v1/user/delete/" + "/{}", id);
-        userService.deleteUser(id);
+    @DeleteMapping("/delete/{email}")
+    public ResponseEntity<Void> deleteUser(@PathVariable("email") String email) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", email.getClass());
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            userService.deleteUser(email);
+        }else{
+            if (auth.getPrincipal().equals(email)) {
+                userService.deleteUser(email);
+            }else{
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
+
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
     }

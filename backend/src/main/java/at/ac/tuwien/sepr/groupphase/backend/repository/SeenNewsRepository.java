@@ -2,6 +2,8 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -32,4 +34,8 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
      * @return the saved seen news entity
      */
     SeenNews save(SeenNews seenNews);
+
+  void removeSeenNewsById(SeenNewsId id);
+
+    void removeSeenNewsByUser(@NotNull User user);
 }

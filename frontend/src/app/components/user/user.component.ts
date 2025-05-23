@@ -134,7 +134,7 @@ export class UserComponent implements OnInit {
 
   deleteUser(user: UserListDto) {
     console.log('delete user', user);
-    this.userService.delete(user.id).subscribe({
+    this.userService.delete(user.email).subscribe({
       next: () => {
         this.toastr.success(`User ${user.fullName} successfully deleted.`, 'Success', {
           enableHtml: true,
