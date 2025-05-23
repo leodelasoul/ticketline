@@ -18,9 +18,11 @@ import { RouterLink, RouterModule } from '@angular/router';
 import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import { CreateNewsComponent } from './components/news/create/create-news.component';
 import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
 import { UserComponent } from './components/user/user.component';
 import { EventComponent } from './components/event/event.component';
+import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
 
 @NgModule({
   declarations: [
@@ -33,9 +35,11 @@ import { EventComponent } from './components/event/event.component';
     UserCreateEditComponent,
     VerificationSuccessComponent,
     NewsDetailComponent,
+    CreateNewsComponent,
     ConfirmDeleteDialogComponent,
     UserComponent,
     EventComponent,
+    EventAutocompleteComponent,
   ],
 
   bootstrap: [AppComponent],

@@ -42,6 +42,9 @@ export class EventService {
     if (searchParams.priceLowerThan != null) {
       params = params.set('priceLowerThan', searchParams.priceLowerThan);
     }
+    if (searchParams.onlyUpcoming != null) {
+      params = params.set('onlyUpcoming', searchParams.onlyUpcoming);
+    }
     return this.http.get<PaginatedResponse<EventListDto>>(this.NewsBaseUri + '/search', { params });
   }
 

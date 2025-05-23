@@ -27,4 +27,6 @@ public class EventSearchDto {
     @Min(value = 0, message = "price must be a positive value")
     private Double priceLowerThan;
 
+    private Boolean onlyUpcoming;
+
 }

@@ -39,6 +39,15 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      */
     Performance save(Performance performance);
 
+    /**
+     * Finds all performances associated with a specific event.
+     *
+     * @param eventId the ID of the event for which performances should be retrieved
+     * @return a list of performances linked to the given event ID
+     */
+    @Query("SELECT p FROM Performance p WHERE p.event.id = :eventId")
+    List<Performance> findByEventId(@Param("eventId") Long eventId);
+
     @Query("""
     SELECT DISTINCT p
     FROM Performance p

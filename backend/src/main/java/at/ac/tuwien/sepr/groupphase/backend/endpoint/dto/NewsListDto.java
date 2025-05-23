@@ -7,12 +7,12 @@ public class NewsListDto {
     private Long id;
     private String title;
     private String summary;
-    private LocalDate publishDate;
+    private LocalDateTime publishDate;
     private String image;
 
     public NewsListDto() { }
 
-    public NewsListDto(Long id, String title, String summary, LocalDate publishDate, String image) {
+    public NewsListDto(Long id, String title, String summary, LocalDateTime publishDate, String image) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -36,7 +36,7 @@ public class NewsListDto {
         return title;
     }
 
-    public LocalDate getPublishDate() {
+    public LocalDateTime getPublishDate() {
         return publishDate;
     }
 
@@ -48,7 +48,7 @@ public class NewsListDto {
         this.image = image;
     }
 
-    public void setPublishDate(LocalDate publishDate) {
+    public void setPublishDate(LocalDateTime publishDate) {
         this.publishDate = publishDate;
     }
 
