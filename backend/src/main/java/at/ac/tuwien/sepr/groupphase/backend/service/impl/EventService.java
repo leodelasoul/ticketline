@@ -116,6 +116,7 @@ public class EventService implements IEventService {
             searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
             searchParameters.getPriceLowerThan(),
             searchParameters.getPriceHigherThan(),
+            searchParameters.getOnlyUpcoming(),
             pageable
         );
     }

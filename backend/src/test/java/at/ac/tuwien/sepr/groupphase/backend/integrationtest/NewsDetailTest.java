@@ -12,7 +12,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Base64;
 
@@ -33,7 +32,7 @@ class NewsDetailTest {
         news.setId(10L);
         news.setTitle("Test Title");
         news.setSummary("Test Summary");
-        LocalDate now = LocalDate.of(2025, 5, 12);
+        LocalDateTime now = LocalDateTime.of(2025, 5, 12,0,0);
         news.setPublishDate(now);
         byte[] img = new byte[]{(byte) 0xFF, (byte) 0x00};
         news.setImage(img);
@@ -60,7 +59,7 @@ class NewsDetailTest {
         news.setId(11L);
         news.setTitle("Title2");
         news.setSummary("Summary2");
-        LocalDate now2 = LocalDate.of(2025, 5, 12);
+        LocalDateTime now2 = LocalDateTime.of(2025, 5, 12,0,0);
         news.setPublishDate(now2);
         news.setImage(null);
         news.setArticle("Article2");

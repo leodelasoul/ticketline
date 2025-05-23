@@ -7,9 +7,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "generateData"})
@@ -32,7 +34,7 @@ class NewsGenerationTest {
         assertThat(news.getSummary()).isEqualTo("Summary 0");
         assertThat(news.getArticle()).isEqualTo("Article 0");
         assertThat(news.getImage()).isNotNull();
-        assertThat(news.getPublishDate()).isEqualTo(LocalDate.now());
+        assertThat(news.getPublishDate()).isCloseTo(LocalDateTime.now(), within(1, ChronoUnit.MINUTES));
     }
 
     @Test
@@ -42,6 +44,6 @@ class NewsGenerationTest {
         assertThat(news.getSummary()).isEqualTo("Summary 1");
         assertThat(news.getArticle()).isEqualTo("Article 1");
         assertThat(news.getImage()).isNull();
-        assertThat(news.getPublishDate()).isEqualTo(LocalDate.now().plusDays(1));
+        assertThat(news.getPublishDate()).isCloseTo(LocalDateTime.now().plusDays(1), within(1, ChronoUnit.MINUTES));
     }
 }

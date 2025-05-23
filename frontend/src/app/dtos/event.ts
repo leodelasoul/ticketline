@@ -22,10 +22,20 @@ export interface EventListDto {
 }
 
 export interface EventSearchDto {
-  searchTerm: string;
-  type: string;
-  dateAfter: string;
-  dateBefore: string;
-  priceHigherThan: number;
-  priceLowerThan: number;
+  searchTerm?: string;
+  type?: string;
+  dateAfter?: string;
+  dateBefore?: string;
+  priceHigherThan?: number;
+  priceLowerThan?: number;
+  onlyUpcoming?: boolean;
+}
+
+export function convertEventListDtoToEvent(dto: EventListDto): Event {
+  return {
+    id: dto.id,
+    name: dto.name,
+    description: dto.description,
+    type: dto.type as EventTypeEnum,
+  };
 }
