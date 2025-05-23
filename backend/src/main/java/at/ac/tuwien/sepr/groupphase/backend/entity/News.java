@@ -8,50 +8,34 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
-import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
+
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NEWS_ARTICLE_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NEWS_SUMMARY_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NEWS_TITLE_LENGTH;
 
 /**
  * Represents News entity in persistent data store.
  */
 @Entity
 public class News {
-    //TODO: set string length
-    private static final int MAXTITLELENGHT = 100;
-    private static final int MAXSUMMARYLENGHT = 1000;
-    private static final int MAXARTICLELENGHT = 20000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = MAXTITLELENGHT)
-    @NotBlank(message = "News Title can't be Blank")
-    @Size(max = MAXTITLELENGHT, message = "Title can't exceed " + MAXTITLELENGHT + " characters")
+    @Column(nullable = false, length = MAX_NEWS_TITLE_LENGTH)
     private String title;
 
-    @Column(nullable = false, length = MAXSUMMARYLENGHT)
-    @NotBlank(message = "News summary can't be blank")
-    @Size(max = MAXSUMMARYLENGHT, message = "News summary can't exceed " + MAXSUMMARYLENGHT + " characters")
+    @Column(nullable = false, length = MAX_NEWS_SUMMARY_LENGTH)
     private String summary;
 
     @Column(nullable = false, name = "publish_date")
-    @FutureOrPresent(message = "News date can't be in the past")
-    @NotNull(message = "News date can't be null")
-    private LocalDate publishDate;
+    private LocalDateTime publishDate;
 
-    @Column(nullable = true, name = "expiration_date")
-    private LocalDateTime expirationDate;
-
-    @Column(nullable = false, length = MAXARTICLELENGHT)
-    @Size(max = MAXARTICLELENGHT, message = "News article can't exceed " + MAXSUMMARYLENGHT + " characters")
-    @NotBlank(message = "News article can't be blank")
+    @Column(nullable = false, length = MAX_NEWS_ARTICLE_LENGTH)
     private String article;
 
     @Lob
@@ -61,6 +45,9 @@ public class News {
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id")
     private Event event;
+
+    @Column(nullable = true, name = "expiration_date")
+    private LocalDateTime expirationDate;
 
     //Setters and getters
     public Long getId() {
@@ -87,11 +74,11 @@ public class News {
         this.summary = summary;
     }
 
-    public LocalDate getPublishDate() {
+    public LocalDateTime getPublishDate() {
         return publishDate;
     }
 
-    public void setPublishDate(LocalDate publishDate) {
+    public void setPublishDate(LocalDateTime publishDate) {
         this.publishDate = publishDate;
     }
 
@@ -120,19 +107,18 @@ public class News {
     }
 
     public LocalDateTime getExpirationDate() {
-        return expirationDate;
+      return expirationDate;
     }
 
     public void setExpirationDate(LocalDateTime expirationDate) {
-        this.expirationDate = expirationDate;
+      this.expirationDate = expirationDate;
     }
-
 
     //Constructors
     public News() {
     }
 
-    public News(Long id, String title, String summary, LocalDate publishDate, LocalDateTime expirationDate, String article, byte[] image, Event event) {
+    public News(Long id, String title, String summary, LocalDateTime publishDate, String article, byte[] image, Event event, LocalDateTime expirationDate) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -178,7 +164,7 @@ public class News {
         private Long id;
         private String title;
         private String summary;
-        private LocalDate publishDate;
+        private LocalDateTime publishDate;
         private String article;
         private byte[] image;
         private Event event;
@@ -206,7 +192,7 @@ public class News {
             return this;
         }
 
-        public NewsBuilder withPublishDate(LocalDate publishDate) {
+        public NewsBuilder withPublishDate(LocalDateTime publishDate) {
             this.publishDate = publishDate;
             return this;
         }
@@ -227,8 +213,8 @@ public class News {
         }
 
         public NewsBuilder withExpirationDate(LocalDateTime expirationDate) {
-            this.expirationDate = expirationDate;
-            return this;
+          this.expirationDate = expirationDate;
+          return this;
         }
 
         public News build() {
@@ -238,9 +224,9 @@ public class News {
             news.setSummary(summary);
             news.setArticle(article);
             news.setPublishDate(publishDate);
-            news.setExpirationDate(expirationDate);
             news.setEvent(event);
             news.setImage(image);
+            news.setExpirationDate(expirationDate);
             return news;
         }
 

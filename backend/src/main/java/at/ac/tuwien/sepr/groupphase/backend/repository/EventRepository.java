@@ -78,6 +78,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             WHERE (:searchTerm IS NULL OR LOWER(e.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
                     LOWER(e.description) LIKE LOWER(CONCAT('%', :searchTerm, '%')))
             AND (:type IS NULL OR e.type = :type)
+            AND (:onlyUpcoming IS NULL OR :onlyUpcoming = FALSE OR p.startTime >= CURRENT_TIMESTAMP)
             AND (:dateAfter IS NULL OR p.startTime >= :dateAfter)
             AND (:dateBefore IS NULL OR p.startTime <= :dateBefore)
             AND (:priceLowerThan IS NULL OR pr.price < :priceLowerThan)
@@ -91,6 +92,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
                                  @Param("dateBefore") LocalDateTime dateBefore,
                                  @Param("priceLowerThan") Double priceLowerThan,
                                  @Param("priceHigherThan") Double priceHigherThan,
+                                 @Param("onlyUpcoming") Boolean onlyUpcoming,
                                  Pageable pageable);
 
 

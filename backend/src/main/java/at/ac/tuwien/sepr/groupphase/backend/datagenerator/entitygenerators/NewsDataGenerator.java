@@ -14,7 +14,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +32,7 @@ public class NewsDataGenerator {
     private static final String TEST_NEWS_TITLE = "Title";
     private static final String TEST_NEWS_SUMMARY = "Summary";
     private static final String TEST_NEWS_ARTICLE = "Article";
-    private static final LocalDate TEST_NEWS_DATE = LocalDate.now();
+    private static final LocalDateTime TEST_NEWS_DATE = LocalDateTime.now();
     private byte[] image;
 
 

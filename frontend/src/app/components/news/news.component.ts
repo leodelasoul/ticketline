@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component, OnInit, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, TemplateRef } from '@angular/core';
 import { NewsService } from '../../services/news.service';
-import { News } from '../../dtos/news';
+import { convertFromNewsToCreateDto, News, NewsCreateDto } from '../../dtos/news';
 import { NgbModal, NgbPaginationConfig } from '@ng-bootstrap/ng-bootstrap';
-import { UntypedFormBuilder, NgForm } from '@angular/forms';
+import { UntypedFormBuilder } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { NewsDetail } from '../../dtos/news-detail';
 
@@ -72,7 +72,7 @@ export class NewsComponent implements OnInit {
 
     if (form.valid) {
       this.currentNews.publishDate = new Date().toISOString();
-      this.createNews(this.currentNews);
+      this.createNews(convertFromNewsToCreateDto(this.currentNews)); //convertFromNewsToCreateDto(this.currentNews)
       this.clearForm();
     }
   }
@@ -91,9 +91,18 @@ export class NewsComponent implements OnInit {
   /**
    * Sends News creation request
    *
-   * @param News the News, which should be created
+   * @param newsCreateDto the News which should be created
    */
-  private createNews(News: News) {}
+  private createNews(newsCreateDto: NewsCreateDto) {
+    this.newsService.createNews(newsCreateDto).subscribe({
+      next: () => {
+        this.loadNews();
+      },
+      error: error => {
+        this.defaultServiceErrorHandling(error);
+      },
+    });
+  }
 
   /**
    * Loads the specified page of News from the backend
@@ -175,8 +184,10 @@ export class NewsComponent implements OnInit {
     return layout;
   }
 
-  private parseDMY(s: string): Date {
-    const [d, m, y] = s.split('/').map(Number);
-    return new Date(y, m - 1, d);
+  public parseDMY(s: string): Date {
+    const [datePart, timePart] = s.split('T');
+    const [d, m, y] = datePart.split('/').map(Number);
+    const [hours, minutes, seconds] = timePart.split(':').map(Number);
+    return new Date(y, m - 1, d, hours, minutes, seconds);
   }
 }

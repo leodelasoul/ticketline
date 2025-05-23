@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
@@ -31,6 +32,19 @@ public class NewsMapper {
             news.getArticle(),
             eventId
         );
+    }
+
+    public NewsCreateDto toNewsCreateDto(News news) {
+      Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
+      return new NewsCreateDto(
+        news.getArticle(),
+        news.getTitle(),
+        news.getSummary(),
+        news.getPublishDate(),
+        eventId,
+        news.getImage(),
+        news.getExpirationDate()
+      );
     }
 
     private String encodeImage(byte[] img) {

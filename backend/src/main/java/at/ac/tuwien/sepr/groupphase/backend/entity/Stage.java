@@ -22,15 +22,15 @@ import java.util.Objects;
 public class Stage {
     //String Parameters
     //TODO: set string length
-    private static final int MAXNAMELENGHT = 100;
+    private static final int MAX_NAME_LENGTH = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = MAXNAMELENGHT)
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
     @NotBlank(message = "Stage name cannot be blank")
-    @Size(max = MAXNAMELENGHT, message = "Stage name cannot exceed " + MAXNAMELENGHT + " characters")
+    @Size(max = MAX_NAME_LENGTH, message = "Stage name cannot exceed " + MAX_NAME_LENGTH + " characters")
     private String name;
 
     @ManyToOne
@@ -73,7 +73,7 @@ public class Stage {
         this.venue = venue;
     }
 
-    //Mandatory funktion definitions
+    //Mandatory function definitions
     @Override
     public boolean equals(Object o) {
         if (this == o) {

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { News } from '../dtos/news';
+import { News, NewsCreateDto } from '../dtos/news';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
 import { NewsDetail } from '../dtos/news-detail';
@@ -30,11 +30,22 @@ export class NewsService {
   /**
    * Persists News to the backend
    *
-   * @param News to persist
+   * @param newsCreateDto
    */
-  createNews(News: News): Observable<News> {
-    console.log('Create News with title ' + News.title);
-    return this.httpClient.post<News>(this.NewsBaseUri, News);
+  createNews(newsCreateDto: NewsCreateDto, picture?: File): Observable<NewsCreateDto> {
+    console.log('Create News with title ' + newsCreateDto.title);
+    const formData = new FormData();
+
+    const newsBlob = new Blob([JSON.stringify(newsCreateDto)], {
+      type: 'application/json',
+    });
+    formData.append('news', newsBlob);
+
+    if (picture) {
+      formData.append('picture', picture, picture.name);
+    }
+
+    return this.httpClient.post<NewsCreateDto>(this.NewsBaseUri, formData);
   }
 
   /**

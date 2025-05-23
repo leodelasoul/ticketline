@@ -8,6 +8,12 @@
 
 <div class="mt-4 container">
   <div class="row p-2 mb-4">
+    <div class="col-12 d-flex justify-content-end">
+      <a *ngIf="isAdmin()" class="btn btn-success" [routerLink]="['/news/create']" aria-label="Add News">
+        <i class="bi bi-plus-lg"></i>
+        Add News
+      </a>
+    </div>
     <ng-container *ngFor="let row of layoutRows">
       <app-news-detail *ngIf="row.expanded" [newsDetail]="row.expanded"></app-news-detail>
 
