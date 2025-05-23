@@ -36,7 +36,6 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
     NewsComponent,
     UserCreateEditComponent,
     VerificationSuccessComponent,
-    NewsDetailComponent,
     CreateNewsComponent,
     NewsDetailComponent,
     VenueComponent,

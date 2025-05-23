@@ -18,6 +18,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cglib.core.Local;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
@@ -63,7 +64,9 @@ public class NewsEndpointTest {
     private User normalUser;
     private User adminUser;
 
-    private static final DateTimeFormatter PUBLISH_DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy'T'HH:mm:ss");
+    private static final DateTimeFormatter PUBLISH_DATE_FMT =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy'T'HH:mm:ss");
+
     @BeforeEach
     void setUpUsers() {
         normalUser = User.UserBuilder.anUser()
@@ -102,7 +105,8 @@ public class NewsEndpointTest {
     @Test
     @DisplayName("GET /api/v1/news as USER → 200 + correct JSON structure")
     void getNews_AsUser_ShouldReturn200AndList() throws Exception {
-        LocalDateTime now = LocalDateTime.of(2025, 5, 10, 0, 0);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expirationDate = LocalDateTime.of(2025, 5, 10, 10, 10);
 
         when(newsService.getLatestNewsListDtos(anyInt()))
             .thenReturn(List.of(
@@ -110,15 +114,17 @@ public class NewsEndpointTest {
                     1L,
                     "First",
                     "summary-1",
-                    now.minusDays(1),
-                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage)
+                    now,
+                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
+                    expirationDate
                 ),
                 new NewsListDto(
                     2L,
                     "Second",
                     "summary-2",
-                    now,
-                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage)
+                    LocalDateTime.now(),
+                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
+                    now
                 )
             ));
 
@@ -132,7 +138,7 @@ public class NewsEndpointTest {
             .andExpect(jsonPath("$[0].id").value(1))
             .andExpect(jsonPath("$[0].title").value("First"))
             .andExpect(jsonPath("$[0].summary").value("summary-1"))
-            .andExpect(jsonPath("$[0].publishDate").value(now.minusDays(1).format(PUBLISH_DATE_FMT)))
+            .andExpect(jsonPath("$[0].publishDate").value(now.format(PUBLISH_DATE_FMT)))
             .andExpect(jsonPath("$[0].image")
                 .value("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage)))
             .andExpect(jsonPath("$[1].id").value(2));
@@ -173,7 +179,8 @@ public class NewsEndpointTest {
     @Test
     @DisplayName("GET /api/v1/news/{id} as USER → 200 + correct JSON structure")
     void getNewsDetail_AsUser_ShouldReturn200AndDetail() throws Exception {
-      LocalDateTime now = LocalDateTime.of(2025, 5, 10, 0, 0);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expirationDate = LocalDateTime.of(2025, 5, 10, 10, 10);
 
         NewsDetailDto dto = new NewsDetailDto(
             1L,
@@ -182,7 +189,8 @@ public class NewsEndpointTest {
             now,
             "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
             "article-1",
-            5L
+            5L,
+            expirationDate
         );
         when(newsService.getNewsDetailDtoById(1L)).thenReturn(dto);
 
@@ -200,7 +208,8 @@ public class NewsEndpointTest {
             .andExpect(jsonPath("$.image")
                 .value("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage)))
             .andExpect(jsonPath("$.article").value("article-1"))
-            .andExpect(jsonPath("$.eventId").value(5));
+            .andExpect(jsonPath("$.eventId").value(5))
+            .andExpect(jsonPath("$.expirationDate").value(expirationDate.format(PUBLISH_DATE_FMT)));
 
         verify(seenNewsService).markAsSeen(normalUser.getId(), 1L);
     }

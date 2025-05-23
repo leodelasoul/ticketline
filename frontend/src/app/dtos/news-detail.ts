@@ -6,4 +6,5 @@ export interface NewsDetail {
   image?: string;
   article: string;
   eventId?: number;
+  expirationDate: string;
 }

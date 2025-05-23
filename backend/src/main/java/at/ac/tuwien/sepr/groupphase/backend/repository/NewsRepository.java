@@ -39,9 +39,11 @@ public interface NewsRepository extends JpaRepository<News, Long> {
     News save(News news);
 
     /**
-     * Finds the upcoming ten news ordered by date, then title.
+     * Finds the upcoming ten news ordered by expiration date, then publish date.
      *
      * @return the list of news to be previewed
      */
-    List<News> findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(@FutureOrPresent(message = "News date can't be in the past") @NotNull(message = "News date can't be null") LocalDateTime publishDate, Pageable pageable);
+    List<News> findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(
+        @NotNull(message = "Publish date can't be null") LocalDateTime publishDate,
+        Pageable pageable);
 }

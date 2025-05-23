@@ -11,16 +11,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
-import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @ActiveProfiles({"test", "generateData"})
-@Transactional  // ensure each test runs in a transaction and rolls back
+@Transactional
 class NewsDetailTest {
 
     @Autowired
@@ -32,7 +30,8 @@ class NewsDetailTest {
         news.setId(10L);
         news.setTitle("Test Title");
         news.setSummary("Test Summary");
-        LocalDateTime now = LocalDateTime.of(2025, 5, 12,0,0);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime expirationDate = LocalDateTime.of(2025, 5, 12, 10, 10);
         news.setPublishDate(now);
         byte[] img = new byte[]{(byte) 0xFF, (byte) 0x00};
         news.setImage(img);
@@ -40,6 +39,7 @@ class NewsDetailTest {
         Event event = new Event();
         event.setId(20L);
         news.setEvent(event);
+        news.setExpirationDate(expirationDate);
 
         NewsDetailDto dto = mapper.toNewsDetailDto(news);
 
@@ -47,10 +47,11 @@ class NewsDetailTest {
         assertEquals("Test Title", dto.getTitle());
         assertEquals("Test Summary", dto.getSummary());
         assertEquals(now, dto.getPublishDate());
-        String expectedImg = "data:image/png;base64," + Base64.getEncoder().encodeToString(img);
+        String expectedImg = "http://localhost/api/v1/news/10/image";
         assertEquals(expectedImg, dto.getImage());
         assertEquals("This is an article.", dto.getArticle());
         assertEquals(20L, dto.getEventId());
+        assertEquals(expirationDate, dto.getExpirationDate());
     }
 
     @Test
@@ -59,11 +60,13 @@ class NewsDetailTest {
         news.setId(11L);
         news.setTitle("Title2");
         news.setSummary("Summary2");
-        LocalDateTime now2 = LocalDateTime.of(2025, 5, 12,0,0);
+        LocalDateTime now2 = LocalDateTime.now();
         news.setPublishDate(now2);
         news.setImage(null);
         news.setArticle("Article2");
         news.setEvent(null);
+        LocalDateTime expirationDate2 = LocalDateTime.of(2025, 5, 12, 10, 10);
+        news.setExpirationDate(expirationDate2);
 
         NewsDetailDto dto = mapper.toNewsDetailDto(news);
 
@@ -74,5 +77,6 @@ class NewsDetailTest {
         assertNull(dto.getImage());
         assertEquals("Article2", dto.getArticle());
         assertNull(dto.getEventId());
+        assertEquals(expirationDate2, dto.getExpirationDate());
     }
 }

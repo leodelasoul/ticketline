@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { Globals } from '../global/globals';
 import { AuthService } from './auth.service';
 import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterDto } from '../dtos/user';
@@ -12,7 +12,7 @@ import { PaginatedResponse } from '../dtos/pagination';
 })
 export class UserService {
   private userBaseUri: string = this.globals.backendUri + '/user';
-  public currentUser: User;
+  public currentUser = new BehaviorSubject<User | null>(null);
 
   constructor(
     private httpClient: HttpClient,
@@ -20,11 +20,9 @@ export class UserService {
     private authService: AuthService
   ) {
     if (this.authService.isLoggedIn()) {
-      this.getByEmail(localStorage.getItem('userEmail')).subscribe((data: UserDetailDto) => {
-        this.currentUser = {
-          ...data,
-          dateOfBirth: new Date(data.dateOfBirth),
-        };
+      this.getByEmail(localStorage.getItem('userEmail')).subscribe(dto => {
+        const user = { ...dto, dateOfBirth: new Date(dto.dateOfBirth) };
+        this.currentUser.next(user);
       });
     }
   }

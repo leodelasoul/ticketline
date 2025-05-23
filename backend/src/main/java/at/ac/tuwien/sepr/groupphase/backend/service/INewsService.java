@@ -17,8 +17,6 @@ public interface INewsService {
    */
   List<NewsListDto> getLatestNewsListDtos(int count);
 
-  NewsDetailDto getNewsDetailDtoById(long id);
-
   /**
    * Creates and persists a new news entry in the system, optionally with an image.
    *
@@ -28,4 +26,27 @@ public interface INewsService {
    * @return the persisted {@link News} entity with a generated ID and all associated fields
    */
   NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture);
+
+    /**
+     * Fetches the details of a specific news entity.
+     *
+     * @param id id of the news to be retrieved. This is needed to check if the user has seen the news before.
+     * @return details of the news.
+     */
+    NewsDetailDto getNewsDetailDtoById(long id);
+
+    /**
+     * Fetches the image of a specific news entity if it has one.
+     *
+     * @param id id of the news to query.
+     * @return image of the news if it exists.
+     */
+    byte[] getImageById(Long id);
+
+    /**
+     * Deletes the news with the given id (and any SeenNews entries pointing to it).
+     *
+     * @param id the news id to delete
+     */
+    void deleteNews(Long id);
 }

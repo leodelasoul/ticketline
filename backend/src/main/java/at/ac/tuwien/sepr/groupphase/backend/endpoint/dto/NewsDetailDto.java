@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class NewsDetailDto {
@@ -11,12 +10,13 @@ public class NewsDetailDto {
     private String image;
     private String article;
     private Long eventId;
+    private LocalDateTime expirationDate;
 
     public NewsDetailDto() {}
 
     public NewsDetailDto(Long id, String title, String summary,
                          LocalDateTime publishDate, String image,
-                         String article, Long eventId) {
+                         String article, Long eventId, LocalDateTime expirationDate) {
         this.id = id;
         this.title = title;
         this.summary = summary;
@@ -24,6 +24,7 @@ public class NewsDetailDto {
         this.image = image;
         this.article = article;
         this.eventId = eventId;
+        this.expirationDate = expirationDate;
     }
 
     public LocalDateTime getPublishDate() {
@@ -80,5 +81,13 @@ public class NewsDetailDto {
 
     public void setEventId(Long eventId) {
         this.eventId = eventId;
+    }
+
+    public LocalDateTime getExpirationDate() {
+        return expirationDate;
+    }
+
+    public void setExpirationDate(LocalDateTime expirationDate) {
+        this.expirationDate = expirationDate;
     }
 }

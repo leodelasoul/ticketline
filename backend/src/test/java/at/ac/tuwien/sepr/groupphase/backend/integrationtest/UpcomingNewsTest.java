@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.data.domain.PageRequest;
@@ -27,13 +28,13 @@ class UpcomingNewsTest {
     void returnsEmptyListWhenNoNewsExist() {
         Pageable limit10 = PageRequest.of(0, 10);
         List<News> newsList =
-            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now(), limit10);
+            newsRepository.findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(LocalDateTime.now(), limit10);
 
         assertThat(newsList).isEmpty();
     }
 
     @Test
-    @DisplayName("Only news with publishDate ≥ now are returned")
+    @DisplayName("Only news with expirationDate ≥ now are returned")
     void returnsOnlyNewsAfterNow() {
         Pageable limit10 = PageRequest.of(0, 10);
         // older than now → should be filtered out
@@ -47,7 +48,8 @@ class UpcomingNewsTest {
             .withTitle("Old News")
             .withSummary("older")
             .withArticle("older article")
-            .withPublishDate(oldDate)
+            .withPublishDate(base)
+            .withExpirationDate(oldDate)
             .build();
         newsRepository.save(past);
 
@@ -56,14 +58,15 @@ class UpcomingNewsTest {
             .withTitle("Future")
             .withSummary("new")
             .withArticle("new article")
-            .withPublishDate(newDate)
+            .withPublishDate(base)
+            .withExpirationDate(newDate)
             .build();
         newsRepository.save(future);
 
-      LocalDateTime simulatedNow = LocalDateTime.now().plusDays(2);
+        LocalDateTime simulatedNow = LocalDateTime.now().plusDays(2);
 
         List<News> newsList =
-            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(simulatedNow, limit10);
+            newsRepository.findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(simulatedNow, limit10);
 
         assertThat(newsList)
             .hasSize(1)
@@ -72,29 +75,32 @@ class UpcomingNewsTest {
     }
 
     @Test
-    @DisplayName("Sorting: by publishDate, then by title when dates are equal")
-    void returnsNewsSortedByDateAndTitle() {
+    @DisplayName("Sorting: by expirationDate, then by publishDate when expiration dates are equal")
+    void returnsNewsSortedByExpirationDateAndPublishDate() {
         Pageable limit10 = PageRequest.of(0, 10);
+        LocalDateTime base = LocalDateTime.now();
         LocalDateTime sameDate = LocalDateTime.now().plusDays(2);
 
         News bNews = News.NewsBuilder.aNews()
             .withTitle("B Title")
             .withSummary("B")
             .withArticle("B")
-            .withPublishDate(sameDate)
+            .withPublishDate(base.minusDays(1))
+            .withExpirationDate(sameDate)
             .build();
         News aNews = News.NewsBuilder.aNews()
             .withTitle("A Title")
             .withSummary("A")
             .withArticle("A")
-            .withPublishDate(sameDate)
+            .withPublishDate(base)
+            .withExpirationDate(sameDate)
             .build();
 
         newsRepository.save(bNews);
         newsRepository.save(aNews);
 
         List<News> newsList =
-            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now(), limit10);
+            newsRepository.findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(LocalDateTime.now(), limit10);
 
         assertThat(newsList)
             .hasSize(2)
@@ -113,19 +119,20 @@ class UpcomingNewsTest {
                 .withTitle("Title " + i)
                 .withSummary("sum")
                 .withArticle("art")
-                .withPublishDate(base.plusDays(i))
+                .withPublishDate(LocalDateTime.now())
+                .withExpirationDate(base.plusDays(i))
                 .build();
             newsRepository.save(n);
         }
 
         List<News> newsList =
-            newsRepository.findByPublishDateGreaterThanEqualOrderByPublishDateAscTitleAsc(LocalDateTime.now(), limit10);
+            newsRepository.findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(LocalDateTime.now(), limit10);
 
         assertThat(newsList)
             .hasSize(10)
-            .extracting(News::getPublishDate)
+            .extracting(News::getExpirationDate)
             .first()
             .isEqualTo(base);
-        assertThat(newsList.get(9).getPublishDate()).isEqualTo(base.plusDays(9));
+        assertThat(newsList.get(9).getExpirationDate()).isEqualTo(base.plusDays(9));
     }
 }

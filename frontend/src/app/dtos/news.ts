@@ -8,7 +8,7 @@ export class News {
   publishDate: string;
   event?: Event;
   image?: string;
-  expirationDate?: string;
+  expirationDate: string;
 }
 export interface NewsCreateDto {
   title: string;

@@ -1,11 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { AuthRequest } from '../dtos/auth-request';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
+import { take, tap } from 'rxjs/operators';
 import { jwtDecode } from 'jwt-decode';
 import { Globals } from '../global/globals';
 import { User } from '../dtos/user';
+import { UserService } from './user.service';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +17,8 @@ export class AuthService {
 
   constructor(
     private httpClient: HttpClient,
-    private globals: Globals
+    private globals: Globals,
+    private injector: Injector
   ) {}
 
   /**
@@ -25,9 +27,25 @@ export class AuthService {
    * @param authRequest User data
    */
   loginUser(authRequest: AuthRequest): Observable<string> {
-    return this.httpClient
-      .post(this.authBaseUri, authRequest, { responseType: 'text' })
-      .pipe(tap((authResponse: string) => this.setToken(authResponse)));
+    return (
+      this.httpClient
+        .post(this.authBaseUri, authRequest, { responseType: 'text' })
+        //.pipe(tap((authResponse: string) => this.setToken(authResponse)));
+        .pipe(
+          tap((authResponse: string) => {
+            this.setToken(authResponse);
+            localStorage.setItem('userEmail', authRequest.email);
+            const userService = this.injector.get(UserService);
+            userService
+              .getByEmail(authRequest.email)
+              .pipe(take(1))
+              .subscribe(dto => {
+                const u: User = { ...dto, dateOfBirth: new Date(dto.dateOfBirth) };
+                userService.currentUser.next(u);
+              });
+          })
+        )
+    );
   }
 
   /**
@@ -40,6 +58,8 @@ export class AuthService {
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    localStorage.removeItem('userEmail');
+    this.injector.get(UserService).currentUser.next(null);
   }
 
   getToken() {

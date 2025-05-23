@@ -8,6 +8,12 @@
 
 <div class="mt-4 container">
   <div class="row p-2 mb-4">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h2 class="hot-news-heading">Hot News!</h2>
+        <h4 class="hot-news-subheading">Here's what you might have missed</h4>
+      </div>
+    </div>
     <div class="col-12 d-flex justify-content-end">
       <a *ngIf="isAdmin()" class="btn btn-success" [routerLink]="['/news/create']" aria-label="Add News">
         <i class="bi bi-plus-lg"></i>
@@ -15,26 +21,49 @@
       </a>
     </div>
     <ng-container *ngFor="let row of layoutRows">
-      <app-news-detail *ngIf="row.expanded" [newsDetail]="row.expanded"></app-news-detail>
+      <div *ngIf="row.expanded" class="row align-items-center p-2 mb-4">
+        <div class="col-12">
+          <app-news-detail [newsDetail]="row.expanded"></app-news-detail>
+        </div>
+      </div>
 
       <div *ngIf="row.items" class="row align-items-center p-2 mb-4">
         <ng-container *ngFor="let news of row.items">
           <div class="col-4 mb-4">
-            <div class="card">
-              <img *ngIf="news.image" [src]="news.image" class="card-img-top" />
-              <div class="card-body d-flex flex-column">
-                <h5 class="card-title">{{ news.title }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">
-                  {{ news.publishDate }}
-                </h6>
-                <p class="card-text">{{ news.summary }}</p>
-                <button
-                  *ngIf="isAdmin()"
-                  (click)="openExistingNewsModal(news.id)"
-                  class="mt-auto btn btn-primary btn-sm"
-                >
-                  Details
-                </button>
+            <div class="position-relative">
+              <button
+                *ngIf="isAdmin()"
+                class="btn delete-btn position-absolute"
+                data-bs-toggle="modal"
+                data-bs-target="#confirm-dialog"
+                (click)="selectedNews = news"
+              >
+                &times;
+              </button>
+              <div
+                class="card"
+                [ngClass]="{
+                  'long-card': news.image,
+                  'short-card': !news.image,
+                }"
+              >
+                <img *ngIf="imageUrls.has(news.id)" [src]="imageUrls.get(news.id)" class="card-img-top" />
+                <div class="card-body d-flex flex-column">
+                  <h5 class="card-title">{{ news.title }}</h5>
+                  <h6 class="card-subtitle mb-2 text-muted">
+                    {{ getDateOnly(news.expirationDate) }}
+                  </h6>
+                  <p class="card-text summary-text">
+                    {{ news.summary }}
+                  </p>
+                  <button
+                    *ngIf="isAdmin()"
+                    (click)="openExistingNewsModal(news.id)"
+                    class="mt-auto btn btn-primary btn-sm"
+                  >
+                    Details
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -43,3 +72,11 @@
     </ng-container>
   </div>
 </div>
+
+<app-confirm-delete-dialog
+  id="confirm-dialog"
+  [hidden]="!selectedNews"
+  [deleteWhat]="selectedNews?.title"
+  [method]="deleteNewsMethod"
+  (confirm)="onNewsDeleteConfirm()"
+></app-confirm-delete-dialog>
