@@ -18,38 +18,37 @@ import java.util.Objects;
 @Table(name = "venues")
 public class Venue {
     //String Parameters
-    //TODO: set string length
-    private static final int MAXNAMELENGHT = 100;
-    private static final int MAXADDRESSLENGHT = 100;
-    private static final int MAXZIPCODELENGHT = 10;
+    private static final int MAX_NAME_LENGTH = 100;
+    private static final int MAX_ADDRESS_LENGTH = 100;
+    private static final int MAX_ZIP_CODE_LENGTH = 10;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = MAXNAMELENGHT)
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
     @NotBlank(message = "Venue Name can't be blank")
-    @Size(max = MAXNAMELENGHT, message = "Venue Name can't exceed " + MAXNAMELENGHT + " characters")
+    @Size(max = MAX_NAME_LENGTH, message = "Venue Name can't exceed " + MAX_NAME_LENGTH + " characters")
     private String name;
 
-    @Column(nullable = false, length = MAXADDRESSLENGHT)
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
     @NotBlank(message = "Venue Street can't be blank")
-    @Size(max = MAXADDRESSLENGHT, message = "Venue Street can't exceed " + MAXADDRESSLENGHT + " characters")
+    @Size(max = MAX_ADDRESS_LENGTH, message = "Venue Street can't exceed " + MAX_ADDRESS_LENGTH + " characters")
     private String street;
 
-    @Column(nullable = false, length = MAXADDRESSLENGHT)
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
     @NotBlank(message = "Venue City can't be blank")
-    @Size(max = MAXADDRESSLENGHT, message = "Venue City can't exceed " + MAXADDRESSLENGHT + " characters")
+    @Size(max = MAX_ADDRESS_LENGTH, message = "Venue City can't exceed " + MAX_ADDRESS_LENGTH + " characters")
     private String city;
 
-    @Column(nullable = false, length = MAXADDRESSLENGHT)
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
     @NotBlank(message = "Venue Country can't be blank")
-    @Size(max = MAXADDRESSLENGHT, message = "Venue Country can't exceed " + MAXADDRESSLENGHT + " characters")
+    @Size(max = MAX_ADDRESS_LENGTH, message = "Venue Country can't exceed " + MAX_ADDRESS_LENGTH + " characters")
     private String country;
 
-    @Column(nullable = false, length = MAXZIPCODELENGHT, name = "zip_code")
+    @Column(nullable = false, length = MAX_ZIP_CODE_LENGTH, name = "zip_code")
     @NotBlank(message = "Venue zip code can't be blank")
-    @Size(max = MAXZIPCODELENGHT, message = "Venue zip code can't exceed " + MAXZIPCODELENGHT + " characters")
+    @Size(max = MAX_ZIP_CODE_LENGTH, message = "Venue zip code can't exceed " + MAX_ZIP_CODE_LENGTH + " characters")
     private String zipCode;
 
     //Setters and getters
@@ -114,7 +113,7 @@ public class Venue {
         this.zipCode = zipCode;
     }
 
-    //Mandatory funktion definitions
+    //Mandatory function definitions
     @Override
     public boolean equals(Object o) {
         if (this == o) {

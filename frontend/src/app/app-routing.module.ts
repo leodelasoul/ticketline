@@ -13,7 +13,9 @@ import { VerificationSuccessComponent } from './components/verification-success/
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 import { ResetPasswordMode } from './enums/reset-pw.enum';
 import { CreateNewsComponent } from './components/news/create/create-news.component';
+import { VenueComponent } from './components/venue/venue.component';
 import { EventComponent } from './components/event/event.component';
+import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -46,6 +48,16 @@ const routes: Routes = [
   { path: 'register', component: UserCreateEditComponent, data: { mode: UserCreateEditMode.REGISTER } },
   { path: 'verification-success', component: VerificationSuccessComponent },
   { path: 'forgot-password', component: ResetPasswordComponent, data: { mode: ResetPasswordMode.FORGOT } },
+  {
+    path: 'venue',
+    component: VenueComponent,
+    canActivate: mapToCanActivate([AdminGuard]),
+  },
+  {
+    path: 'venue/edit/:id',
+    component: VenueEditComponent,
+    canActivate: [AuthGuard, AdminGuard],
+  },
 ];
 
 @NgModule({

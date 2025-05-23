@@ -19,10 +19,12 @@ import { UserCreateEditComponent } from './components/user/user-create-edit/user
 import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
 import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
 import { CreateNewsComponent } from './components/news/create/create-news.component';
+import { VenueComponent } from './components/venue/venue.component';
 import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
 import { UserComponent } from './components/user/user.component';
 import { EventComponent } from './components/event/event.component';
 import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
+import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 
 @NgModule({
   declarations: [
@@ -36,9 +38,12 @@ import { EventAutocompleteComponent } from './components/autocomplete/event/even
     VerificationSuccessComponent,
     NewsDetailComponent,
     CreateNewsComponent,
+    NewsDetailComponent,
+    VenueComponent,
     ConfirmDeleteDialogComponent,
     UserComponent,
     EventComponent,
+    VenueEditComponent,
     EventAutocompleteComponent,
   ],
 

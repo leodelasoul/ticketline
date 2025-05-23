@@ -65,7 +65,7 @@
           <a
             class="nav-link"
             *ngIf="authService.isLoggedIn() && authService.getUserRole() === 'ADMIN'"
-            routerLink="/news"
+            routerLink="/venue"
             routerLinkActive="active"
             #rlaVenues="routerLinkActive"
           >
