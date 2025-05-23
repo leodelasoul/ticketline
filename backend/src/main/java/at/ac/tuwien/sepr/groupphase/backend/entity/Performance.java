@@ -40,7 +40,7 @@ import java.util.List;
 public class Performance {
     //String Parameters
     //TODO: set string length
-    private static final int MAXGENRELENGHT = 100;
+    private static final int MAX_GENRE_LENGTH = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -56,8 +56,8 @@ public class Performance {
     @NotNull(message = "Duration can't be null")
     private Integer duration;
 
-    @Column(length = MAXGENRELENGHT)
-    @Size(max = MAXGENRELENGHT, message = "Genre cannot exceed " + MAXGENRELENGHT + " characters")
+    @Column(length = MAX_GENRE_LENGTH)
+    @Size(max = MAX_GENRE_LENGTH, message = "Genre cannot exceed " + MAX_GENRE_LENGTH + " characters")
     private String genre;
 
     @Lob
@@ -65,8 +65,8 @@ public class Performance {
     @EqualsAndHashCode.Exclude
     private byte[] image;
 
-    @Column(length = MAXGENRELENGHT)
-    @Size(max = MAXGENRELENGHT, message = "File type cannot exceed " + MAXGENRELENGHT + " characters")
+    @Column(length = MAX_GENRE_LENGTH)
+    @Size(max = MAX_GENRE_LENGTH, message = "File type cannot exceed " + MAX_GENRE_LENGTH + " characters")
     private String mimeType;
 
     @ManyToOne

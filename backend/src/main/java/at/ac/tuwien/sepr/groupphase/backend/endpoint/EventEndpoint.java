@@ -3,7 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
+import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,16 +24,18 @@ import org.springframework.data.domain.Pageable;
 
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/event")
 public class EventEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IEventService eventService;
+    private final IPerformanceService performanceService;
 
-    @Autowired
-    public EventEndpoint(IEventService eventService) {
+    public EventEndpoint(IEventService eventService, IPerformanceService performanceService) {
         this.eventService = eventService;
+        this.performanceService = performanceService;
     }
 
     /**
@@ -82,4 +86,13 @@ public class EventEndpoint {
         return ResponseEntity.ok(users);
     }
 
+
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/{id}/performances")
+    public ResponseEntity<List<PerformanceMinimalDto>> getPerformancesOfEvent(@PathVariable("id") Long id) {
+        LOG.info("GET /api/v1/event/{}/performances", id);
+
+        List<PerformanceMinimalDto> performances = performanceService.getPerformancesByEventId(id);
+        return ResponseEntity.ok(performances);
+    }
 }

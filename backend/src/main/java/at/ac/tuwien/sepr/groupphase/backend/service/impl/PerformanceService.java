@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -11,10 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PerformanceService implements IPerformanceService {
-
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PerformanceRepository performanceRepository;
@@ -32,5 +34,14 @@ public class PerformanceService implements IPerformanceService {
         //TODO Validation and throw Exceptions for invalid image, imagetype, and NotFound
         Performance performance = performanceRepository.findPerformanceById(id);
         return performanceMapper.toImageDto(performance);
+    }
+
+    @Override
+    public List<PerformanceMinimalDto> getPerformancesByEventId(Long eventId) {
+        LOG.info("Fetching performances for event with id {}", eventId);
+        List<Performance> performances = performanceRepository.findByEventId(eventId);
+        return performances.stream()
+            .map(performanceMapper::toMinimalDto)
+            .collect(Collectors.toList());
     }
 }
