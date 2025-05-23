@@ -102,9 +102,9 @@ public class UserService implements IUserService {
   public String login(UserLoginDto userLoginDto) throws LockedException, OnlyAdminException {
     LOGGER.debug("Login attempt with {}", userLoginDto.getEmail());
     UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-    if (userDetails != null && userDetails.isAccountNonExpired() && userDetails.isCredentialsNonExpired() &&
-        passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
-      List<String> roles = userDetails.getAuthorities().stream().map(GrantedAuthority :: getAuthority).toList();
+    if (userDetails != null && userDetails.isAccountNonExpired() && userDetails.isCredentialsNonExpired()
+        && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+      List<String> roles = userDetails.getAuthorities().stream().map(GrantedAuthority:: getAuthority).toList();
       loginAttempts = 0;
       return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
     } else {
@@ -167,15 +167,15 @@ public class UserService implements IUserService {
   public Page<UserListDto> getAllUsers(Pageable pageable) {
     LOGGER.debug("Get all users");
     return userRepository.findAll(pageable)
-        .map(this.userMapper :: toUserListDto);
+        .map(this.userMapper:: toUserListDto);
   }
 
   @Override
   public Page<UserListDto> search(UserSearchDto searchParams, Pageable pageable) {
     LOGGER.debug("Search for users with {}", searchParams);
 
-    Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin() == UserStatusSearchParameter.YES: null;
-    Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked() == UserStatusSearchParameter.YES: null;
+    Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin() == UserStatusSearchParameter.YES : null;
+    Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked() == UserStatusSearchParameter.YES : null;
 
     Page<User> results = userRepository.findBySearchParams(
         searchParams.getFullName(),
@@ -185,7 +185,7 @@ public class UserService implements IUserService {
         blocked,
         pageable
     );
-    return results.map(this.userMapper :: toUserListDto);
+    return results.map(this.userMapper:: toUserListDto);
 
   }
 
