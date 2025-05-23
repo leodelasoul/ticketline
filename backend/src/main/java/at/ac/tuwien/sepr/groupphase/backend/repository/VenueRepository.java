@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import org.springframework.lang.NonNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
@@ -22,6 +23,8 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
      *
      * @return list of all venues entities
      */
+    @Override
+    @NonNull
     List<Venue> findAll();
 
     /**
@@ -30,5 +33,7 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
      * @param venue the venue to save
      * @return the saved venue entity
      */
-    Venue save(Venue venue);
+    @Override
+    @NonNull
+    <S extends Venue> S save(@NonNull S venue);
 }

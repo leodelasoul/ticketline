@@ -1,0 +1,56 @@
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/stage")
+public class StageEndpoint {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final IStageService stageService;
+
+    public StageEndpoint(IStageService stageService) {
+        this.stageService = stageService;
+    }
+
+    /**
+     * Get all stages if authorized as admin.
+     *
+     * @return list of all stage DTOs
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping
+    public ResponseEntity<List<StageDto>> getAllStages() {
+        LOGGER.info("GET /api/v1/stage");
+        List<StageDto> stages = stageService.getAllStages();
+        return ResponseEntity.ok(stages);
+    }
+
+    /**
+     * Get a specific stage by ID if authorized as admin.
+     *
+     * @param id the ID of the stage to get
+     * @return the stage DTO with the given ID
+     * @throws ResponseStatusException with HTTP status 404 if stage is not found
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/{id}")
+    public ResponseEntity<StageDto> getStageById(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/stage/{}", id);
+        StageDto stageDto = stageService.getStageById(id);
+        return ResponseEntity.ok(stageDto);
+    }
+}
