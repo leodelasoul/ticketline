@@ -18,8 +18,4 @@ public class EventMapper {
             event.getImage(),
             event.getMimeType());
     }
-
-
-
-
 }

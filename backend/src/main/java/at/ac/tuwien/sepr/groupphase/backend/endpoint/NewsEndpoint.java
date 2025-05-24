@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
@@ -12,6 +13,10 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
@@ -129,5 +134,21 @@ public class NewsEndpoint {
         LOG.info("DELETE /news/{} – deleting news", id);
         newsService.deleteNews(id);
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Views and filters ALL the news in the database. Admin only.
+     *
+     * @param searchParameters the search parameters to filter the news with
+     * @param pageable pagination and number of items on a page
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/search")
+    public ResponseEntity<Page<NewsListDto>> searchNews(
+        @Valid NewsSearchDto searchParameters,
+        @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        LOG.info("GET /news/search – params {}", searchParameters);
+        Page<NewsListDto> result = newsService.searchNews(searchParameters, pageable);
+        return ResponseEntity.ok(result);
     }
 }

@@ -135,4 +135,5 @@ class UpcomingNewsTest {
             .isEqualTo(base);
         assertThat(newsList.get(9).getExpirationDate()).isEqualTo(base.plusDays(9));
     }
+
 }
