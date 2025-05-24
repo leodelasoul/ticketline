@@ -32,12 +32,10 @@ public class UserDataGenerator {
     private final UserRepository userRepository;
     private final String userPassword;
     private final String adminPassword;
-    private final PasswordEncoder passwordEncoder;
 
     @Autowired
     public UserDataGenerator(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
         userPassword = passwordEncoder.encode("Password");
         adminPassword = passwordEncoder.encode("Password1");
     }

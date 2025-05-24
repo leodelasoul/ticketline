@@ -152,4 +152,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     List<User> findByLastNameContainingIgnoreCase(String lastName);
 
+    /**
+     * Removes a user with a given id.
+     *
+     * @param email of user that should be deleted
+     */
+    void deleteByEmail(String email);
+
+
 }
