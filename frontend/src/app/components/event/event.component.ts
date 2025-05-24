@@ -12,6 +12,7 @@ import { EventListDto, EventSearchDto } from '../../dtos/event';
 import { debounceTime, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
+import { Performance } from '../../dtos/performance';
 
 @Component({
   selector: 'app-event',
@@ -50,6 +51,10 @@ export class EventComponent implements OnInit {
     [EventTypeEnum.THEATER, '/assets/fallbacks/theater.jpg'],
     [EventTypeEnum.KEYNOTE, '/assets/fallbacks/keynote.jpg'],
   ]);
+
+  expandedEventId: number | null = null;
+  performances: Performance[] = [];
+  loadingPerformances = false;
 
   constructor(
     private eventService: EventService,
@@ -183,5 +188,34 @@ export class EventComponent implements OnInit {
 
   getDateOnly(datetime: string): string {
     return datetime.split('T')[0];
+  }
+
+  togglePerformances(eventId: number): void {
+    if (this.expandedEventId === eventId) {
+      // If already expanded, collapse it
+      this.expandedEventId = null;
+      this.performances = [];
+    } else {
+      // Otherwise, expand and load performances
+      this.loadingPerformances = true;
+      this.expandedEventId = eventId;
+      
+      this.eventService.getEventPerformances(eventId).subscribe({
+        next: data => {
+          this.performances = data;
+          this.loadingPerformances = false;
+        },
+        error: error => {
+          this.toastr.error(this.errorFormatter.format(error), 'Error loading performances');
+          this.loadingPerformances = false;
+          this.expandedEventId = null;
+        }
+      });
+    }
+  }
+
+  formatTime(timeString: string): string {
+    const date = new Date(timeString.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
+    return date.toLocaleString();
   }
 }

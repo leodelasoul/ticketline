@@ -4,6 +4,7 @@ import { Globals } from '../global/globals';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '../dtos/pagination';
 import { EventListDto, EventSearchDto } from '../dtos/event';
+import { Performance } from '../dtos/performance';
 
 @Injectable({
   providedIn: 'root',
@@ -52,5 +53,9 @@ export class EventService {
     return this.http.get(`${this.NewsBaseUri}/${id}/image`, {
       responseType: 'blob' as const,
     });
+  }
+
+  getEventPerformances(eventId: number): Observable<Performance[]> {
+    return this.http.get<Performance[]>(`${this.NewsBaseUri}/${eventId}/performances`);
   }
 }

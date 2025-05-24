@@ -3,13 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
@@ -89,10 +88,10 @@ public class EventEndpoint {
 
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/performances")
-    public ResponseEntity<List<PerformanceMinimalDto>> getPerformancesOfEvent(@PathVariable("id") Long id) {
+    public ResponseEntity<List<PerformanceDetailDto>> getPerformancesOfEvent(@PathVariable("id") Long id) {
         LOG.info("GET /api/v1/event/{}/performances", id);
 
-        List<PerformanceMinimalDto> performances = performanceService.getPerformancesByEventId(id);
+        List<PerformanceDetailDto> performances = performanceService.getPerformancesByEventId(id);
         return ResponseEntity.ok(performances);
     }
 }

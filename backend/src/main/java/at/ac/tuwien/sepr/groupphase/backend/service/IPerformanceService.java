@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 
 import java.util.List;
 
@@ -16,10 +16,10 @@ public interface IPerformanceService {
     ImageDto getImageById(Long id);
 
     /**
-     * Get all performances for a specific event.
+     * Gets detailed information about all performances associated with a specific event.
      *
-     * @param eventId the ID of the event
-     * @return list of minimal performance DTOs for the event
+     * @param eventId the ID of the event for which to retrieve performances
+     * @return a list of detailed performance DTOs for the given event
      */
-    List<PerformanceMinimalDto> getPerformancesByEventId(Long eventId);
+    List<PerformanceDetailDto> getPerformancesByEventId(Long eventId);
 }

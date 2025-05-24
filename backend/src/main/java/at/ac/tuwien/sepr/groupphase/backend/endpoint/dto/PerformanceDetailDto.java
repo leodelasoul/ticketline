@@ -1,8 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,47 +45,25 @@ public class PerformanceDetailDto {
     /**
      * Information about the event to which the performance belongs.
      */
-    private EventMinimalDto event;
+    private Long eventId;
     
     /**
      * Information about the artist performing.
      */
-    private ArtistDto artist;
+    private ArtistMinimalDto artist;
     
     /**
      * List of prices for different seating categories.
      */
-    private List<PriceDto> prices;
-    
-    /**
-     * Simple DTO for stage information.
-     */
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class StageDto {
-        private Long id;
-        private String name;
-    }
-    
-    /**
-     * Simple DTO for event information.
-     */
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class EventMinimalDto {
-        private Long id;
-        private String name;
-    }
-    
+    private List<PriceMinimalDto> prices;
+        
     /**
      * Simple DTO for artist information.
      */
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class ArtistDto {
+    public static class ArtistMinimalDto {
         private Long id;
         private String name;
     }
@@ -99,9 +74,9 @@ public class PerformanceDetailDto {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class PriceDto {
+    public static class PriceMinimalDto {
         private Long id;
-        private Double price;
-        private String category;
+        private Float price;
+        private String sector;
     }
 }
