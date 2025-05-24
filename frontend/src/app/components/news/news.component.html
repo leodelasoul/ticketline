@@ -5,20 +5,18 @@
     <span aria-hidden="true">&times;</span>
   </button>
 </div>
-
-<div class="mt-4 container">
+<div class="container mt-3" *ngIf="isAdmin()">
+  <button class="btn btn-outline-secondary" (click)="toggleAdminView()">
+    Switch to {{ isAdminView ? 'User' : 'Admin' }} View
+  </button>
+</div>
+<div *ngIf="!isAdminView" class="mt-4 container">
   <div class="row p-2 mb-4">
     <div class="row mb-4">
       <div class="col-12">
         <h2 class="hot-news-heading">Hot News!</h2>
         <h4 class="hot-news-subheading">Here's what you might have missed</h4>
       </div>
-    </div>
-    <div class="col-12 d-flex justify-content-end">
-      <a *ngIf="isAdmin()" class="btn btn-success" [routerLink]="['/news/create']" aria-label="Add News">
-        <i class="bi bi-plus-lg"></i>
-        Add News
-      </a>
     </div>
     <ng-container *ngFor="let row of layoutRows">
       <div *ngIf="row.expanded" class="row align-items-center p-2 mb-4">
@@ -31,15 +29,6 @@
         <ng-container *ngFor="let news of row.items">
           <div class="col-4 mb-4">
             <div class="position-relative">
-              <button
-                *ngIf="isAdmin()"
-                class="btn delete-btn position-absolute"
-                data-bs-toggle="modal"
-                data-bs-target="#confirm-dialog"
-                (click)="selectedNews = news"
-              >
-                &times;
-              </button>
               <div
                 class="card"
                 [ngClass]="{
@@ -72,11 +61,4 @@
     </ng-container>
   </div>
 </div>
-
-<app-confirm-delete-dialog
-  id="confirm-dialog"
-  [hidden]="!selectedNews"
-  [deleteWhat]="selectedNews?.title"
-  [method]="deleteNewsMethod"
-  (confirm)="onNewsDeleteConfirm()"
-></app-confirm-delete-dialog>
+<app-admin-news *ngIf="isAdmin() && isAdminView"></app-admin-news>

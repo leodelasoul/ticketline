@@ -3,10 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
@@ -15,6 +17,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -123,5 +126,29 @@ public class NewsService implements INewsService {
 
         newsRepository.save(news);
         return newsMapper.toNewsCreateDto(news);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NewsListDto> searchNews(NewsSearchDto sp, Pageable pageable) {
+        if (pageable.getPageSize() < 1 || pageable.getPageSize() > 100) {
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+
+        LocalDateTime pubAfter = sp.getPublishDateAfter() == null
+            ? null
+            : sp.getPublishDateAfter().atStartOfDay();
+        LocalDateTime expAfter = sp.getExpirationDateAfter() == null
+            ? null
+            : sp.getExpirationDateAfter().atStartOfDay();
+
+        Page<News> page = newsRepository.searchNewsPage(
+            sp.getSearchTerm(),
+            pubAfter,
+            expAfter,
+            pageable
+        );
+
+        return page.map(newsMapper::toNewsListDto);
     }
 }
