@@ -8,6 +8,8 @@ import { EventService } from '../../../services/event.service';
 import { map, Observable, of } from 'rxjs';
 import { convertEventListDtoToEvent, EventListDto, EventSearchDto } from '../../../dtos/event';
 import { formatDate } from '@angular/common';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ToastrModule, ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-create-news',
@@ -34,7 +36,8 @@ export class CreateNewsComponent implements OnInit {
     private eventService: EventService,
     private formBuilder: UntypedFormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private toastr: ToastrService
   ) {}
 
   public onFileSelected(event: Event): void {
@@ -100,21 +103,21 @@ export class CreateNewsComponent implements OnInit {
     return event ? `${event.name} (${event.city})` : '';
   }
 
-  /**
-   * Error flag will be deactivated, which clears the error News
-   */
-  vanishError() {
-    this.error = false;
-  }
-
   private handleError(error: any) {
-    console.error(error);
     this.error = true;
-    if (typeof error.error === 'object') {
-      this.errorMessage = error.error.error || 'An error occured.';
-    } else {
-      this.errorMessage = error.error || 'unknown error';
+    console.error(error);
+
+    let message = 'An unknown error occured';
+    if (error.status === 413) {
+      message = 'The uploaded image is too big';
+    } else if (typeof error.error === 'object') {
+      message = error.error.error || 'An error occured.';
+    } else if (typeof error.error === 'string') {
+      message = error.error?.message || error.error?.error || 'Validation error';
     }
+
+    this.errorMessage = message;
+    this.toastr.error(message, 'Error');
   }
 
   ngOnInit(): void {

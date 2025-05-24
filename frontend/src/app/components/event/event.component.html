@@ -1,13 +1,11 @@
 <!-- Show toggle only for admins -->
-<div class="container mt-3" *ngIf="isAdmin">
-  <button class="btn btn-outline-secondary" (click)="toggleView()">
-    Switch to {{ isAdminView ? 'User' : 'Admin' }} View
-  </button>
+<h1 class="fw-bold" *ngIf="isAdmin && isAdminView">Admin Event Management</h1>
+<h1 class="fw-bold" *ngIf="!isAdminView">Upcoming Events</h1>
+<div class="container" *ngIf="isAdmin">
+  <button class="btn btn-primary" (click)="toggleView()">Switch to {{ isAdminView ? 'User' : 'Admin' }} View</button>
 </div>
-
 <!-- Admin View -->
 <div *ngIf="isAdmin && isAdminView" class="container mt-4">
-  <h1 class="fw-bold">Admin Event Management</h1>
   <button class="btn btn-primary" (click)="clearFilter()" aria-label="Clear filter">
     <i class="bi bi-x-lg g me-1"></i>
     Clear filter
@@ -178,7 +176,7 @@
 
 <div *ngIf="!isAdminView">
   <!-- Normal/User view with Upcoming -->
-  <h1 class="mt-4 fw-bold">Upcoming Events</h1>
+
   <div class="container mt-4">
     @for (event of events; track event.name) {
       <div class="card mb-3 mt-3 rounded-3 shadow border-0">

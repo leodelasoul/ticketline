@@ -1,17 +1,9 @@
-<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
-  <strong>Error!</strong>
-  {{ errorMessage }}
-  <button (click)="vanishError()" aria-label="Close" class="close" data-dismiss="alert" type="button">
-    <span aria-hidden="true">&times;</span>
-  </button>
-</div>
-
-<div class="mt-4 container">
+<div class="mt-4 container mb-5">
   <div class="row p-2 mb-4">
-    <h1>Create a new News Post</h1>
+    <h1 class="fw-bold">Create a new News Post</h1>
   </div>
 
-  <form (ngSubmit)="onSubmit()" [formGroup]="newsForm">
+  <form (ngSubmit)="onSubmit()" [formGroup]="newsForm" class="p-4 rounded shadow-sm bg-secondary bg-opacity-10">
     <div class="form-group">
       <label for="title">Title</label>
       <input class="form-control" formControlName="title" id="title" type="text" required />
@@ -66,8 +58,11 @@
         />
       </div>
     </div>
-    <small *ngIf="submitted && newsForm.controls.summary.errors?.['required']" class="form-text text-danger">
-      Event or Date is required!
+    <small
+      *ngIf="submitted && ((isDateMode && !selectedDate) || (!isDateMode && !selectedEvent))"
+      class="form-text text-danger"
+    >
+      {{ isDateMode ? 'Date is required!' : 'Event is required!' }}
     </small>
 
     <div class="form-group">
@@ -99,6 +94,8 @@
       <img [src]="imagePreview" alt="Preview" class="img-thumbnail" style="max-height: 200px" />
     </div>
 
-    <button class="btn btn-success mt-3" style="margin-bottom: 3rem" type="submit">Submit</button>
+    <div class="text-center mt-4">
+      <button class="btn btn-success px-5 w-25" type="submit">Submit</button>
+    </div>
   </form>
 </div>
