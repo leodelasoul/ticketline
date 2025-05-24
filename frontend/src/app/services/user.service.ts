@@ -86,4 +86,8 @@ export class UserService {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
     });
   }
+
+  delete(id: number): Observable<UserDetailDto> {
+    return this.httpClient.delete<UserDetailDto>(`${this.userBaseUri}/delete/${id}`, {});
+  }
 }

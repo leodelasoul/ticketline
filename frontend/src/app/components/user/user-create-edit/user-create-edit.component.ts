@@ -4,10 +4,11 @@ import { FormsModule, NgForm, NgModel } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
-import { User, UserCreateDto, UserDetailDto, UserRegisterDto } from 'src/app/dtos/user';
+import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterDto } from 'src/app/dtos/user';
 import { UserCreateEditMode } from 'src/app/enums/user.enum';
 import { AuthService } from 'src/app/services/auth.service';
 import { UserService } from 'src/app/services/user.service';
+import { ErrorFormatterService } from '../../../services/error-formatter.service';
 
 @Component({
   selector: 'app-user-create-edit',
@@ -28,7 +29,8 @@ export class UserCreateEditComponent implements OnInit {
     password: '',
     dateOfBirth: null,
   };
-
+  userId: number | undefined;
+  selectedUser: User | undefined;
   passwordRepeat: string = '';
   @ViewChild('passwordRepeatModel') passwordRepeatModel?: NgModel;
   today = new Date().toISOString().split('T')[0];
@@ -40,7 +42,8 @@ export class UserCreateEditComponent implements OnInit {
     private userService: UserService,
     private router: Router,
     private route: ActivatedRoute,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private errorFormatter: ErrorFormatterService
   ) {}
 
   get title(): string {
@@ -83,7 +86,13 @@ export class UserCreateEditComponent implements OnInit {
   }
 
   private loadUserData(): void {
-    const userId = this.route.snapshot.params.id;
+    let userId;
+    if (this.authService.getUserRole() == 'ADMIN') {
+      userId = this.route.snapshot.params.id;
+    }
+    if (userId == null) {
+      userId = this.userId;
+    }
     this.userService.getById(userId).subscribe((user: UserDetailDto) => {
       this.user = {
         ...user,
@@ -193,7 +202,14 @@ export class UserCreateEditComponent implements OnInit {
     this.route.data.subscribe(data => {
       this.mode = data.mode;
       if (this.mode == UserCreateEditMode.EDIT || this.mode == UserCreateEditMode.DETAIL) {
-        //this.loadUserData();
+        this.userService.currentUser.asObservable().subscribe({
+          next: data => {
+            if (data != null) {
+              this.userId = data.id;
+              this.loadUserData();
+            }
+          },
+        });
       }
     });
   }
@@ -207,5 +223,27 @@ export class UserCreateEditComponent implements OnInit {
     }
 
     return password;
+  }
+
+  deleteUser(user: User) {
+    this.userService.delete(user.id).subscribe({
+      next: () => {
+        this.toastr.success(`User ${user.email} successfully deleted.`, 'Success', {
+          enableHtml: true,
+          timeOut: 10000,
+        });
+        this.authService.logoutUser();
+        this.router.navigate(['/']);
+      },
+      error: error => {
+        if (error.status == 403) {
+          this.toastr.error('Error deleting User. Required Admin Permission');
+        } else if (error.status == 404) {
+          this.toastr.error('Error deleting User. User not found');
+        } else {
+          this.toastr.error('Error deleting User. Try again later');
+        }
+      },
+    });
   }
 }

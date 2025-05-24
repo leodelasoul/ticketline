@@ -134,5 +134,23 @@ export class UserComponent implements OnInit {
 
   deleteUser(user: UserListDto) {
     console.log('delete user', user);
+    this.userService.delete(user.id).subscribe({
+      next: () => {
+        this.toastr.success(`User ${user.fullName} successfully deleted.`, 'Success', {
+          enableHtml: true,
+          timeOut: 10000,
+        });
+        this.loadUsers();
+      },
+      error: error => {
+        if (error.status == 403) {
+          this.toastr.error('Error deleting User. Required Admin Permission');
+        } else if (error.status == 404) {
+          this.toastr.error('Error deleting User. User not found');
+        } else {
+          this.toastr.error('Error deleting User. Try again later');
+        }
+      },
+    });
   }
 }
