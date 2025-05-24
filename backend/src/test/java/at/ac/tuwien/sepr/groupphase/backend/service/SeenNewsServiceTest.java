@@ -26,7 +26,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles({"test"})
+@ActiveProfiles({"test", "generateData"})
 @Transactional
 class SeenNewsServiceTest {
     @Mock private SeenNewsRepository seenNewsRepository;

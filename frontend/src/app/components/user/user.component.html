@@ -106,8 +106,11 @@
           <td>{{ user.blocked === true ? 'Blocked' : 'Unblocked' }}</td>
           <td>
             <div class="btn-group">
-              <a class="btn btn-sm responsive-info-button" aria-label="Edit User">
-                <!-- [routerLink]="['/user/edit', user.id]" -->
+              <a
+                class="btn btn-sm responsive-info-button"
+                aria-label="Edit User"
+                [routerLink]="['/user/edit', user.id]"
+              >
                 <i class="bi bi-pencil">Edit</i>
               </a>
               @if (user.blocked === true) {
@@ -134,7 +137,7 @@
               }
               <button
                 class="btn btn-sm responsive-danger-button"
-                (click)="selectedUser = user"
+                (click)="selectedUser = user; whichConfirmativeMethod = ConfirmativeMethod.DELETE"
                 data-bs-toggle="modal"
                 data-bs-target="#confirm-dialog"
                 aria-label="Delete User"
