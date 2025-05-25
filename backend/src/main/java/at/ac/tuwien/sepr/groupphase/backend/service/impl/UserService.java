@@ -8,7 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
-import at.ac.tuwien.sepr.groupphase.backend.enums.UserStatusSearchParameter;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
