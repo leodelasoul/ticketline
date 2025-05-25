@@ -45,11 +45,7 @@
                   <p class="card-text summary-text">
                     {{ news.summary }}
                   </p>
-                  <button
-                    *ngIf="isAdmin()"
-                    (click)="openExistingNewsModal(news.id)"
-                    class="mt-auto btn btn-primary btn-sm"
-                  >
+                  <button (click)="openExistingNewsModal(news.id)" class="mt-auto btn btn-primary btn-sm">
                     Details
                   </button>
                 </div>

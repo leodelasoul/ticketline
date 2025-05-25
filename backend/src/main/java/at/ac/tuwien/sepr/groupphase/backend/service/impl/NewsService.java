@@ -53,7 +53,7 @@ public class NewsService implements INewsService {
 
     @Override
     public List<NewsListDto> getLatestNewsListDtos(int count) {
-        LOG.info("Fetching latest {} news", count);
+        LOG.trace("Fetching latest {} news", count);
         Pageable page = PageRequest.of(
             0,
             count,
@@ -70,7 +70,7 @@ public class NewsService implements INewsService {
 
     @Override
     public NewsDetailDto getNewsDetailDtoById(long id) {
-        LOG.info("Fetching news with id {}", id);
+        LOG.trace("Fetching news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -80,6 +80,7 @@ public class NewsService implements INewsService {
 
     @Override
     public byte[] getImageById(Long id) {
+        LOG.trace("Fetching image for news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null || news.getImage() == null) {
             throw new NotFoundException("Image for news id " + id + " not found");
@@ -90,7 +91,7 @@ public class NewsService implements INewsService {
     @Override
     @Transactional
     public void deleteNews(Long id) {
-        LOG.info("Deleting news with id {}", id);
+        LOG.trace("Deleting news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -131,6 +132,7 @@ public class NewsService implements INewsService {
     @Override
     @Transactional(readOnly = true)
     public Page<NewsListDto> searchNews(NewsSearchDto sp, Pageable pageable) {
+        LOG.trace("Search for news with {}", sp);
         if (pageable.getPageSize() < 1 || pageable.getPageSize() > 100) {
             throw new PaginationException("Page size must be between 1 and 100");
         }
