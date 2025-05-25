@@ -65,12 +65,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<Object> handleUserCreateVerificationException(UserCreateVerificationException ex, WebRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", new Date());
-        body.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        body.put("error", "Forbidden");
+        body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("error", "Not found");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
-        return new ResponseEntity<>(body, HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
 

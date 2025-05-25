@@ -211,8 +211,15 @@ public class UserService implements IUserService {
 
   @Override
   public UserDetailDto verify(String verificationCode) {
-    if (verificationCode != null) {
-      Optional<VerificationCode> data = this.verificationCodeRepository.findById(UUID.fromString(verificationCode));
+      LOGGER.debug("verify a verification code: {}", verificationCode);
+      if (verificationCode != null) {
+      UUID uuid;
+      try {
+          uuid = UUID.fromString(verificationCode);
+      } catch (IllegalArgumentException e) {
+          throw new UserCreateVerificationException("Invalid verification code format: must be a valid UUID");
+      }
+      Optional<VerificationCode> data = this.verificationCodeRepository.findById(uuid);
       if (data.isPresent()) {
         VerificationCode encryptedUserData = data.get();
         String userDataDecrypted = "";

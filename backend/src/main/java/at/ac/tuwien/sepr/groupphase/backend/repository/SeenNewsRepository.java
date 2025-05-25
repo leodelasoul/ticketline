@@ -14,20 +14,20 @@ import java.util.List;
  * Repository for Seen News entity.
  */
 public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
-  /**
-   * Finds seen news by SeenNewsID.
-   *
-   * @param id the seen news SeenNewsID object to search for
-   * @return the seen news entity with the given ID
-   */
-  SeenNews findSeenNewsById(SeenNewsId id);
+    /**
+     * Finds seen news by SeenNewsID.
+     *
+     * @param id the seen news SeenNewsID object to search for
+     * @return the seen news entity with the given ID
+     */
+    SeenNews findSeenNewsById(SeenNewsId id);
 
-  /**
-   * Retrieves all seen news from the database.
-   *
-   * @return list of all seen news entities
-   */
-  List<SeenNews> findAll();
+    /**
+     * Retrieves all seen news from the database.
+     *
+     * @return list of all seen news entities
+     */
+    List<SeenNews> findAll();
 
     /**
      * Delete all seen‐news entries for a given News.
@@ -35,18 +35,19 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
     @Transactional
     @Modifying
     void deleteAllByNews(at.ac.tuwien.sepr.groupphase.backend.entity.News news);
-  /**
-   * Saves seen news entity.
-   *
-   * @param seenNews the seen news to save
-   * @return the saved seen news entity
-   */
-  SeenNews save(SeenNews seenNews);
 
-  /**
-   * Removes seen news with given user.
-   *
-   * @param user of seenNews to remove by
-   */
-  void removeSeenNewsByUser(@NotNull User user);
+    /**
+     * Saves seen news entity.
+     *
+     * @param seenNews the seen news to save
+     * @return the saved seen news entity
+     */
+    SeenNews save(SeenNews seenNews);
+
+    /**
+     * Removes seen news with given user.
+     *
+     * @param user of seenNews to remove by
+     */
+    void removeSeenNewsByUser(@NotNull User user);
 }

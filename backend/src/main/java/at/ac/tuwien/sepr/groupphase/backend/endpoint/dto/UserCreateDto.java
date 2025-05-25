@@ -14,38 +14,53 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
 
 public class UserCreateDto {
 
+    @Getter
+    @Setter
     @NotBlank(message = "Email cannot be blank")
     @Email(message = "Email should be valid")
     @Size(max = MAX_EMAIL_LENGTH, message = "Email cannot exceed " + MAX_EMAIL_LENGTH + " characters")
     private String email;
 
 
+    @Getter
+    @Setter
     @NotBlank(message = "Password cannot be blank")
     @Size(min = 8, max = MAX_PASSWORD_LENGTH, message = "Password must be at least 8 characters long and less than "
         + MAX_PASSWORD_LENGTH + " characters")
     private String password;
 
+    @Setter
     @NotNull(message = "Admin status must be specified")
     private Boolean admin;
 
+    @Getter
+    @Setter
     @NotBlank(message = "First name cannot be blank")
     @Size(max = MAX_NAME_LENGTH, message = "First name cannot exceed " + MAX_NAME_LENGTH + " characters")
     private String firstName;
 
+    @Getter
+    @Setter
     @NotBlank(message = "Last name cannot be blank")
     @Size(max = MAX_NAME_LENGTH, message = "Last name cannot exceed " + MAX_NAME_LENGTH + " characters")
     private String lastName;
 
+    @Getter
+    @Setter
     @NotNull(message = "Date of birth cannot be null")
     @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
 
+    @Getter
+    @Setter
     @NotNull(message = "Blocked status must be specified")
     private Boolean blocked;
 
@@ -63,32 +78,8 @@ public class UserCreateDto {
         }
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-
     public boolean isAdmin() {
         return admin;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
     }
 
     public boolean isBlocked() {
