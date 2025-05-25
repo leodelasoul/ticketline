@@ -15,9 +15,6 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -49,17 +46,12 @@ public class Event {
     private Long id;
 
     @Column(nullable = false, length = MAXNAMELENGHT)
-    @NotBlank(message = "Event name can't be blank")
-    @Size(max = MAXNAMELENGHT, message = "Event name can't exceed " + MAXNAMELENGHT + " characters")
     private String name;
 
     @Column(nullable = false, length = MAXDESCRIPTIONLENGHT)
-    @NotBlank(message = "Event description can't be blank")
-    @Size(max = MAXDESCRIPTIONLENGHT, message = "Event name can't exceed " + MAXDESCRIPTIONLENGHT + " characters")
     private String description;
 
     @Column(nullable = false, length = 20)
-    @NotNull(message = "Event type can't be null")
     @Enumerated(EnumType.STRING)
     private EventType type;
 
@@ -69,7 +61,6 @@ public class Event {
     private byte[] image;
 
     @Column(length = MAXNAMELENGHT)
-    @Size(max = MAXNAMELENGHT, message = "Image Type cannot exceed " + MAXNAMELENGHT + " characters")
     private String mimeType;
 
     @ManyToOne

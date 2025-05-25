@@ -6,13 +6,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -44,22 +43,22 @@ class UpcomingNewsTest {
         LocalDateTime oldDate = base.plusDays(1);
         LocalDateTime newDate = base.plusDays(3);
 
-        News past = News.NewsBuilder.aNews()
-            .withTitle("Old News")
-            .withSummary("older")
-            .withArticle("older article")
-            .withPublishDate(base)
-            .withExpirationDate(oldDate)
+        News past = News.builder()
+            .title("Old News")
+            .summary("older")
+            .article("older article")
+            .publishDate(base)
+            .expirationDate(oldDate)
             .build();
         newsRepository.save(past);
 
 
-        News future = News.NewsBuilder.aNews()
-            .withTitle("Future")
-            .withSummary("new")
-            .withArticle("new article")
-            .withPublishDate(base)
-            .withExpirationDate(newDate)
+        News future = News.builder()
+            .title("Future")
+            .summary("new")
+            .article("new article")
+            .publishDate(base)
+            .expirationDate(newDate)
             .build();
         newsRepository.save(future);
 
@@ -81,19 +80,19 @@ class UpcomingNewsTest {
         LocalDateTime base = LocalDateTime.now();
         LocalDateTime sameDate = LocalDateTime.now().plusDays(2);
 
-        News bNews = News.NewsBuilder.aNews()
-            .withTitle("B Title")
-            .withSummary("B")
-            .withArticle("B")
-            .withPublishDate(base.minusDays(1))
-            .withExpirationDate(sameDate)
+        News bNews = News.builder()
+            .title("B Title")
+            .summary("B")
+            .article("B")
+            .publishDate(base.minusDays(1))
+            .expirationDate(sameDate)
             .build();
-        News aNews = News.NewsBuilder.aNews()
-            .withTitle("A Title")
-            .withSummary("A")
-            .withArticle("A")
-            .withPublishDate(base)
-            .withExpirationDate(sameDate)
+        News aNews = News.builder()
+            .title("A Title")
+            .summary("A")
+            .article("A")
+            .publishDate(base)
+            .expirationDate(sameDate)
             .build();
 
         newsRepository.save(bNews);
@@ -115,12 +114,12 @@ class UpcomingNewsTest {
 
         // create 15 future items on consecutive days
         for (int i = 0; i < 15; i++) {
-            News n = News.NewsBuilder.aNews()
-                .withTitle("Title " + i)
-                .withSummary("sum")
-                .withArticle("art")
-                .withPublishDate(LocalDateTime.now())
-                .withExpirationDate(base.plusDays(i))
+            News n = News.builder()
+                .title("Title " + i)
+                .summary("sum")
+                .article("art")
+                .publishDate(LocalDateTime.now())
+                .expirationDate(base.plusDays(i))
                 .build();
             newsRepository.save(n);
         }

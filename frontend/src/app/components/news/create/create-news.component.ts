@@ -8,6 +8,8 @@ import { EventService } from '../../../services/event.service';
 import { map, Observable, of } from 'rxjs';
 import { convertEventListDtoToEvent, EventListDto, EventSearchDto } from '../../../dtos/event';
 import { formatDate } from '@angular/common';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ToastrModule, ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-create-news',
@@ -26,15 +28,19 @@ export class CreateNewsComponent implements OnInit {
   newsForm: UntypedFormGroup;
   selectedEvent: EventListDto | null = null;
   isDateMode: boolean = false;
-  selectedDate: Date | null = null;
+  selectedDate: string;
   minDateTime: string;
+  selectedDateTouched = false;
+  selectedEventTouched = false;
+  toggleTouched = false;
 
   constructor(
     private newsService: NewsService,
     private eventService: EventService,
     private formBuilder: UntypedFormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private toastr: ToastrService
   ) {}
 
   public onFileSelected(event: Event): void {
@@ -86,7 +92,11 @@ export class CreateNewsComponent implements OnInit {
         news.event = convertEventListDtoToEvent(this.selectedEvent);
         news.expirationDate = this.parseEventDate(this.selectedEvent.firstPerformanceDate);
       } else {
-        news.expirationDate = formatDate(this.selectedDate, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
+        const expiration = this.ensureTimeOrDefault(this.selectedDate);
+        if (!expiration) {
+          return;
+        }
+        news.expirationDate = expiration;
       }
       const dto = convertFromNewsToCreateDto(news);
       this.newsService.createNews(dto, this.selectedFile).subscribe({
@@ -100,21 +110,22 @@ export class CreateNewsComponent implements OnInit {
     return event ? `${event.name} (${event.city})` : '';
   }
 
-  /**
-   * Error flag will be deactivated, which clears the error News
-   */
-  vanishError() {
-    this.error = false;
-  }
-
   private handleError(error: any) {
-    console.error(error);
     this.error = true;
+
+    let message = 'An unknown error occured';
     if (typeof error.error === 'object') {
-      this.errorMessage = error.error.error || 'An error occured.';
-    } else {
-      this.errorMessage = error.error || 'unknown error';
+      if (error.error.errors) {
+        message = Object.values(error.error.errors).join('\n');
+      } else {
+        message = error.error.detail || error.error.message || error.error.error || 'An error occurred.';
+      }
+    } else if (typeof error.error === 'string') {
+      message = error.error?.detail || error.error?.error || 'Validation error';
     }
+
+    this.errorMessage = message;
+    this.toastr.error(message, 'Error');
   }
 
   ngOnInit(): void {
@@ -137,11 +148,28 @@ export class CreateNewsComponent implements OnInit {
     }
   }
 
+  onModeToggle() {
+    this.toggleTouched = true;
+  }
+
   private parseEventDate(dateStr: string): string {
     const [day, month, yearTime] = dateStr.split('/');
     const [year, time] = yearTime.split('T');
     const formatted = `${year}-${month}-${day}T${time}`;
     const parsedDate = new Date(formatted);
     return formatDate(parsedDate, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
+  }
+
+  private ensureTimeOrDefault(dateInput: string): string {
+    if (!dateInput || !dateInput.includes('T')) {
+      this.toastr.error('Please select a complete date and time.');
+      this.selectedDate = null as any;
+      setTimeout(() => (this.selectedDate = ''), 0);
+
+      this.selectedDateTouched = false;
+      return '';
+    }
+    if (!dateInput) throw new Error('No date provided');
+    return formatDate(dateInput, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
   }
 }

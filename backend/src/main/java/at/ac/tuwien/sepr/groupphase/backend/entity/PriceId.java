@@ -3,6 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -10,6 +14,10 @@ import java.util.Objects;
 /**
  * Represents combined primary key of price entity.
  */
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Embeddable
 public class PriceId implements Serializable {
 
@@ -21,32 +29,6 @@ public class PriceId implements Serializable {
     @NotNull(message = "Performance Id must be given")
     private Long performanceId;
 
-    //Setters and getters
-    public Long getSectorId() {
-        return sectorId;
-    }
-
-    public void setSectorId(Long sectorId) {
-        this.sectorId = sectorId;
-    }
-
-    public Long getPerformanceId() {
-        return performanceId;
-    }
-
-    public void setPerformanceId(Long performanceId) {
-        this.performanceId = performanceId;
-    }
-
-
-    //Constructors
-    public PriceId() {
-    }
-
-    public PriceId(Long sectorId, Long performanceId) {
-        this.sectorId = sectorId;
-        this.performanceId = performanceId;
-    }
 
     //Mandatory funktion definitions
     @Override

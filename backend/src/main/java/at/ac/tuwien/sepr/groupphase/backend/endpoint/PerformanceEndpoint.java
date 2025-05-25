@@ -4,7 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +26,7 @@ public class PerformanceEndpoint {
 
 
     @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable("id") Long id) {
         LOG.info("GET /performance – returning image with id {}", id);
 
         ImageDto imageDto = performanceService.getImageById(id);

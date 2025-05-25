@@ -7,14 +7,20 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 
 /**
  * Represents Price entity in persistent data store.
  */
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "prices")
 public class Price {
@@ -23,8 +29,6 @@ public class Price {
     private PriceId id;
 
     @Column(nullable = false)
-    @Positive(message = "Price needs to be positive")
-    @NotNull(message = "Price cannot be null")
     private Float price;
 
     @ManyToOne
@@ -37,50 +41,6 @@ public class Price {
     @JoinColumn(name = "performance_id", referencedColumnName = "id", nullable = false)
     private Performance performance;
 
-    //Setters and getters
-    public PriceId getId() {
-        return id;
-    }
-
-    public Sector getSector() {
-        return sector;
-    }
-
-    public void setSector(Sector sector) {
-        this.sector = sector;
-        this.id.setSectorId(sector.getId());
-    }
-
-    public Performance getPerformance() {
-        return performance;
-    }
-
-    public void setPerformance(Performance performance) {
-        this.performance = performance;
-        this.id.setPerformanceId(performance.getId());
-    }
-
-    public Float getPrice() {
-        return price;
-    }
-
-    public void setPrice(Float price) {
-        this.price = price;
-    }
-
-    //Constructors
-    public Price() {
-    }
-
-    public Price(Float price, Sector sector, Performance performance) {
-        this.price = price;
-        this.sector = sector;
-        this.performance = performance;
-        this.id = PriceId.PriceIdBuilder.aPriceId()
-            .withSectorId(sector.getId())
-            .withPerformanceId(performance.getId())
-            .build();
-    }
 
     //Mandatory funktion definitions
     @Override
@@ -109,30 +69,23 @@ public class Price {
             + '}';
     }
 
-    //Builder definition
-    public static final class PriceBuilder {
+    // Builder definition — mimicking Lombok exactly
+    public static class PriceBuilder {
         private Float price;
         private Sector sector;
         private Performance performance;
 
-        private PriceBuilder() {
-        }
-
-        public static PriceBuilder aPrice() {
-            return new PriceBuilder();
-        }
-
-        public PriceBuilder withPrice(Float price) {
+        public PriceBuilder price(Float price) {
             this.price = price;
             return this;
         }
 
-        public PriceBuilder withSector(Sector sector) {
+        public PriceBuilder sector(Sector sector) {
             this.sector = sector;
             return this;
         }
 
-        public PriceBuilder withPerformance(Performance performance) {
+        public PriceBuilder performance(Performance performance) {
             this.performance = performance;
             return this;
         }
@@ -148,6 +101,11 @@ public class Price {
             priceObject.setPerformance(performance);
             return priceObject;
         }
+    }
+
+    // Factory method to start the builder
+    public static PriceBuilder builder() {
+        return new PriceBuilder();
     }
 
 }

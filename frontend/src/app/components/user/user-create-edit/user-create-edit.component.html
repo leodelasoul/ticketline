@@ -1,6 +1,6 @@
 <div class="container mt-5">
   <div class="text-center mb-4">
-    <h1 class="display-4">{{ title }}</h1>
+    <h1 class="fw-bold">{{ title }}</h1>
   </div>
   <form #form="ngForm" autocomplete="off" (ngSubmit)="onSubmit(form)" [class.disabled]="isLoading">
     <div class="card shadow-sm">
@@ -207,6 +207,9 @@
           <button class="btn btn-primary w-25" [disabled]="!form.valid || isLoading" type="submit">
             <span *ngIf="!isLoading">Submit</span>
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          </button>
+          <button class="btn btn-danger w-25" *ngIf="!isRegisterMode" type="submit" (click)="deleteUser(this.user)">
+            <span *ngIf="!isLoading">Remove</span>
           </button>
         </div>
       </div>

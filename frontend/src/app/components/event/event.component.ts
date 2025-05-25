@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { EventService } from '../../services/event.service';
 import { NgIf, NgFor, DecimalPipe } from '@angular/common';
 import { EventTypeEnum } from '../../enums/event-type.enum';
@@ -9,9 +9,11 @@ import { NgbPagination } from '@ng-bootstrap/ng-bootstrap';
 import { PaginatedResponse, Pagination } from '../../dtos/pagination';
 import { UserListDto } from '../../dtos/user';
 import { EventListDto, EventSearchDto } from '../../dtos/event';
-import { debounceTime, Subject } from 'rxjs';
+import { debounceTime, from, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
+import { error } from '@angular/compiler-cli/src/transformers/util';
+import { end, start } from '@popperjs/core';
 import { Performance } from '../../dtos/performance';
 import { PaginationComponent } from '../../components/shared/pagination/pagination.component';
 
@@ -21,7 +23,7 @@ import { PaginationComponent } from '../../components/shared/pagination/paginati
   styleUrls: ['./event.component.scss'],
   standalone: false,
 })
-export class EventComponent implements OnInit {
+export class EventComponent implements OnInit, OnDestroy {
   events: EventListDto[];
 
   pagination: Pagination = {
@@ -47,10 +49,10 @@ export class EventComponent implements OnInit {
   imageUrls: Map<number, string> = new Map();
 
   fallbackImages: Map<EventTypeEnum, string> = new Map<EventTypeEnum, string>([
-    [EventTypeEnum.CONCERT, '/assets/fallbacks/concert.jpg'],
-    [EventTypeEnum.MOVIE, '/assets/fallbacks/movie.jpg'],
-    [EventTypeEnum.THEATER, '/assets/fallbacks/theater.jpg'],
-    [EventTypeEnum.KEYNOTE, '/assets/fallbacks/keynote.jpg'],
+    [EventTypeEnum.CONCERT, '/assets/fallbacks/concert-thumbnail.webp'],
+    [EventTypeEnum.MOVIE, '/assets/fallbacks/movie-thumbnail.webp'],
+    [EventTypeEnum.THEATER, '/assets/fallbacks/theater-thumbnail.webp'],
+    [EventTypeEnum.KEYNOTE, '/assets/fallbacks/keynote-thumbnail.webp'],
   ]);
 
   expandedEventId: number | null = null;
@@ -67,10 +69,10 @@ export class EventComponent implements OnInit {
   ngOnInit(): void {
     this.isAdmin = this.authService.isLoggedIn() && this.authService.getUserRole() === 'ADMIN';
 
-    this.loadEvents(0);
+    this.loadEvents(1);
     this.searchChangedObservable.pipe(debounceTime(300)).subscribe({
       next: () => {
-        this.loadEvents(0);
+        this.loadEvents(1);
       },
     });
   }
@@ -165,9 +167,7 @@ export class EventComponent implements OnInit {
 
   toggleView(): void {
     this.isAdminView = !this.isAdminView;
-    if (!this.isAdminView) {
-      this.loadEvents(0);
-    }
+    this.loadEvents(1);
   }
 
   get eventCount(): string {
@@ -206,6 +206,11 @@ export class EventComponent implements OnInit {
 
   getDateOnly(datetime: string): string {
     return datetime.split('T')[0];
+  }
+
+  ngOnDestroy(): void {
+    this.imageUrls.forEach(url => URL.revokeObjectURL(url));
+    this.imageUrls.clear();
   }
 
   togglePerformances(eventId: number): void {

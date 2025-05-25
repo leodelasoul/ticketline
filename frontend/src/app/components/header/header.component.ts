@@ -61,9 +61,4 @@ export class HeaderComponent implements OnInit {
           });
       });
   }
-  reload(event: MouseEvent, path: string): void {
-    this.router.navigate([path]).then(() => {
-      window.location.reload();
-    });
-  }
 }

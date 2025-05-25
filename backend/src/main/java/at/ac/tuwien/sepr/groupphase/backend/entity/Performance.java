@@ -12,10 +12,6 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -47,13 +43,9 @@ public class Performance {
     private Long id;
 
     @Column(nullable = false, name = "start_time")
-    @Future(message = "start time must be in the future")
-    @NotNull(message = "start time can't be null")
     private LocalDateTime startTime;
 
     @Column(nullable = false)
-    @Positive(message = "Duration must be positiv")
-    @NotNull(message = "Duration can't be null")
     private Integer duration;
 
     @Column(length = MAX_GENRE_LENGTH)
@@ -79,11 +71,13 @@ public class Performance {
 
     @ManyToOne
     @JoinColumn(name = "artist_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private Artist artist;
 
     @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Price> prices;
+
+    @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Reservation> reservations;
 
     @Override
     public String toString() {

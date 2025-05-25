@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
@@ -8,28 +9,35 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.PerformanceService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@ActiveProfiles({"test"})
 @ExtendWith(MockitoExtension.class)
 class PerformanceServiceTest {
 
@@ -119,6 +127,65 @@ class PerformanceServiceTest {
     }
 
     @Test
+    void getImageById_withValidImage_shouldReturnImageDto() {
+        byte[] image = new byte[] {1, 2, 3};
+        Performance performance = new Performance();
+        performance.setId(1L);
+        performance.setImage(image);
+        performance.setMimeType("image/png");
+
+        ImageDto dto = new ImageDto(image, "image/png");
+
+        when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);
+        when(performanceMapper.toImageDto(performance)).thenReturn(dto);
+
+        ImageDto result = performanceService.getImageById(1L);
+
+        assertEquals(dto, result);
+    }
+
+    @Test
+    void getImageById_withInvalidId_shouldThrowNotFoundException() {
+        when(performanceRepository.findPerformanceById(999L)).thenReturn(null);
+        assertThrows(NotFoundException.class, () -> performanceService.getImageById(999L));
+    }
+
+    @Test
+    void getImageById_withNoImage_shouldThrowNotFoundException() {
+        Performance performance = new Performance();
+        performance.setId(1L);
+        performance.setImage(null);
+
+        when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);
+
+        assertThrows(NotFoundException.class, () -> performanceService.getImageById(1L));
+    }
+
+    @Test
+    void getImageById_withInvalidMimeType_shouldThrowValidationException() {
+        Performance performance = new Performance();
+        performance.setId(1L);
+        performance.setImage(new byte[] {1});
+        performance.setMimeType("invalid/type@");
+
+        when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);
+
+        assertThrows(IllegalArgumentException.class, () -> performanceService.getImageById(1L));
+    }
+
+    @Test
+    void getImageById_withNullMimeType_shouldThrowValidationException() {
+        Performance performance = new Performance();
+        performance.setId(1L);
+        performance.setImage(new byte[] {1});
+        performance.setMimeType(null);
+
+        when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);
+
+        assertThrows(IllegalArgumentException.class, () -> performanceService.getImageById(1L));
+    }
+
+    @Test
     void getPerformancesByEventId_withPerformances_returnsPerformanceDetailDtos() {
         Long eventId = 1L;
         List<Long> performanceIds = List.of(1L, 2L);
@@ -156,4 +223,5 @@ class PerformanceServiceTest {
         verify(performanceRepository, never()).fetchPerformancesWithPrices(anyList());
         verify(performanceMapper, never()).toDetailDto(any(Performance.class));
     }
+
 }

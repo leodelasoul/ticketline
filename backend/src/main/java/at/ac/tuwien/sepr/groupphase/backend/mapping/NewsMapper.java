@@ -38,16 +38,30 @@ public class NewsMapper {
     }
 
     public NewsCreateDto toNewsCreateDto(News news) {
-      Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
-      return new NewsCreateDto(
-        news.getArticle(),
-        news.getTitle(),
-        news.getSummary(),
-        news.getPublishDate(),
-        eventId,
-        news.getImage(),
-        news.getExpirationDate()
-      );
+        Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
+        return new NewsCreateDto(
+            news.getArticle(),
+            news.getTitle(),
+            news.getSummary(),
+            news.getPublishDate(),
+            eventId,
+            news.getImage(),
+            news.getExpirationDate()
+        );
+    }
+
+    public News toNewsEntity(NewsCreateDto dto) {
+        if (dto == null) {
+            return null;
+        }
+
+        News news = new News();
+        news.setTitle(dto.getTitle());
+        news.setArticle(dto.getArticle());
+        news.setSummary(dto.getSummary());
+        news.setPublishDate(dto.getPublishDate());
+        news.setExpirationDate(dto.getExpirationDate());
+        return news;
     }
 
     private String buildImageUrl(News news) {

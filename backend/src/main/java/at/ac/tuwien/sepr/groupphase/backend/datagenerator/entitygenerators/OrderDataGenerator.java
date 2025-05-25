@@ -46,8 +46,8 @@ public class OrderDataGenerator {
         try {
             LOGGER.info("generating {} order entries", NUMBER_OF_ORDERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ORDERS_TO_GENERATE; i++) {
-                Order order = Order.OrderBuilder.anOrder()
-                    .withDateOfPurchase(TEST_ORDER_DATE.plusDays(i / 2))
+                Order order = Order.builder()
+                    .dateOfPurchase(TEST_ORDER_DATE.plusDays(i / 2))
                     .build();
                 LOGGER.debug("saving order {}", order);
                 orderRepository.save(order);

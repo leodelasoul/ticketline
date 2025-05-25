@@ -4,19 +4,6 @@
 //@import 'ngx-toastr/toastr';
 @import 'ngx-toastr/toastr-bs5-alert';
 
-$primary:   #05445e;
-$accent:    #F15BB5;
-$success:   #3674E8;
-$warning:   #D2A126;
-$danger:    #BB1215;
-$info:      #CDB4DB;
-$light:     #FDF0F0;
-$dark:      #145da0;
-$text-color: $dark;
-
-$custom-checkbox-color: $primary;
-$custom-checkbox-border: $accent;
-$custom-checkbox-focus-shadow: rgba($primary, 0.25);
 
 .btn-success {
   background-color: $success !important;
@@ -106,4 +93,12 @@ $custom-checkbox-focus-shadow: rgba($primary, 0.25);
 
 .btn:hover {
   opacity: 0.5;
+}
+.fw-bold {
+  color: black;
+  font-weight: bold;
+  font-size: 2.5rem;
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
 }

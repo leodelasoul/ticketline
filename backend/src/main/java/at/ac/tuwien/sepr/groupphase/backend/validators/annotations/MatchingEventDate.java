@@ -12,12 +12,12 @@ import java.lang.annotation.Target;
 
 @Documented
 @Constraint(validatedBy = MatchingEventDateValidator.class)
-@Target({ ElementType.TYPE })
+@Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MatchingEventDate {
-  String message() default "Expiration date must match the event's date of it's first Peformance in the future";
+    String message() default "Expiration date must match the event's date of it's first Peformance in the future";
 
-  Class<?>[] groups() default {};
+    Class<?>[] groups() default {};
 
-  Class<? extends Payload>[] payload() default {};
+    Class<? extends Payload>[] payload() default {};
 }

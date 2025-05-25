@@ -61,3 +61,12 @@ export function convertEventListDtoToEvent(dto: EventListDto): Event {
     type: dto.type as EventTypeEnum,
   };
 }
+
+export interface TopEventDto {
+  id: number;
+  name: string;
+  type: string;
+  hasImage: boolean;
+  ticketsSold: number;
+  lowestPrice: number;
+}

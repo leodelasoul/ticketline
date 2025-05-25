@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.lang.NonNull;
 
@@ -19,7 +18,7 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
      * @return list of stages belonging to the venue
      */
     List<Stage> findAllByVenueId(Long venueId);
-    
+
     /**
      * Finds a stage by ID.
      *

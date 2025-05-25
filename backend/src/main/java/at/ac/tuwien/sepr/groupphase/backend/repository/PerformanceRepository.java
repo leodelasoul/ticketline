@@ -7,8 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -49,23 +47,21 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findByEventId(@Param("eventId") Long eventId);
 
     @Query("""
-    SELECT DISTINCT p
-    FROM Performance p
-    LEFT JOIN FETCH p.prices
-    WHERE p.id IN :performanceIds
-""")
+            SELECT DISTINCT p
+            FROM Performance p
+            LEFT JOIN FETCH p.prices
+            WHERE p.id IN :performanceIds
+        """)
     List<Performance> fetchPerformancesWithPrices(@Param("performanceIds") List<Long> performanceIds);
 
+
     /**
-     * Searches for all Performances with given Event.
+     * Finds all performances associated with a specific event.
      *
-     * @param event to search for performance
-     * @return List of Performances with given Event
+     * @param event the event for which performances should be retrieved
+     * @return a list of performances linked to the given event
      */
     List<Performance> getPerformanceByEvent(Event event);
-
-
-
 
 
 }
