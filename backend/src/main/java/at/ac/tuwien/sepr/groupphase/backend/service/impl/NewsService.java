@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ImageProcessingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
@@ -26,8 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -104,12 +102,7 @@ public class NewsService implements INewsService {
     public NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture) {
         LOG.trace("Create({})", newsCreateDto);
 
-        News news = new News();
-        news.setTitle(newsCreateDto.getTitle());
-        news.setArticle(newsCreateDto.getArticle());
-        news.setPublishDate(newsCreateDto.getPublishDate());
-        news.setSummary(newsCreateDto.getSummary());
-        news.setExpirationDate(newsCreateDto.getExpirationDate());
+        News news = newsMapper.toNewsEntity(newsCreateDto);
 
         if (newsCreateDto.getEventId() != null) {
             Event event = eventRepository.findById(newsCreateDto.getEventId())
@@ -121,7 +114,7 @@ public class NewsService implements INewsService {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {
-                throw new RuntimeException("Failed to read image file", e);
+                throw new ImageProcessingException("Failed to read the uploaded image", e);
             }
         }
 

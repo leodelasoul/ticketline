@@ -6,22 +6,23 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.NewsService;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.*;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -38,6 +39,7 @@ class NewsServiceTest {
     @Mock private NewsMapper newsMapper;
     @Mock private SeenNewsRepository seenNewsRepository;
     @InjectMocks private NewsService newsService;
+    @Mock private EventRepository eventRepository;
 
     @Test
     void getLatestNewsListDtos_shouldReturnMappedList() {
@@ -113,4 +115,43 @@ class NewsServiceTest {
         assertNotNull(result);
         verify(newsRepository).searchNewsPage(anyString(), any(), any(), eq(pageable));
     }
+
+  @Test
+  void create_withoutEventAndImage_shouldSaveNews() {
+    NewsCreateDto input = new NewsCreateDto();
+    input.setTitle("Title");
+    input.setArticle("Article");
+    input.setSummary("Summary");
+    input.setPublishDate(LocalDateTime.now());
+    input.setExpirationDate(LocalDateTime.now().plusDays(10));
+
+    News savedNews = new News();
+    when(newsRepository.save(any())).thenReturn(savedNews);
+    when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
+
+    NewsCreateDto result = newsService.create(input, null);
+    assertEquals(input, result);
+    verify(newsRepository).save(any());
+  }
+
+  @Test
+  void create_withImage_shouldStoreImage() {
+    NewsCreateDto input = new NewsCreateDto();
+    input.setTitle("Title");
+
+    byte[] imageBytes = {1, 2, 3};
+    MockMultipartFile image = new MockMultipartFile("image", "image.jpg", "image/jpeg", imageBytes);
+
+    when(newsRepository.save(any())).thenAnswer(invocation -> {
+      News news = invocation.getArgument(0);
+      assertArrayEquals(imageBytes, news.getImage());
+      return news;
+    });
+    when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
+    when(newsMapper.toNewsEntity(any())).thenReturn(new News());
+
+    NewsCreateDto result = newsService.create(input, image);
+    assertEquals(input, result);
+    verify(newsRepository).save(any());
+  }
 }
