@@ -1,4 +1,4 @@
-package at.ac.tuwien.sepr.groupphase.backend.functionaltest;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;

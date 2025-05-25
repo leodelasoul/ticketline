@@ -65,16 +65,16 @@ class PerformanceMapperTest {
         
         List<Price> prices = new ArrayList<>();
         
-        Price price1 = Price.PriceBuilder.aPrice()
-            .withPrice(150.0f)
-            .withSector(sector1)
-            .withPerformance(testPerformance)
+        Price price1 = Price.builder()
+            .price(150.0f)
+            .sector(sector1)
+            .performance(testPerformance)
             .build();
         
-        Price price2 = Price.PriceBuilder.aPrice()
-            .withPrice(80.0f)
-            .withSector(sector2)
-            .withPerformance(testPerformance)
+        Price price2 = Price.builder()
+            .price(80.0f)
+            .sector(sector2)
+            .performance(testPerformance)
             .build();
         
         prices.add(price1);

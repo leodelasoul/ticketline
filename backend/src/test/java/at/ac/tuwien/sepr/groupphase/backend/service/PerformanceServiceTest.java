@@ -35,6 +35,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @ActiveProfiles({"test"})
@@ -98,10 +99,10 @@ class PerformanceServiceTest {
             performanceWithPrices.setGenre("Test Genre " + i);
             
             List<Price> prices = new ArrayList<>();
-            Price price = Price.PriceBuilder.aPrice()
-                .withPrice((float)(10.0 * i))
-                .withSector(sector)
-                .withPerformance(performanceWithPrices)
+            Price price = Price.builder()
+                .price((float)(10.0 * i))
+                .sector(sector)
+                .performance(performanceWithPrices)
                 .build();
             prices.add(price);
             performanceWithPrices.setPrices(prices);

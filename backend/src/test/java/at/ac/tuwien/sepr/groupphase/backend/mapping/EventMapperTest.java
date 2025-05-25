@@ -61,10 +61,10 @@ class EventMapperTest {
         sector1.setId(1L);
         sector1.setName("VIP");
         
-        Price price1 = Price.PriceBuilder.aPrice()
-            .withPrice(150.0f)
-            .withSector(sector1)
-            .withPerformance(performance1)
+        Price price1 = Price.builder()
+            .price(150.0f)
+            .sector(sector1)
+            .performance(performance1)
             .build();
         
         prices1.add(price1);
@@ -81,10 +81,10 @@ class EventMapperTest {
         sector2.setId(2L);
         sector2.setName("Standard");
         
-        Price price2 = Price.PriceBuilder.aPrice()
-            .withPrice(80.0f)
-            .withSector(sector2)
-            .withPerformance(performance2)
+        Price price2 = Price.builder()
+            .price(80.0f)
+            .sector(sector2)
+            .performance(performance2)
             .build();
         
         prices2.add(price2);

@@ -53,8 +53,8 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
 
-    private Event testEvent;
-    private EventDetailDto testEventDetailDto;
+    private Event testEvent = new Event();
+    private EventDetailDto testEventDetailDto = new EventDetailDto();
 
     @BeforeEach
     void setUp() {
