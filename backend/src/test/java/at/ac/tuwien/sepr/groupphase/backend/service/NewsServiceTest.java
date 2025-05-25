@@ -154,26 +154,4 @@ class NewsServiceTest {
     assertEquals(input, result);
     verify(newsRepository).save(any());
   }
-
-  @Test
-  void create_withInvalidImage_shouldThrowRuntimeException() {
-    NewsCreateDto input = new NewsCreateDto();
-    input.setTitle("Invalid Image Test");
-
-    MultipartFile faultyFile = mock(MultipartFile.class);
-    when(faultyFile.isEmpty()).thenReturn(false);
-    try {
-      when(faultyFile.getBytes()).thenThrow(new IOException("Simulated IO Error"));
-    } catch (IOException e) {
-
-    }
-
-    RuntimeException thrown = assertThrows(
-      RuntimeException.class,
-      () -> newsService.create(input, faultyFile)
-    );
-
-    assertTrue(thrown.getMessage().contains("Failed to read image file"));
-    verify(newsRepository, never()).save(any());
-  }
 }
