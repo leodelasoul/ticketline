@@ -18,7 +18,7 @@ public interface IStageService {
      * @throws NotFoundException if the venue with the given ID does not exist
      */
     List<StageDto> getStagesByVenueId(Long venueId) throws NotFoundException;
-    
+
     /**
      * Get a stage by its ID.
      *
@@ -27,7 +27,7 @@ public interface IStageService {
      * @throws NotFoundException if the stage with the given ID does not exist
      */
     StageDto getStageById(Long id) throws NotFoundException;
-    
+
     /**
      * Get all stages.
      *

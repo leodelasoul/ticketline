@@ -11,7 +11,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,7 +32,7 @@ class PerformanceServiceTest {
 
     @Test
     void getImageById_withValidImage_shouldReturnImageDto() {
-        byte[] image = new byte[]{1, 2, 3};
+        byte[] image = new byte[] {1, 2, 3};
         Performance performance = new Performance();
         performance.setId(1L);
         performance.setImage(image);
@@ -70,7 +69,7 @@ class PerformanceServiceTest {
     void getImageById_withInvalidMimeType_shouldThrowValidationException() {
         Performance performance = new Performance();
         performance.setId(1L);
-        performance.setImage(new byte[]{1});
+        performance.setImage(new byte[] {1});
         performance.setMimeType("invalid/type@");
 
         when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);
@@ -82,7 +81,7 @@ class PerformanceServiceTest {
     void getImageById_withNullMimeType_shouldThrowValidationException() {
         Performance performance = new Performance();
         performance.setId(1L);
-        performance.setImage(new byte[]{1});
+        performance.setImage(new byte[] {1});
         performance.setMimeType(null);
 
         when(performanceRepository.findPerformanceById(1L)).thenReturn(performance);

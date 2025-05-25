@@ -42,10 +42,10 @@ public class StageDto {
 
     @Override
     public String toString() {
-        return "StageDto{" 
-            + "id=" + id 
+        return "StageDto{"
+            + "id=" + id
             + ", name='" + name + "'"
-            + ", venueId=" + venueId 
+            + ", venueId=" + venueId
             + '}';
     }
 }

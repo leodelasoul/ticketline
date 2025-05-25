@@ -36,8 +36,8 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
     /**
      * Finds Seat with given Row, Column, and StageId.
      *
-     * @param stageId id of Stage
-     * @param rowNumber row number of Seat
+     * @param stageId      id of Stage
+     * @param rowNumber    row number of Seat
      * @param columnNumber column number of Seat
      * @return Seat with given row, column numbers, and stage id
      */

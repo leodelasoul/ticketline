@@ -43,7 +43,7 @@ public class VenueMapper {
             .map(this::venueToVenueDto)
             .collect(Collectors.toList());
     }
-    
+
     /**
      * Converts a venue DTO to a venue entity.
      *

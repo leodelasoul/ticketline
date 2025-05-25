@@ -12,7 +12,8 @@ public class InvoiceDto extends InvoiceMinimalDto {
     @NotNull(message = "Creation date can't be null")
     private LocalDateTime creationDate;
 
-    public InvoiceDto() {}
+    public InvoiceDto() {
+    }
 
     public InvoiceDto(long invoiceId, long orderId) {
         super(orderId);

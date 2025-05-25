@@ -25,8 +25,12 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ActiveProfiles({"test"})
@@ -44,7 +48,7 @@ class EventServiceTest {
 
     @Test
     void getImageById_withValidImage_shouldReturnImageDto() {
-        byte[] image = new byte[]{1, 2, 3};
+        byte[] image = new byte[] {1, 2, 3};
         Event event = new Event();
         event.setId(1L);
         event.setImage(image);
@@ -81,7 +85,7 @@ class EventServiceTest {
     void getImageById_withInvalidMimeType_shouldThrowValidationException() {
         Event event = new Event();
         event.setId(1L);
-        event.setImage(new byte[]{1});
+        event.setImage(new byte[] {1});
         event.setMimeType("invalid/type@");
 
         when(eventRepository.findEventById(1L)).thenReturn(event);
@@ -93,7 +97,7 @@ class EventServiceTest {
     void getImageById_withNullMimeType_shouldThrowValidationException() {
         Event event = new Event();
         event.setId(1L);
-        event.setImage(new byte[]{1});
+        event.setImage(new byte[] {1});
         event.setMimeType(null);
 
         when(eventRepository.findEventById(1L)).thenReturn(event);

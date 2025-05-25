@@ -41,12 +41,12 @@ class StageEndpointTest {
         stageDto1.setId(1L);
         stageDto1.setName("Stage 1");
         stageDto1.setVenueId(2L);
-        
+
         stageDto2 = new StageDto();
         stageDto2.setId(2L);
         stageDto2.setName("Stage 2");
         stageDto2.setVenueId(3L);
-        
+
         stageDtoList = Arrays.asList(stageDto1, stageDto2);
     }
 
@@ -75,12 +75,12 @@ class StageEndpointTest {
     @Test
     void getStageById_withNullId_shouldThrowBadRequestException() {
         when(stageService.getStageById(null)).thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stage ID must not be null"));
-        
+
         ResponseStatusException exception = assertThrows(
             ResponseStatusException.class,
             () -> stageEndpoint.getStageById(null)
         );
-        
+
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         assertEquals("Stage ID must not be null", exception.getReason());
     }
@@ -93,7 +93,7 @@ class StageEndpointTest {
             NotFoundException.class,
             () -> stageEndpoint.getStageById(999L)
         );
-        
+
         assertEquals("Stage not found", exception.getMessage());
     }
 
@@ -103,9 +103,9 @@ class StageEndpointTest {
         stageDto.setId(42L);
         stageDto.setName("Test Stage");
         stageDto.setVenueId(123L);
-        
+
         String toStringResult = stageDto.toString();
-        
+
         String expected = "StageDto{id=42, name='Test Stage', venueId=123}";
         assertEquals(expected, toStringResult);
     }
