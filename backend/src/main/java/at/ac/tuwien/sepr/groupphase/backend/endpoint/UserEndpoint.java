@@ -53,7 +53,7 @@ public class UserEndpoint {
 
     /**
      * REST endpoint to check whether a user is blocked.
-     * http://localhost:8080/api/v1/user/blocked?userId=1 example
+     * http://localhost:8080/api/v1/user/blocked?email=EMAIL example
      *
      * @param email the email of the user to be checked
      * @return true if the user is blocked, false otherwise
@@ -90,6 +90,8 @@ public class UserEndpoint {
      */
     @PostMapping(value = "/verificationCode")
     public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
+        LOGGER.info("POST " + "/api/v1/user/verificationCode {}", userDto);
+
         UserRegisterDto userData = userService.createVerificationCode(userDto);
         String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
         emailService.sendVerificationCodeEmail(userDto, verificationLink);
@@ -106,9 +108,9 @@ public class UserEndpoint {
      */
     @PermitAll
     @GetMapping("/verificationCode")
-    public ResponseEntity<UserDetailDto> verifyCodeAndCreateUser(@RequestParam("code") String code) {
+    public ResponseEntity<Void> verifyCodeAndCreateUser(@RequestParam("code") String code) {
         LOGGER.info("GET " + "/api/v1/user/verificationCode");
-        UserDetailDto user = userService.verify(code);
+        userService.verify(code);
         URI redirectUri = URI.create("http://localhost:4200/#/verification-success");
         HttpHeaders headers = new HttpHeaders();
         headers.setLocation(redirectUri);
@@ -126,6 +128,7 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}")
     public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
+        LOGGER.info("GET " + "/api/v1/user/{}", id);
         UserDetailDto user = userService.getById(id);
         return ResponseEntity.ok(user);
     }
@@ -187,7 +190,7 @@ public class UserEndpoint {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/block/{email}")
-    public ResponseEntity<Void> unblockUser(@PathVariable("email") String email) {
+    public ResponseEntity<Void> blockUser(@PathVariable("email") String email) {
         LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", email);
         userService.blockUser(email);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
@@ -217,6 +220,4 @@ public class UserEndpoint {
         }
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
-
-
 }

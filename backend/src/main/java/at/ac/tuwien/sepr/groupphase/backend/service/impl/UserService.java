@@ -8,7 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
-import at.ac.tuwien.sepr.groupphase.backend.enums.UserStatusSearchParameter;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
@@ -174,8 +173,8 @@ public class UserService implements IUserService {
     public Page<UserListDto> search(UserSearchDto searchParams, Pageable pageable) {
         LOGGER.debug("Search for users with {}", searchParams);
 
-        Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin() == UserStatusSearchParameter.YES : null;
-        Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked() == UserStatusSearchParameter.YES : null;
+        Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin().getValue() : null;
+        Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked().getValue() : null;
 
         Page<User> results = userRepository.findBySearchParams(
             searchParams.getFullName(),
@@ -211,8 +210,15 @@ public class UserService implements IUserService {
 
     @Override
     public UserDetailDto verify(String verificationCode) {
+        LOGGER.debug("verify a verification code: {}", verificationCode);
         if (verificationCode != null) {
-            Optional<VerificationCode> data = this.verificationCodeRepository.findById(UUID.fromString(verificationCode));
+            UUID uuid;
+            try {
+                uuid = UUID.fromString(verificationCode);
+            } catch (IllegalArgumentException e) {
+                throw new UserCreateVerificationException("Invalid verification code format: must be a valid UUID");
+            }
+            Optional<VerificationCode> data = this.verificationCodeRepository.findById(uuid);
             if (data.isPresent()) {
                 VerificationCode encryptedUserData = data.get();
                 String userDataDecrypted = "";
