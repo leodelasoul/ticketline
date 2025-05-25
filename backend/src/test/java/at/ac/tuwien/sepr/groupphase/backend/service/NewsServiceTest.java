@@ -32,7 +32,7 @@ import static org.mockito.Mockito.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles({"test"})
+@ActiveProfiles({"test", "generateData"})
 @Transactional
 class NewsServiceTest {
     @Mock private NewsRepository newsRepository;
