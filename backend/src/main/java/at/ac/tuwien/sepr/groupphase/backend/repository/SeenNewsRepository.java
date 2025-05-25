@@ -29,20 +29,20 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
      */
     List<SeenNews> findAll();
 
-  /**
-   * Saves seen news entity.
-   *
-   * @param seenNews the seen news to save
-   * @return the saved seen news entity
-   */
-  SeenNews save(SeenNews seenNews);
+    /**
+     * Saves seen news entity.
+     *
+     * @param seenNews the seen news to save
+     * @return the saved seen news entity
+     */
+    SeenNews save(SeenNews seenNews);
 
-  /**
-   * Removes seen news with given user.
-   *
-   * @param user of seenNews to remove by
-   */
-  void removeSeenNewsByUser(@NotNull User user);
+    /**
+     * Removes seen news with given user.
+     *
+     * @param user of seenNews to remove by
+     */
+    void removeSeenNewsByUser(@NotNull User user);
 
 
     /**

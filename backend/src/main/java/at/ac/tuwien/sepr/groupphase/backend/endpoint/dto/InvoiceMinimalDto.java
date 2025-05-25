@@ -9,7 +9,8 @@ public class InvoiceMinimalDto {
     @NotNull(message = "Order can't be null")
     private long orderId;
 
-    public InvoiceMinimalDto() {}
+    public InvoiceMinimalDto() {
+    }
 
     public InvoiceMinimalDto(long orderId) {
         this.orderId = orderId;
@@ -26,7 +27,6 @@ public class InvoiceMinimalDto {
     public long getInvoiceId() {
         return 0;
     }
-
 
 
 }

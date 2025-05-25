@@ -20,14 +20,14 @@ public class StageMapper {
         if (stage == null) {
             return null;
         }
-        
+
         StageDto stageDto = new StageDto();
         stageDto.setId(stage.getId());
         stageDto.setName(stage.getName());
         if (stage.getVenue() != null) {
             stageDto.setVenueId(stage.getVenue().getId());
         }
-        
+
         return stageDto;
     }
 
@@ -41,7 +41,7 @@ public class StageMapper {
         if (stages == null) {
             return null;
         }
-        
+
         return stages.stream()
             .map(this::stageToStageDto)
             .collect(Collectors.toList());

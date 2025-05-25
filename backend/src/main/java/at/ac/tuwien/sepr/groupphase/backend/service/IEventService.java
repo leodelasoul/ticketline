@@ -32,8 +32,7 @@ public interface IEventService {
 
     /**
      * Retrieves the top 10 best-selling events of a specified type within the given month.
-
-     * If the specified month is before the current month, the year is set to next years
+     * If the specified month is before the current month, the year is set to next years.
      *
      * @param monthName The full name of the month
      * @param eventType The event type to filter by

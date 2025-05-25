@@ -5,15 +5,11 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-
 
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
@@ -80,28 +75,26 @@ public class EventService implements IEventService {
     }
 
 
-
-
-        @Override
-        public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
-            LOG.debug("Search for event with {}", searchParameters);
-            if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
-                LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
-                throw new PaginationException("Page size must be between 1 and 100");
-            }
-
-
-            return eventRepository.searchEventsPage(
-                searchParameters.getSearchTerm(),
-                searchParameters.getType(),
-                searchParameters.getDateAfter() == null ? null : searchParameters.getDateAfter().atTime(LocalTime.MAX),
-                searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
-                searchParameters.getPriceLowerThan(),
-                searchParameters.getPriceHigherThan(),
-                searchParameters.getOnlyUpcoming(),
-                pageable
-            );
+    @Override
+    public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
+        LOG.debug("Search for event with {}", searchParameters);
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            throw new PaginationException("Page size must be between 1 and 100");
         }
+
+
+        return eventRepository.searchEventsPage(
+            searchParameters.getSearchTerm(),
+            searchParameters.getType(),
+            searchParameters.getDateAfter() == null ? null : searchParameters.getDateAfter().atTime(LocalTime.MAX),
+            searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
+            searchParameters.getPriceLowerThan(),
+            searchParameters.getPriceHigherThan(),
+            searchParameters.getOnlyUpcoming(),
+            pageable
+        );
+    }
 
     public List<TopEventDto> getTopTenEvents(String monthName, EventType eventType) {
         Month requestedMonth;

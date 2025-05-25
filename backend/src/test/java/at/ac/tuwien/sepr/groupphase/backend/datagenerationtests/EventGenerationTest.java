@@ -6,7 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,10 +16,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EventGenerationTest {
 
     private static final String LOREMIPSUM = """
-         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-         At vero eos et accusam et justo duo dolores et ea rebum. Stet
-         """;
+        Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
+        tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+        At vero eos et accusam et justo duo dolores et ea rebum. Stet
+        """;
 
     @Autowired
     private EventRepository eventRepository;

@@ -200,27 +200,24 @@ public class UserEndpoint {
     /**
      * Removes the User with given name from System.
      *
-     * @param email of a user to delete
+     * @param id of a user to delete
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("/delete/{email}")
-    public ResponseEntity<Void> deleteUser(@PathVariable("email") String email) {
-        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", email);
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
+        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            userService.deleteUser(email);
+            userService.deleteUser(id);
         } else {
-            if (auth.getName().equals(email)) {
-                userService.deleteUser(email);
+            if (userService.getByEmail(auth.getName()).getId() == id) {
+                userService.deleteUser(id);
             } else {
                 return new ResponseEntity<>(HttpStatus.FORBIDDEN);
             }
         }
-
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-
     }
-
-
 }

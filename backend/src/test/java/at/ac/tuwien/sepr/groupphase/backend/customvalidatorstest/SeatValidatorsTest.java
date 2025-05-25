@@ -2,16 +2,14 @@ package at.ac.tuwien.sepr.groupphase.backend.customvalidatorstest;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithIdDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import jakarta.validation.Validator;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
 

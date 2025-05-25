@@ -9,7 +9,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cglib.core.Local;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
@@ -77,7 +76,7 @@ public class NewsDataGenerator {
                         if (performance1.getStartTime().isBefore(expirationDate)) {
                             expirationDate = performance1.getStartTime();
                         }
-                }
+                    }
                 } else {
                     expirationDate = LocalDateTime.now().plusDays(7 * (i + 1));
                 }

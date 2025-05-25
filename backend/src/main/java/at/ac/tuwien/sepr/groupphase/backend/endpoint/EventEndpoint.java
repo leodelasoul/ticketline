@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -21,12 +22,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.data.domain.Pageable;
-
-
 
 import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -73,18 +70,17 @@ public class EventEndpoint {
     //}
 
 
-
     /**
      * searches for events by search params.
      *
      * @param searchParameters optional search params
-     * @param pageable             send by the frontend to ask for a specfic page of all found events
+     * @param pageable         send by the frontend to ask for a specfic page of all found events
      * @return page of found events
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/search")
     public ResponseEntity<Page<EventListDto>> search(@Valid EventSearchDto searchParameters,
-                                                    @PageableDefault(20) Pageable pageable) {
+                                                     @PageableDefault(20) Pageable pageable) {
         LOG.info("GET " + "/api/v1/event/search");
         LOG.debug("request parameters: {}", searchParameters);
         Page<EventListDto> users = eventService.search(searchParameters, pageable);
@@ -93,8 +89,8 @@ public class EventEndpoint {
 
     @GetMapping("/top-events")
     public List<TopEventDto> getTopEvents(
-            @RequestParam(value = "eventType", required = false) EventType eventType,
-            @RequestParam("month") @ValidMonth String month) {
+        @RequestParam(value = "eventType", required = false) EventType eventType,
+        @RequestParam("month") @ValidMonth String month) {
         LOG.info("GET " + "/api/v1/event/top-events: eventType: {}, month: {}", eventType, month);
         return eventService.getTopTenEvents(month, eventType);
     }

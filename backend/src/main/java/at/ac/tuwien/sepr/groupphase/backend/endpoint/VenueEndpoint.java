@@ -4,7 +4,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
-
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +64,7 @@ public class VenueEndpoint {
     /**
      * Update a specific venue by ID if authorized as admin.
      *
-     * @param id the ID of the venue to update
+     * @param id       the ID of the venue to update
      * @param venueDto the DTO containing the updated venue information
      * @return the updated venue DTO
      * @throws ResponseStatusException with HTTP status 400 if validation fails, 404 if venue is not found

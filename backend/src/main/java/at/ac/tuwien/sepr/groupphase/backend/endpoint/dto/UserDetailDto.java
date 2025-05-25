@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
@@ -14,7 +13,7 @@ public class UserDetailDto {
     private final boolean blocked;
     private final boolean admin;
     @NotNull(message = "user has to have a id")
-    private Long id;
+    private final Long id;
 
     public UserDetailDto(Long id, String firstName, String lastName, String email, LocalDate dateOfBirth, boolean blocked, boolean admin) {
         this.id = id;

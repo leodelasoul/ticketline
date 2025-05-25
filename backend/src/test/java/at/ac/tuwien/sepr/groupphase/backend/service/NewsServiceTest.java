@@ -1,9 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
@@ -17,40 +17,56 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "generateData"})
 @Transactional
 class NewsServiceTest {
-    @Mock private NewsRepository newsRepository;
-    @Mock private NewsMapper newsMapper;
-    @Mock private SeenNewsRepository seenNewsRepository;
-    @InjectMocks private NewsService newsService;
-    @Mock private EventRepository eventRepository;
+    @Mock
+    private NewsRepository newsRepository;
+    @Mock
+    private NewsMapper newsMapper;
+    @Mock
+    private SeenNewsRepository seenNewsRepository;
+    @InjectMocks
+    private NewsService newsService;
+    @Mock
+    private EventRepository eventRepository;
 
     @Test
     void getLatestNewsListDtos_shouldReturnMappedList() {
-        News news1 = new News(); news1.setId(1L);
-        News news2 = new News(); news2.setId(2L);
+        News news1 = new News();
+        news1.setId(1L);
+        News news2 = new News();
+        news2.setId(2L);
         List<News> newsList = List.of(news1, news2);
         when(newsRepository
             .findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(
                 any(LocalDateTime.class), any(Pageable.class)
             )).thenReturn(newsList);
-        NewsListDto dto1 = new NewsListDto(); NewsListDto dto2 = new NewsListDto();
+        NewsListDto dto1 = new NewsListDto();
+        NewsListDto dto2 = new NewsListDto();
         when(newsMapper.toNewsListDto(news1)).thenReturn(dto1);
         when(newsMapper.toNewsListDto(news2)).thenReturn(dto2);
 
@@ -66,9 +82,11 @@ class NewsServiceTest {
 
     @Test
     void getNewsDetailDtoById_found_shouldReturnMapped() {
-        News news = new News(); news.setId(1L);
+        News news = new News();
+        news.setId(1L);
         when(newsRepository.findNewsById(1L)).thenReturn(news);
-        NewsDetailDto dto = new NewsDetailDto(); when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
+        NewsDetailDto dto = new NewsDetailDto();
+        when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
         assertEquals(dto, newsService.getNewsDetailDtoById(1L));
     }
 
@@ -76,14 +94,17 @@ class NewsServiceTest {
     void getImageById_notFoundOrNoImage_shouldThrow() {
         when(newsRepository.findNewsById(1L)).thenReturn(null);
         assertThrows(NotFoundException.class, () -> newsService.getImageById(1L));
-        News news = new News(); news.setImage(null);
+        News news = new News();
+        news.setImage(null);
         when(newsRepository.findNewsById(2L)).thenReturn(news);
         assertThrows(NotFoundException.class, () -> newsService.getImageById(2L));
     }
 
     @Test
     void getImageById_found_shouldReturnImage() {
-        News news = new News(); byte[] img = new byte[]{1,2}; news.setImage(img);
+        News news = new News();
+        byte[] img = new byte[] {1, 2};
+        news.setImage(img);
         when(newsRepository.findNewsById(3L)).thenReturn(news);
         assertArrayEquals(img, newsService.getImageById(3L));
     }
@@ -106,7 +127,8 @@ class NewsServiceTest {
 
     @Test
     void searchNews_valid_shouldReturnMappedPage() {
-        NewsSearchDto sp = new NewsSearchDto(); sp.setSearchTerm("foo");
+        NewsSearchDto sp = new NewsSearchDto();
+        sp.setSearchTerm("foo");
         Pageable pageable = PageRequest.of(0, 10);
         Page<News> page = new PageImpl<>(List.of());
         when(newsRepository.searchNewsPage(anyString(), any(), any(), eq(pageable))).thenReturn(page);
@@ -116,42 +138,42 @@ class NewsServiceTest {
         verify(newsRepository).searchNewsPage(anyString(), any(), any(), eq(pageable));
     }
 
-  @Test
-  void create_withoutEventAndImage_shouldSaveNews() {
-    NewsCreateDto input = new NewsCreateDto();
-    input.setTitle("Title");
-    input.setArticle("Article");
-    input.setSummary("Summary");
-    input.setPublishDate(LocalDateTime.now());
-    input.setExpirationDate(LocalDateTime.now().plusDays(10));
+    @Test
+    void create_withoutEventAndImage_shouldSaveNews() {
+        NewsCreateDto input = new NewsCreateDto();
+        input.setTitle("Title");
+        input.setArticle("Article");
+        input.setSummary("Summary");
+        input.setPublishDate(LocalDateTime.now());
+        input.setExpirationDate(LocalDateTime.now().plusDays(10));
 
-    News savedNews = new News();
-    when(newsRepository.save(any())).thenReturn(savedNews);
-    when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
+        News savedNews = new News();
+        when(newsRepository.save(any())).thenReturn(savedNews);
+        when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
 
-    NewsCreateDto result = newsService.create(input, null);
-    assertEquals(input, result);
-    verify(newsRepository).save(any());
-  }
+        NewsCreateDto result = newsService.create(input, null);
+        assertEquals(input, result);
+        verify(newsRepository).save(any());
+    }
 
-  @Test
-  void create_withImage_shouldStoreImage() {
-    NewsCreateDto input = new NewsCreateDto();
-    input.setTitle("Title");
+    @Test
+    void create_withImage_shouldStoreImage() {
+        NewsCreateDto input = new NewsCreateDto();
+        input.setTitle("Title");
 
-    byte[] imageBytes = {1, 2, 3};
-    MockMultipartFile image = new MockMultipartFile("image", "image.jpg", "image/jpeg", imageBytes);
+        byte[] imageBytes = {1, 2, 3};
+        MockMultipartFile image = new MockMultipartFile("image", "image.jpg", "image/jpeg", imageBytes);
 
-    when(newsRepository.save(any())).thenAnswer(invocation -> {
-      News news = invocation.getArgument(0);
-      assertArrayEquals(imageBytes, news.getImage());
-      return news;
-    });
-    when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
-    when(newsMapper.toNewsEntity(any())).thenReturn(new News());
+        when(newsRepository.save(any())).thenAnswer(invocation -> {
+            News news = invocation.getArgument(0);
+            assertArrayEquals(imageBytes, news.getImage());
+            return news;
+        });
+        when(newsMapper.toNewsCreateDto(any())).thenReturn(input);
+        when(newsMapper.toNewsEntity(any())).thenReturn(new News());
 
-    NewsCreateDto result = newsService.create(input, image);
-    assertEquals(input, result);
-    verify(newsRepository).save(any());
-  }
+        NewsCreateDto result = newsService.create(input, image);
+        assertEquals(input, result);
+        verify(newsRepository).save(any());
+    }
 }

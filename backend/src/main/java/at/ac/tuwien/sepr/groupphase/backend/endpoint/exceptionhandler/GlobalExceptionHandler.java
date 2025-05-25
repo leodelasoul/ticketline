@@ -17,20 +17,15 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 /**
  * Register all your Java exceptions here to map them into meaningful HTTP exceptions.
@@ -134,16 +129,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
-  @ExceptionHandler(ImageProcessingException.class)
-  public ResponseEntity<Object> handleImageProcessingException(ImageProcessingException ex, WebRequest request) {
-    Map<String, Object> body = new LinkedHashMap<>();
-    body.put("timestamp", new Date());
-    body.put("status", HttpStatus.UNPROCESSABLE_ENTITY.value()); // 422
-    body.put("error", "Image Upload Error");
-    body.put("message", ex.getMessage());
-    body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
+    @ExceptionHandler(ImageProcessingException.class)
+    public ResponseEntity<Object> handleImageProcessingException(ImageProcessingException ex, WebRequest request) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", new Date());
+        body.put("status", HttpStatus.UNPROCESSABLE_ENTITY.value()); // 422
+        body.put("error", "Image Upload Error");
+        body.put("message", ex.getMessage());
+        body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
 
-    return new ResponseEntity<>(body, HttpStatus.UNPROCESSABLE_ENTITY);
-  }
+        return new ResponseEntity<>(body, HttpStatus.UNPROCESSABLE_ENTITY);
+    }
 
 }

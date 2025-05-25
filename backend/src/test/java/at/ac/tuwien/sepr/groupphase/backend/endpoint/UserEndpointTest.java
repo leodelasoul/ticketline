@@ -1,27 +1,22 @@
 package at.ac.tuwien.sepr.groupphase.backend.functionaltest;
 
-import at.ac.tuwien.sepr.groupphase.backend.config.SecurityConfig;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
-import org.aspectj.lang.annotation.Before;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultMatcher;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -32,17 +27,18 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Slf4j
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "generateData"})
+@Transactional
 class UserEndpointTest {
 
     String BASE_URL = "/api/v1/user/";
@@ -68,45 +64,43 @@ class UserEndpointTest {
         userCreateDto.setEmail(UUID.randomUUID() + "@test.com");
     }
 
+    @BeforeEach
+    @Tag("needsSetupDb")
+    void setUpDb() {
+        User newUser = User.builder()
+            .email("testmail@gmail.com")
+            .password("password")
+            .blocked(false)
+            .firstName("Test")
+            .lastName("User")
+            .dateOfBirth(LocalDate.of(2001, 1, 1))
+            .admin(false)
+            .build();
+        userRepository.save(newUser);
+    }
+
 
     @Test
     @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
+    @Tag("needsSetupDb")
     void userDeleteTheirAccount_returns200() throws Exception {
-        userRepository.deleteByEmail("testmail@gmail.com");
-        User newUser = User.UserBuilder.anUser()
-            .withEmail("testmail@gmail.com")
-            .withPassword("password")
-            .withBlocked(false)
-            .withFirstName("Test")
-            .withLastName("User")
-            .withDateOfBirth(LocalDate.of(2001, 1, 1))
-            .withAdmin(false)
-            .build();
-        userRepository.save(newUser);
-        mockMvc.perform(delete("/api/v1/user/delete/testmail@gmail.com")).andExpect(status().isNoContent());
+        long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
+        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
+    @Tag("needsSetupDb")
     void userDeleteNotTheirAccount_returns403() throws Exception {
-        mockMvc.perform(delete("/api/v1/user/delete/testmail1@gmail.com")).andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/user/delete/-1")).andExpect(status().isForbidden());
     }
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
+    @Tag("needsSetupDb")
     void adminDeleteAnotherUser_returns200() throws Exception {
-        userRepository.deleteByEmail("testmail@gmail.com");
-        User newUser = User.UserBuilder.anUser()
-            .withEmail("testmail@gmail.com")
-            .withPassword("password")
-            .withBlocked(false)
-            .withFirstName("Test")
-            .withLastName("User")
-            .withDateOfBirth(LocalDate.of(2001, 1, 1))
-            .withAdmin(false)
-            .build();
-        userRepository.save(newUser);
-        mockMvc.perform(delete("/api/v1/user/delete/testmail@gmail.com")).andExpect(status().isNoContent());
+        long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
+        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
     }
 
 

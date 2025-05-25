@@ -12,7 +12,8 @@ public class NewsListDto {
     private String image;
     private LocalDateTime expirationDate;
 
-    public NewsListDto() { }
+    public NewsListDto() {
+    }
 
     public NewsListDto(Long id, String title, String summary, LocalDateTime publishDate, String image, LocalDateTime expirationDate) {
         this.id = id;

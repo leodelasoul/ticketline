@@ -15,7 +15,8 @@ public class SeatMinimalDto {
     @NotNull(message = "seat number cant be null")
     private int rowNumber;
 
-    public SeatMinimalDto() {}
+    public SeatMinimalDto() {
+    }
 
     public SeatMinimalDto(long stageId, int columnNumber, int rowNumber) {
         this.stageId = stageId;
