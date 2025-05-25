@@ -17,6 +17,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.lang.invoke.MethodHandles;
 
+import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
+
 @RestController
 @RequestMapping("/api/v1/performance")
 public class PerformanceEndpoint {
@@ -30,7 +32,7 @@ public class PerformanceEndpoint {
 
 
     @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable Long id) {
+    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable("id") Long id) {
         LOG.info("GET /performance – returning image with id {}", id);
 
         ImageDto imageDto = performanceService.getImageById(id);

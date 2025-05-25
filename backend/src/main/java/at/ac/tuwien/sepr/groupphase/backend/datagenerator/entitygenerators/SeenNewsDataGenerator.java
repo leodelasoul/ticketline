@@ -50,9 +50,9 @@ public class SeenNewsDataGenerator {
         try {
             LOGGER.info("generating {} seenNews entries", NUMBER_OF_SEEN_NEWS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_SEEN_NEWS_TO_GENERATE; i++) {
-                SeenNews seenNew = SeenNews.SeenNewsBuilder.aSeenNews()
-                    .withNews(newsRepository.getReferenceById((long) i + 1))
-                    .withUser(userRepository.getReferenceById(1L))
+                SeenNews seenNew = SeenNews.builder()
+                    .news(newsRepository.getReferenceById((long) i + 1))
+                    .user(userRepository.getReferenceById(1L))
                     .build();
                 LOGGER.debug("saving seenNews {}", seenNew);
                 seenNewsRepository.save(seenNew);

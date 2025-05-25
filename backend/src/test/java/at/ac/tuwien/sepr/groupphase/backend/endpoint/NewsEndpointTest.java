@@ -75,25 +75,25 @@ public class NewsEndpointTest {
 
     @BeforeEach
     void setUpUsers() {
-        normalUser = User.UserBuilder.anUser()
-            .withEmail("jane.doe@test.com")
-            .withPassword("{noop}password")
-            .withAdmin(false)
-            .withFirstName("Jane")
-            .withLastName("Doe")
-            .withDateOfBirth(LocalDate.of(1984,7,7))
-            .withBlocked(false)
+        normalUser = User.builder()
+            .email("jane.doe@test.com")
+            .password("{noop}password")
+            .admin(false)
+            .firstName("Jane")
+            .lastName("Doe")
+            .dateOfBirth(LocalDate.of(1984,7,7))
+            .blocked(false)
             .build();
         userRepository.save(normalUser);
 
-        adminUser = User.UserBuilder.anUser()
-            .withEmail("alice.admin@test.com")
-            .withPassword("{noop}password1")
-            .withAdmin(true)
-            .withFirstName("Alice")
-            .withLastName("Admin")
-            .withDateOfBirth(LocalDate.of(1984,7,7))
-            .withBlocked(false)
+        adminUser = User.builder()
+            .email("alice.admin@test.com")
+            .password("{noop}password1")
+            .admin(true)
+            .firstName("Alice")
+            .lastName("Admin")
+            .dateOfBirth(LocalDate.of(1984,7,7))
+            .blocked(false)
             .build();
         userRepository.save(adminUser);
     }

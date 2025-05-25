@@ -56,11 +56,12 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
 """)
     List<Performance> fetchPerformancesWithPrices(@Param("performanceIds") List<Long> performanceIds);
 
+
     /**
-     * Searches for all Performances with given Event.
+     * Finds all performances associated with a specific event.
      *
-     * @param event to search for performance
-     * @return List of Performances with given Event
+     * @param event the event for which performances should be retrieved
+     * @return a list of performances linked to the given event
      */
     List<Performance> getPerformanceByEvent(Event event);
 

@@ -47,8 +47,8 @@ public class ArtistDataGenerator {
         try {
             LOGGER.info("generating {} artists entries", NUMBER_OF_ARTISTS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ARTISTS_TO_GENERATE; i++) {
-                Artist artist = Artist.ArtistBuilder.anArtist()
-                    .withName(TEST_ARTIST_NAME + " " + i)
+                Artist artist = Artist.builder()
+                    .name(TEST_ARTIST_NAME + " " + i)
                     .build();
                 LOGGER.debug("saving artist {}", artist);
                 artistRepository.save(artist);
@@ -66,8 +66,8 @@ public class ArtistDataGenerator {
         try {
             LOGGER.info("generating {} bands entries", NUMBER_OF_BANDS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_BANDS_TO_GENERATE; i++) {
-                Artist artist = Artist.ArtistBuilder.anArtist()
-                    .withName(TEST_BAND_NAME + " " + i)
+                Artist artist = Artist.builder()
+                    .name(TEST_BAND_NAME + " " + i)
                     .build();
                 LOGGER.debug("saving band {}", artist);
                 artistRepository.save(artist);

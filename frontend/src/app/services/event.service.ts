@@ -3,13 +3,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Globals } from '../global/globals';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '../dtos/pagination';
-import { EventListDto, EventSearchDto } from '../dtos/event';
+import { EventListDto, EventSearchDto, TopEventDto } from '../dtos/event';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EventService {
-  private NewsBaseUri: string = this.globals.backendUri + '/event';
+  private EventBaseUri: string = this.globals.backendUri + '/event';
 
   constructor(
     private http: HttpClient,
@@ -17,8 +17,8 @@ export class EventService {
   ) {}
 
   getUpcomingEvents(page: number, size: number): Observable<PaginatedResponse<EventListDto>> {
-    const params = new HttpParams().set('size', size).set('page', page);
-    return this.http.get<PaginatedResponse<EventListDto>>(this.NewsBaseUri, { params });
+    const params = new HttpParams().set('size', size).set('page', page).set('onlyUpcoming', 'true');
+    return this.http.get<PaginatedResponse<EventListDto>>(this.EventBaseUri + '/search', { params });
   }
 
   search(page: number, size: number, searchParams: EventSearchDto): Observable<PaginatedResponse<EventListDto>> {
@@ -45,12 +45,22 @@ export class EventService {
     if (searchParams.onlyUpcoming != null) {
       params = params.set('onlyUpcoming', searchParams.onlyUpcoming);
     }
-    return this.http.get<PaginatedResponse<EventListDto>>(this.NewsBaseUri + '/search', { params });
+    return this.http.get<PaginatedResponse<EventListDto>>(this.EventBaseUri + '/search', { params });
   }
 
   getImageById(id: number): Observable<Blob> {
-    return this.http.get(`${this.NewsBaseUri}/${id}/image`, {
+    return this.http.get(`${this.EventBaseUri}/${id}/image`, {
       responseType: 'blob' as const,
     });
+  }
+
+  getTopTenEvents(type: string, month: string): Observable<TopEventDto[]> {
+    let params = new HttpParams().set('month', month);
+
+    if (type !== '' && type !== undefined && type !== null) {
+      params = params.set('eventType', type);
+    }
+
+    return this.http.get<TopEventDto[]>(`${this.EventBaseUri}/top-events`, { params });
   }
 }

@@ -59,14 +59,14 @@ public class UserDataGenerator {
         try {
             LOGGER.info("generating {} admins entries", NUMBER_OF_ADMINS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ADMINS_TO_GENERATE; i++) {
-                User admin = User.UserBuilder.anUser()
-                    .withFirstName(TEST_ADMIN_FIRST_NAME)
-                    .withLastName(TEST_ADMIN_LAST_NAME + " " + i)
-                    .withAdmin(true)
-                    .withBlocked(9 == i % 10)
-                    .withPassword(adminPassword)
-                    .withEmail(TEST_ADMIN_FIRST_NAME + TEST_ADMIN_LAST_NAME + i + TEST_EMAIL)
-                    .withDateOfBirth(TEST_DATE_OF_BIRTH.plusYears(i))
+                User admin = User.builder()
+                    .firstName(TEST_ADMIN_FIRST_NAME)
+                    .lastName(TEST_ADMIN_LAST_NAME + " " + i)
+                    .admin(true)
+                    .blocked(9 == i % 10)
+                    .password(adminPassword)
+                    .email(TEST_ADMIN_FIRST_NAME + TEST_ADMIN_LAST_NAME + i + TEST_EMAIL)
+                    .dateOfBirth(TEST_DATE_OF_BIRTH.plusYears(i))
                     .build();
                 LOGGER.debug("Saving admin {}", admin);
                 userRepository.save(admin);
@@ -84,14 +84,14 @@ public class UserDataGenerator {
         try {
             LOGGER.info("generating {} users entries", NUMBER_OF_USERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_USERS_TO_GENERATE; i++) {
-                User user = User.UserBuilder.anUser()
-                    .withFirstName(TEST_USER_FIRST_NAME)
-                    .withLastName(TEST_USER_LAST_NAME + " " + i)
-                    .withAdmin(false)
-                    .withBlocked(99 == i % 100)
-                    .withPassword(userPassword)
-                    .withEmail(TEST_USER_FIRST_NAME + TEST_USER_LAST_NAME + i + TEST_EMAIL)
-                    .withDateOfBirth(TEST_DATE_OF_BIRTH.plusWeeks(i))
+                User user = User.builder()
+                    .firstName(TEST_USER_FIRST_NAME)
+                    .lastName(TEST_USER_LAST_NAME + " " + i)
+                    .admin(false)
+                    .blocked(99 == i % 100)
+                    .password(userPassword)
+                    .email(TEST_USER_FIRST_NAME + TEST_USER_LAST_NAME + i + TEST_EMAIL)
+                    .dateOfBirth(TEST_DATE_OF_BIRTH.plusWeeks(i))
                     .build();
                 LOGGER.debug("Saving user {}", user);
                 userRepository.save(user);

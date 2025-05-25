@@ -81,15 +81,15 @@ public class NewsDataGenerator {
                 } else {
                     expirationDate = LocalDateTime.now().plusDays(7 * (i + 1));
                 }
-                News.NewsBuilder newsBuild = News.NewsBuilder.aNews()
-                    .withTitle(TEST_NEWS_TITLE + " " + i)
-                    .withSummary(TEST_NEWS_SUMMARY + " " + i)
-                    .withArticle(TEST_NEWS_ARTICLE + " " + i)
-                    .withPublishDate(TEST_NEWS_DATE.plusDays(i))
-                    .withExpirationDate(expirationDate)
-                    .withEvent(event);
+                News.NewsBuilder newsBuild = News.builder()
+                    .title(TEST_NEWS_TITLE + " " + i)
+                    .summary(TEST_NEWS_SUMMARY + " " + i)
+                    .article(TEST_NEWS_ARTICLE + " " + i)
+                    .publishDate(TEST_NEWS_DATE.plusDays(i))
+                    .expirationDate(expirationDate)
+                    .event(event);
                 if (i % 10 == 0) {
-                    newsBuild.withImage(image);
+                    newsBuild.image(image);
                 }
                 News news = newsBuild.build();
                 LOGGER.debug("saving news {}", news);

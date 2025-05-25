@@ -50,12 +50,12 @@ public class VenueDataGenerator {
         try {
             LOGGER.info("generating {} venues entries", NUMBER_OF_VENUES_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
-                Venue venue = Venue.VenueBuilder.aVenue()
-                    .withName(TEST_VENUE_NAME + " " + i)
-                    .withStreet(TEST_STREET_NAME + " " + i)
-                    .withCity(TEST_CITY_NAME + " " + i / 2)
-                    .withZipCode(TEST_ZIPCODE_NAME + i / 2)
-                    .withCountry(TEST_COUNTRY_NAME + " " + i / 5)
+                Venue venue = Venue.builder()
+                    .name(TEST_VENUE_NAME + " " + i)
+                    .street(TEST_STREET_NAME + " " + i)
+                    .city(TEST_CITY_NAME + " " + i / 2)
+                    .zipCode(TEST_ZIPCODE_NAME + i / 2)
+                    .country(TEST_COUNTRY_NAME + " " + i / 5)
                     .build();
                 LOGGER.debug("saving venue {}", venue);
                 venueRepository.save(venue);

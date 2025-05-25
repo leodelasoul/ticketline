@@ -49,10 +49,10 @@ public class PriceDataGenerator {
         try {
             LOGGER.info("generating {} price entries", NUMBER_OF_PRICES_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_PRICES_TO_GENERATE; i++) {
-                Price price = Price.PriceBuilder.aPrice()
-                    .withPrice((float) (100.00 + i))
-                    .withSector(sectorRepository.findSectorById((i % (sectorRepository.count() / 3)) + 1))
-                    .withPerformance(performanceRepository.findPerformanceById(i % performanceRepository.count() + 1))
+                Price price = Price.builder()
+                    .price((float) (100.00 + i))
+                    .sector(sectorRepository.findSectorById((i % (sectorRepository.count() / 3)) + 1))
+                    .performance(performanceRepository.findPerformanceById(i % performanceRepository.count() + 1))
                     .build();
                 LOGGER.debug("saving price {}", price);
                 priceRepository.save(price);
