@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ImageProcessingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
@@ -112,7 +113,7 @@ public class NewsService implements INewsService {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {
-                throw new RuntimeException("Failed to read image file", e);
+                throw new ImageProcessingException("Failed to read the uploaded image", e);
             }
         }
 

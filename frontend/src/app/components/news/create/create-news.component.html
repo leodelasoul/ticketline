@@ -7,7 +7,7 @@
     <div class="form-group">
       <label for="title">Title</label>
       <input class="form-control" formControlName="title" id="title" type="text" required />
-      <small *ngIf="submitted && newsForm.get('title')?.hasError('required')" class="form-text text-danger">
+      <small *ngIf="newsForm.get('title')?.invalid && newsForm.get('title')?.touched" class="form-text text-danger">
         Title is required!
       </small>
     </div>
@@ -21,6 +21,7 @@
           id="toggleMode"
           [(ngModel)]="isDateMode"
           [ngModelOptions]="{ standalone: true }"
+          (change)="onModeToggle()"
         />
         <label class="form-check-label" for="toggleMode">
           {{ isDateMode ? 'Without Event' : 'With Event' }}
@@ -36,12 +37,19 @@
           [formatModel]="formatEvent.bind(this)"
           [(ngModel)]="selectedEvent"
           [ngModelOptions]="{ standalone: true }"
+          (blur)="selectedEventTouched = true"
           id="searchEvent"
           name="searchEvent"
           textInputClass="form-control"
           valueNeedsToMatchSuggestion="false"
           [disabled]="isDateMode"
         ></app-event-autocomplete>
+        <small
+          *ngIf="!selectedEvent && !isDateMode && (selectedEventTouched || !toggleTouched)"
+          class="form-text text-danger"
+        >
+          Event is required!
+        </small>
       </div>
 
       <div class="form-group flex-fill" [ngClass]="{ 'opacity-50': !isDateMode }">
@@ -51,6 +59,7 @@
           class="form-control"
           id="searchDate"
           name="searchDate"
+          (blur)="selectedDateTouched = true"
           [min]="minDateTime"
           [(ngModel)]="selectedDate"
           [ngModelOptions]="{ standalone: true }"
@@ -58,17 +67,20 @@
         />
       </div>
     </div>
+
     <small
-      *ngIf="submitted && ((isDateMode && !selectedDate) || (!isDateMode && !selectedEvent))"
+      *ngIf="
+        (toggleTouched || (selectedEventTouched && !isDateMode) || (selectedDateTouched && isDateMode)) &&
+        ((isDateMode && !selectedDate) || (!isDateMode && !selectedEvent))
+      "
       class="form-text text-danger"
     >
       {{ isDateMode ? 'Date is required!' : 'Event is required!' }}
     </small>
-
     <div class="form-group">
       <label for="summary">Summary</label>
       <textarea class="form-control" formControlName="summary" id="summary" rows="3"></textarea>
-      <small *ngIf="submitted && newsForm.controls.summary.errors?.['required']" class="form-text text-danger">
+      <small *ngIf="newsForm.get('summary')?.invalid && newsForm.get('summary')?.touched" class="form-text text-danger">
         Summary is required!
       </small>
     </div>
@@ -76,7 +88,7 @@
     <div class="form-group">
       <label for="article">Article</label>
       <textarea class="form-control" formControlName="article" id="article" rows="6"></textarea>
-      <small *ngIf="submitted && newsForm.controls.article.errors?.['required']" class="form-text text-danger">
+      <small *ngIf="newsForm.get('article')?.invalid && newsForm.get('article')?.touched" class="form-text text-danger">
         Article is required!
       </small>
     </div>
@@ -95,7 +107,7 @@
     </div>
 
     <div class="text-center mt-4">
-      <button class="btn btn-success px-5 w-25" type="submit">Submit</button>
+      <button class="btn btn-success px-5 w-25" [disabled]="!newsForm.valid" type="submit">Submit</button>
     </div>
   </form>
 </div>

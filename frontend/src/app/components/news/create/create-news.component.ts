@@ -28,8 +28,11 @@ export class CreateNewsComponent implements OnInit {
   newsForm: UntypedFormGroup;
   selectedEvent: EventListDto | null = null;
   isDateMode: boolean = false;
-  selectedDate: Date | null = null;
+  selectedDate: string;
   minDateTime: string;
+  selectedDateTouched = false;
+  selectedEventTouched = false;
+  toggleTouched = false;
 
   constructor(
     private newsService: NewsService,
@@ -89,7 +92,11 @@ export class CreateNewsComponent implements OnInit {
         news.event = convertEventListDtoToEvent(this.selectedEvent);
         news.expirationDate = this.parseEventDate(this.selectedEvent.firstPerformanceDate);
       } else {
-        news.expirationDate = formatDate(this.selectedDate, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
+        const expiration = this.ensureTimeOrDefault(this.selectedDate);
+        if (!expiration) {
+          return;
+        }
+        news.expirationDate = expiration;
       }
       const dto = convertFromNewsToCreateDto(news);
       this.newsService.createNews(dto, this.selectedFile).subscribe({
@@ -105,15 +112,16 @@ export class CreateNewsComponent implements OnInit {
 
   private handleError(error: any) {
     this.error = true;
-    console.error(error);
 
     let message = 'An unknown error occured';
-    if (error.status === 413) {
-      message = 'The uploaded image is too big';
-    } else if (typeof error.error === 'object') {
-      message = error.error.error || 'An error occured.';
+    if (typeof error.error === 'object') {
+      if (error.error.errors) {
+        message = Object.values(error.error.errors).join('\n');
+      } else {
+        message = error.error.detail || error.error.message || error.error.error || 'An error occurred.';
+      }
     } else if (typeof error.error === 'string') {
-      message = error.error?.message || error.error?.error || 'Validation error';
+      message = error.error?.detail || error.error?.error || 'Validation error';
     }
 
     this.errorMessage = message;
@@ -140,11 +148,28 @@ export class CreateNewsComponent implements OnInit {
     }
   }
 
+  onModeToggle() {
+    this.toggleTouched = true;
+  }
+
   private parseEventDate(dateStr: string): string {
     const [day, month, yearTime] = dateStr.split('/');
     const [year, time] = yearTime.split('T');
     const formatted = `${year}-${month}-${day}T${time}`;
     const parsedDate = new Date(formatted);
     return formatDate(parsedDate, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
+  }
+
+  private ensureTimeOrDefault(dateInput: string): string {
+    if (!dateInput || !dateInput.includes('T')) {
+      this.toastr.error('Please select a complete date and time.');
+      this.selectedDate = null as any;
+      setTimeout(() => (this.selectedDate = ''), 0);
+
+      this.selectedDateTouched = false;
+      return '';
+    }
+    if (!dateInput) throw new Error('No date provided');
+    return formatDate(dateInput, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
   }
 }
