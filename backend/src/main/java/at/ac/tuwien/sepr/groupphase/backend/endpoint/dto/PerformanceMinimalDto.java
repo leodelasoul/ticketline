@@ -10,7 +10,8 @@ public class PerformanceMinimalDto {
     @NotNull(message = "event cannot be null")
     private long eventId;
 
-    public PerformanceMinimalDto() {}
+    public PerformanceMinimalDto() {
+    }
 
     public PerformanceMinimalDto(long stageId, long eventId) {
         this.stageId = stageId;

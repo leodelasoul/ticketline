@@ -12,7 +12,8 @@ public class NewsDetailDto {
     private Long eventId;
     private LocalDateTime expirationDate;
 
-    public NewsDetailDto() {}
+    public NewsDetailDto() {
+    }
 
     public NewsDetailDto(Long id, String title, String summary,
                          LocalDateTime publishDate, String image,

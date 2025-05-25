@@ -9,7 +9,8 @@ public class SeatDetailsDto extends SeatWithIdDto {
     @NotNull(message = "Seat type cant be null")
     private SeatType type;
 
-    public SeatDetailsDto() {}
+    public SeatDetailsDto() {
+    }
 
     public SeatDetailsDto(long id, long stageId, int columnNumber, int rowNumber, long sectorId, SeatType type) {
         super(id, stageId, columnNumber, rowNumber);

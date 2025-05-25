@@ -20,7 +20,7 @@ public class JacksonConfig {
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer jsonCustomizer() {
         // define your patterns once
-        DateTimeFormatter dateFmt    = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter dateFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
         DateTimeFormatter dateTimeFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy'T'HH:mm:ss");
 
         return builder -> {

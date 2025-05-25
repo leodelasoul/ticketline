@@ -19,7 +19,8 @@ public class ReservationMinimalDto {
     @NotNull(message = "reservation status can't be null")
     private ReservationStatus status;
 
-    public ReservationMinimalDto() {}
+    public ReservationMinimalDto() {
+    }
 
     public ReservationMinimalDto(long performanceId, long seatId, ReservationStatus status) {
         this.performanceId = performanceId;

@@ -40,183 +40,184 @@ import java.net.URI;
 @RequestMapping(value = "/api/v1/user")
 public class UserEndpoint {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
 
-  private final IUserService userService;
-  private final IEmailService emailService;
+    private final IUserService userService;
+    private final IEmailService emailService;
 
-  public UserEndpoint(IUserService userService, IEmailService emailService) {
-    this.userService = userService;
-    this.emailService = emailService;
-  }
-
-  /**
-   * REST endpoint to check whether a user is blocked.
-   * http://localhost:8080/api/v1/user/blocked?userId=1 example
-   *
-   * @param email the email of the user to be checked
-   * @return true if the user is blocked, false otherwise
-   */
-  @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-  @GetMapping("/blocked")
-  public ResponseEntity<Boolean> isUserBlocked(@RequestParam("email") String email) {
-    boolean blocked = userService.isBlocked(email);
-    return ResponseEntity.ok(blocked);
-  }
-
-  /**
-   * REST endpoint to check for a user after login their login.
-   * http://localhost:8080/api/v1/user/find?email=abc@mail.com example
-   *
-   * @param email the email of the user to be checked
-   * @return A user with detail info
-   */
-  @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-  @GetMapping("find")
-  public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
-    UserDetailDto user = userService.getByEmail(email);
-    return ResponseEntity.ok(user);
-  }
-
-
-  /**
-   * this is a mutlistep user create which is called from the frontend to send a 201 response but also sends an email
-   * present in the usercreatedto.
-   * http://localhost:8080/api/v1/user/verificationCode
-   *
-   * @param userDto user create data either by register or admin create functionality
-   * @return user register data for a email contains the verificationcode and a few personal data
-   */
-  @PostMapping(value = "/verificationCode")
-  public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
-    UserRegisterDto userData = userService.createVerificationCode(userDto);
-    String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
-    emailService.sendVerificationCodeEmail(userDto, verificationLink);
-    return ResponseEntity.status(HttpStatus.CREATED).body(userData);
-  }
-
-
-  /**
-   * the second step of the user create where a unique url is opened by the email and recieves the encoded url.
-   * when valid a user is created
-   *
-   * @param code the uuid code to be associsated with the
-   * @return full data for created user
-   */
-  @PermitAll
-  @GetMapping("/verificationCode")
-  public ResponseEntity<UserDetailDto> verifyCodeAndCreateUser(@RequestParam("code") String code) {
-    LOGGER.info("GET " + "/api/v1/user/verificationCode");
-    UserDetailDto user = userService.verify(code);
-    URI redirectUri = URI.create("http://localhost:4200/#/verification-success");
-    HttpHeaders headers = new HttpHeaders();
-    headers.setLocation(redirectUri);
-    return new ResponseEntity<>(headers, HttpStatus.FOUND);
-  }
-
-
-  /**
-   * REST endpoint to check for a user after login their login.
-   * http://localhost:8080/api/v1/user/find?email=abc@mail.com example
-   *
-   * @param id of the user to be checked
-   * @return A user with detail info
-   */
-  @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-  @GetMapping("/{id}")
-  public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
-    UserDetailDto user = userService.getById(id);
-    return ResponseEntity.ok(user);
-  }
-
-  /**
-   * gets all users if authorized as admin.
-   *
-   * @return a user list with display data
-   */
-  @PreAuthorize("hasRole('ADMIN')")
-  @PostMapping()
-  public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
-    LOGGER.info("POST " + "/api/v1/user");
-    String tempPassword = userDto.getPassword();
-    UserDetailDto user = userService.createUser(userDto);
-    emailService.sendUserCreateEmail(userDto, tempPassword);
-    return ResponseEntity.status(HttpStatus.CREATED).body(user);
-  }
-
-  /**
-   * searches for user by searchparams. main method in the frontend to load user data.
-   *
-   * @param searchParameters optional search params
-   * @param page             send by the frontend to ask for a specfic page of all found users
-   * @return the found users
-   */
-  @PreAuthorize("hasRole('ADMIN')")
-  @GetMapping("/search")
-  public ResponseEntity<Page<UserListDto>> search(@Valid UserSearchDto searchParameters,
-                                                  @RequestParam(value = "page", defaultValue = "0") int page) {
-    LOGGER.info("GET " + "/api/v1/user");
-    LOGGER.debug("request parameters: {}", searchParameters);
-    Page<UserListDto> users = userService.search(searchParameters, PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
-    return ResponseEntity.ok(users);
-  }
-
-  /**
-   * get all users.
-   *
-   * @param page send by the frontend to ask for a specfic page of all found users
-   * @return all users
-   */
-  @PreAuthorize("hasRole('ADMIN')")
-  @GetMapping()
-  public ResponseEntity<Page<UserListDto>> getUsers(@RequestParam(value = "page", defaultValue = "0") int page) {
-    LOGGER.info("GET " + "/api/v1/user?page={}", page);
-    Page<UserListDto> users = userService.getAllUsers(PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
-    return ResponseEntity.ok(users);
-  }
-
-  @PreAuthorize("hasRole('ADMIN')")
-  @PutMapping("/unblock/{id}")
-  public ResponseEntity<Void> unblockUser(@PathVariable("id") long id) {
-    LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", id);
-    userService.unblockUser(id);
-    return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-
-  }
-
-  @PreAuthorize("hasRole('ADMIN')")
-  @PutMapping("/block/{email}")
-  public ResponseEntity<Void> unblockUser(@PathVariable("email") String email) {
-    LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", email);
-    userService.blockUser(email);
-    return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-
-  }
-
-  /**
-   * Removes the User with given name from System.
-   *
-   * @param id of a user to delete
-   * @return No content response if succeeded
-   */
-  @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-  @DeleteMapping("/delete/{id}")
-  public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-    LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", id);
-    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-    if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-      userService.deleteUser(id);
-    } else {
-      if (userService.getByEmail(auth.getName()).getId() == id) {
-        userService.deleteUser(id);
-      } else {
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-      }
+    public UserEndpoint(IUserService userService, IEmailService emailService) {
+        this.userService = userService;
+        this.emailService = emailService;
     }
-    return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-  }
+
+    /**
+     * REST endpoint to check whether a user is blocked.
+     * http://localhost:8080/api/v1/user/blocked?email=EMAIL example
+     *
+     * @param email the email of the user to be checked
+     * @return true if the user is blocked, false otherwise
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/blocked")
+    public ResponseEntity<Boolean> isUserBlocked(@RequestParam("email") String email) {
+        boolean blocked = userService.isBlocked(email);
+        return ResponseEntity.ok(blocked);
+    }
+
+    /**
+     * REST endpoint to check for a user after login their login.
+     * http://localhost:8080/api/v1/user/find?email=abc@mail.com example
+     *
+     * @param email the email of the user to be checked
+     * @return A user with detail info
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("find")
+    public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
+        UserDetailDto user = userService.getByEmail(email);
+        return ResponseEntity.ok(user);
+    }
 
 
+    /**
+     * this is a mutlistep user create which is called from the frontend to send a 201 response but also sends an email
+     * present in the usercreatedto.
+     * http://localhost:8080/api/v1/user/verificationCode
+     *
+     * @param userDto user create data either by register or admin create functionality
+     * @return user register data for a email contains the verificationcode and a few personal data
+     */
+    @PostMapping(value = "/verificationCode")
+    public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
+        LOGGER.info("POST " + "/api/v1/user/verificationCode {}", userDto);
+
+        UserRegisterDto userData = userService.createVerificationCode(userDto);
+        String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
+        emailService.sendVerificationCodeEmail(userDto, verificationLink);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userData);
+    }
+
+
+    /**
+     * the second step of the user create where a unique url is opened by the email and recieves the encoded url.
+     * when valid a user is created
+     *
+     * @param code the uuid code to be associsated with the
+     * @return full data for created user
+     */
+    @PermitAll
+    @GetMapping("/verificationCode")
+    public ResponseEntity<Void> verifyCodeAndCreateUser(@RequestParam("code") String code) {
+        LOGGER.info("GET " + "/api/v1/user/verificationCode");
+        userService.verify(code);
+        URI redirectUri = URI.create("http://localhost:4200/#/verification-success");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setLocation(redirectUri);
+        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+    }
+
+
+    /**
+     * REST endpoint to check for a user after login their login.
+     * http://localhost:8080/api/v1/user/find?email=abc@mail.com example
+     *
+     * @param id of the user to be checked
+     * @return A user with detail info
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/{id}")
+    public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
+        LOGGER.info("GET " + "/api/v1/user/{}", id);
+        UserDetailDto user = userService.getById(id);
+        return ResponseEntity.ok(user);
+    }
+
+    /**
+     * gets all users if authorized as admin.
+     *
+     * @return a user list with display data
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping()
+    public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
+        LOGGER.info("POST " + "/api/v1/user");
+        String tempPassword = userDto.getPassword();
+        UserDetailDto user = userService.createUser(userDto);
+        emailService.sendUserCreateEmail(userDto, tempPassword);
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+    }
+
+    /**
+     * searches for user by searchparams. main method in the frontend to load user data.
+     *
+     * @param searchParameters optional search params
+     * @param page             send by the frontend to ask for a specfic page of all found users
+     * @return the found users
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/search")
+    public ResponseEntity<Page<UserListDto>> search(@Valid UserSearchDto searchParameters,
+                                                    @RequestParam(value = "page", defaultValue = "0") int page) {
+        LOGGER.info("GET " + "/api/v1/user");
+        LOGGER.debug("request parameters: {}", searchParameters);
+        Page<UserListDto> users = userService.search(searchParameters, PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
+        return ResponseEntity.ok(users);
+    }
+
+    /**
+     * get all users.
+     *
+     * @param page send by the frontend to ask for a specfic page of all found users
+     * @return all users
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping()
+    public ResponseEntity<Page<UserListDto>> getUsers(@RequestParam(value = "page", defaultValue = "0") int page) {
+        LOGGER.info("GET " + "/api/v1/user?page={}", page);
+        Page<UserListDto> users = userService.getAllUsers(PageRequest.of(page, 10, Sort.by(Sort.Order.asc("lastName"))));
+        return ResponseEntity.ok(users);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/unblock/{id}")
+    public ResponseEntity<Void> unblockUser(@PathVariable("id") long id) {
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", id);
+        userService.unblockUser(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/block/{email}")
+    public ResponseEntity<Void> blockUser(@PathVariable("email") String email) {
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", email);
+        userService.blockUser(email);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+
+    }
+
+    /**
+     * Removes the User with given name from System.
+     *
+     * @param id of a user to delete
+     * @return No content response if succeeded
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
+        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", id);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            userService.deleteUser(id);
+        } else {
+            if (userService.getByEmail(auth.getName()).getId() == id) {
+                userService.deleteUser(id);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
 }

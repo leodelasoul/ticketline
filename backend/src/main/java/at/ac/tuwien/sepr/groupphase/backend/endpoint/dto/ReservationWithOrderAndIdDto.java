@@ -11,7 +11,8 @@ public class ReservationWithOrderAndIdDto extends ReservationMinimalDto {
     @NotNull(message = "Reservation id cannot be null")
     private long id;
 
-    public ReservationWithOrderAndIdDto() {}
+    public ReservationWithOrderAndIdDto() {
+    }
 
     public ReservationWithOrderAndIdDto(long performanceId, long seatId, long orderId, ReservationStatus status) {
         super(performanceId, seatId, status);

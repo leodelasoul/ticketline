@@ -47,7 +47,7 @@ public class StageService implements IStageService {
         }
         return stageMapper.stageToStageDto(stage);
     }
-    
+
     @Override
     public List<StageDto> getAllStages() {
         LOGGER.debug("Get all stages");

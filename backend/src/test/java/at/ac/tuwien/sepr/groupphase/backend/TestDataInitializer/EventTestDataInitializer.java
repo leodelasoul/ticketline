@@ -1,10 +1,28 @@
 package at.ac.tuwien.sepr.groupphase.backend.TestDataInitializer;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.*;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
-import at.ac.tuwien.sepr.groupphase.backend.repository.*;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import org.junit.jupiter.api.Disabled;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -12,24 +30,35 @@ import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 @Disabled
 @TestConfiguration
 public class EventTestDataInitializer {
 
-    @Autowired private UserRepository userRepository;
-    @Autowired private VenueRepository venueRepository;
-    @Autowired private StageRepository stageRepository;
-    @Autowired private SectorRepository sectorRepository;
-    @Autowired private SeatRepository seatRepository;
-    @Autowired private ArtistRepository artistRepository;
-    @Autowired private EventRepository eventRepository;
-    @Autowired private PerformanceRepository performanceRepository;
-    @Autowired private PriceRepository priceRepository;
-    @Autowired private ReservationRepository reservationRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private VenueRepository venueRepository;
+    @Autowired
+    private StageRepository stageRepository;
+    @Autowired
+    private SectorRepository sectorRepository;
+    @Autowired
+    private SeatRepository seatRepository;
+    @Autowired
+    private ArtistRepository artistRepository;
+    @Autowired
+    private EventRepository eventRepository;
+    @Autowired
+    private PerformanceRepository performanceRepository;
+    @Autowired
+    private PriceRepository priceRepository;
+    @Autowired
+    private ReservationRepository reservationRepository;
 
     public void createTestData() {
 
-        byte[] image1 = new byte[] { 0x12, 0x34, 0x56 };
+        byte[] image1 = new byte[] {0x12, 0x34, 0x56};
 
         // User
         User user1 = User.builder()
@@ -64,7 +93,6 @@ public class EventTestDataInitializer {
          */
         venueRepository.save(venue1);
         //venueRepository.save(venue2);
-
 
 
         // Stages
