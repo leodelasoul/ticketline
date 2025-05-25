@@ -8,9 +8,8 @@ describe('EventDetailViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventDetailViewComponent]
-    })
-    .compileComponents();
+      imports: [EventDetailViewComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(EventDetailViewComponent);
     component = fixture.componentInstance;

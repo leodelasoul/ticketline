@@ -199,7 +199,7 @@ export class EventComponent implements OnInit {
       // Otherwise, expand and load performances
       this.loadingPerformances = true;
       this.expandedEventId = eventId;
-      
+
       this.eventService.getEventPerformances(eventId).subscribe({
         next: data => {
           this.performances = data;
@@ -209,7 +209,7 @@ export class EventComponent implements OnInit {
           this.toastr.error(this.errorFormatter.format(error), 'Error loading performances');
           this.loadingPerformances = false;
           this.expandedEventId = null;
-        }
+        },
       });
     }
   }
