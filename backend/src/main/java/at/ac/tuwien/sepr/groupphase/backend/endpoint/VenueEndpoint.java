@@ -65,7 +65,7 @@ public class VenueEndpoint {
     /**
      * Update a specific venue by ID if authorized as admin.
      *
-     * @param id the ID of the venue to update
+     * @param id       the ID of the venue to update
      * @param venueDto the DTO containing the updated venue information
      * @return the updated venue DTO
      * @throws ResponseStatusException with HTTP status 400 if validation fails, 404 if venue is not found

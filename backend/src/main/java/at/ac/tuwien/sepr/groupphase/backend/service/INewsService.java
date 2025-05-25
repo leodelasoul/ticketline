@@ -12,23 +12,23 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface INewsService {
-  /**
-   * Fetches the latest n amount of news.
-   *
-   * @param count n amount of news to be delivered
-   * @return the N most recent news, ordered descending by publishDate
-   */
-  List<NewsListDto> getLatestNewsListDtos(int count);
+    /**
+     * Fetches the latest n amount of news.
+     *
+     * @param count n amount of news to be delivered
+     * @return the N most recent news, ordered descending by publishDate
+     */
+    List<NewsListDto> getLatestNewsListDtos(int count);
 
-  /**
-   * Creates and persists a new news entry in the system, optionally with an image.
-   *
-   * @param newsCreateDto the data transfer object containing the details of the news to be created;
-   *                      must not be null and must fulfill all validation constraints
-   * @param picture       an optional image file to be associated with the news; can be null
-   * @return the persisted {@link News} entity with a generated ID and all associated fields
-   */
-  NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture);
+    /**
+     * Creates and persists a new news entry in the system, optionally with an image.
+     *
+     * @param newsCreateDto the data transfer object containing the details of the news to be created;
+     *                      must not be null and must fulfill all validation constraints
+     * @param picture       an optional image file to be associated with the news; can be null
+     * @return the persisted {@link News} entity with a generated ID and all associated fields
+     */
+    NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture);
 
     /**
      * Fetches the details of a specific news entity.
@@ -57,7 +57,7 @@ public interface INewsService {
      * Searches through the news and filters them out based on given search parameters.
      *
      * @param searchParameters given search parameters to filter through the news
-     * @param pageable pagination, page index to retrieve, maximum number of items per page and sort order
+     * @param pageable         pagination, page index to retrieve, maximum number of items per page and sort order
      * @return a page of {@link NewsListDto} matching the given filters
      */
     Page<NewsListDto> searchNews(NewsSearchDto searchParameters, Pageable pageable);

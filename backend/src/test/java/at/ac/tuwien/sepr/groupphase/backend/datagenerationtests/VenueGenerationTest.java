@@ -15,7 +15,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "generateData"})
 @SpringBootTest
-
 class VenueGenerationTest {
 
     @Autowired

@@ -39,7 +39,7 @@
         >
           <option [value]="''">All</option>
           <option *ngFor="let type of eventTypes" [value]="type">
-            {{ type | lowercase | titlecase}}
+            {{ type | lowercase | titlecase }}
           </option>
         </select>
       </div>
@@ -119,7 +119,7 @@
         @for (event of events; track event.id) {
           <tr class="center-td">
             <td>{{ event.name }}</td>
-            <td>{{ (event.type | titlecase) }}</td>
+            <td>{{ event.type | titlecase }}</td>
             <td>
               <span class="d-inline-block text-truncate" style="max-width: 350px" title="{{ event.description }}">
                 {{ event.description }}

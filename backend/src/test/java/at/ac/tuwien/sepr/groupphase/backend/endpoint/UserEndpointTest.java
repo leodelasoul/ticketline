@@ -23,46 +23,46 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles({"test", "generateData"})
 @Transactional
 class UserEndpointTest {
-  @Autowired
-  private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-  @Autowired
-  private ObjectMapper objectMapper;
+    @Autowired
+    private ObjectMapper objectMapper;
 
-  @Autowired
-  private UserRepository userRepository;
+    @Autowired
+    private UserRepository userRepository;
 
-  @BeforeEach
-  void setUp() {
-    User newUser = User.builder()
-        .email("testmail@gmail.com")
-        .password("password")
-        .blocked(false)
-        .firstName("Test")
-        .lastName("User")
-        .dateOfBirth(LocalDate.of(2001,1,1))
-        .admin(false)
-        .build();
-    userRepository.save(newUser);
-  }
+    @BeforeEach
+    void setUp() {
+        User newUser = User.builder()
+            .email("testmail@gmail.com")
+            .password("password")
+            .blocked(false)
+            .firstName("Test")
+            .lastName("User")
+            .dateOfBirth(LocalDate.of(2001, 1, 1))
+            .admin(false)
+            .build();
+        userRepository.save(newUser);
+    }
 
-  @Test
-  @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
-  void userDeleteTheirAccount_returns200() throws Exception {
-    long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-    mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
-  }
+    @Test
+    @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
+    void userDeleteTheirAccount_returns200() throws Exception {
+        long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
+        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+    }
 
-  @Test
-  @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
-  void userDeleteNotTheirAccount_returns403() throws Exception {
-    mockMvc.perform(delete("/api/v1/user/delete/-1")).andExpect(status().isForbidden());
-  }
+    @Test
+    @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
+    void userDeleteNotTheirAccount_returns403() throws Exception {
+        mockMvc.perform(delete("/api/v1/user/delete/-1")).andExpect(status().isForbidden());
+    }
 
-  @Test
-  @WithMockUser(roles = {"ADMIN"})
-  void adminDeleteAnotherUser_returns200() throws Exception {
-    long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-    mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
-  }
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void adminDeleteAnotherUser_returns200() throws Exception {
+        long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
+        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+    }
 }

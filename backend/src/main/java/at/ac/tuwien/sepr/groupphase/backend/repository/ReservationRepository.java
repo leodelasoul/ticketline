@@ -40,7 +40,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * Finds all reservation with given performance and seat id.
      *
      * @param performanceId id of performence
-     * @param seatId id of seat
+     * @param seatId        id of seat
      * @return List containing all reservations with given seat and performance id
      */
     List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);

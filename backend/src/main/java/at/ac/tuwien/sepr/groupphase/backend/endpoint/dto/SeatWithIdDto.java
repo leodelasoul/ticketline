@@ -8,7 +8,8 @@ public class SeatWithIdDto extends SeatMinimalDto {
     @NotNull
     private long id;
 
-    public SeatWithIdDto() {}
+    public SeatWithIdDto() {
+    }
 
     public SeatWithIdDto(long id, long stageId, int columnNumber, int rowNumber) {
         super(stageId, columnNumber, rowNumber);

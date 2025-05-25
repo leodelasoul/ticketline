@@ -49,11 +49,11 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     List<Performance> findByEventId(@Param("eventId") Long eventId);
 
     @Query("""
-    SELECT DISTINCT p
-    FROM Performance p
-    LEFT JOIN FETCH p.prices
-    WHERE p.id IN :performanceIds
-""")
+            SELECT DISTINCT p
+            FROM Performance p
+            LEFT JOIN FETCH p.prices
+            WHERE p.id IN :performanceIds
+        """)
     List<Performance> fetchPerformancesWithPrices(@Param("performanceIds") List<Long> performanceIds);
 
 
@@ -64,9 +64,6 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return a list of performances linked to the given event
      */
     List<Performance> getPerformanceByEvent(Event event);
-
-
-
 
 
 }

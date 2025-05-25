@@ -77,7 +77,7 @@ public class NewsDataGenerator {
                         if (performance1.getStartTime().isBefore(expirationDate)) {
                             expirationDate = performance1.getStartTime();
                         }
-                }
+                    }
                 } else {
                     expirationDate = LocalDateTime.now().plusDays(7 * (i + 1));
                 }

@@ -7,23 +7,23 @@ import jakarta.validation.constraints.Size;
 public class VenueDto {
     @NotNull(message = "Venue ID must not be null")
     private Long id;
-    
+
     @NotBlank(message = "Name must not be blank")
     @Size(max = 255, message = "Name must not be longer than 255 characters")
     private String name;
-    
+
     @NotBlank(message = "Street must not be blank")
     @Size(max = 255, message = "Street must not be longer than 255 characters")
     private String street;
-    
+
     @NotBlank(message = "City must not be blank")
     @Size(max = 255, message = "City must not be longer than 255 characters")
     private String city;
-    
+
     @NotBlank(message = "Country must not be blank")
     @Size(max = 255, message = "Country must not be longer than 255 characters")
     private String country;
-    
+
     @NotBlank(message = "Zip code must not be blank")
     @Size(max = 20, message = "Zip code must not be longer than 20 characters")
     private String zipCode;

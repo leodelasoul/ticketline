@@ -12,24 +12,35 @@ import org.springframework.context.annotation.Bean;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 @Disabled
 @TestConfiguration
 public class EventTestDataInitializer {
 
-    @Autowired private UserRepository userRepository;
-    @Autowired private VenueRepository venueRepository;
-    @Autowired private StageRepository stageRepository;
-    @Autowired private SectorRepository sectorRepository;
-    @Autowired private SeatRepository seatRepository;
-    @Autowired private ArtistRepository artistRepository;
-    @Autowired private EventRepository eventRepository;
-    @Autowired private PerformanceRepository performanceRepository;
-    @Autowired private PriceRepository priceRepository;
-    @Autowired private ReservationRepository reservationRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private VenueRepository venueRepository;
+    @Autowired
+    private StageRepository stageRepository;
+    @Autowired
+    private SectorRepository sectorRepository;
+    @Autowired
+    private SeatRepository seatRepository;
+    @Autowired
+    private ArtistRepository artistRepository;
+    @Autowired
+    private EventRepository eventRepository;
+    @Autowired
+    private PerformanceRepository performanceRepository;
+    @Autowired
+    private PriceRepository priceRepository;
+    @Autowired
+    private ReservationRepository reservationRepository;
 
     public void createTestData() {
 
-        byte[] image1 = new byte[] { 0x12, 0x34, 0x56 };
+        byte[] image1 = new byte[] {0x12, 0x34, 0x56};
 
         // User
         User user1 = User.builder()
@@ -64,7 +75,6 @@ public class EventTestDataInitializer {
          */
         venueRepository.save(venue1);
         //venueRepository.save(venue2);
-
 
 
         // Stages

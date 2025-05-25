@@ -45,7 +45,7 @@ public interface NewsRepository extends JpaRepository<News, Long> {
      * Finds the upcoming ten news ordered by expiration date, then publish date.
      *
      * @param publishDate probably not needed anymore? WIP
-     * @param pageable pagination, number of items to be retrieved
+     * @param pageable    pagination, number of items to be retrieved
      * @return the list of news to be previewed
      */
     List<News> findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(
@@ -56,27 +56,26 @@ public interface NewsRepository extends JpaRepository<News, Long> {
     /**
      * Searches the news database and filters them out based on given parameters.
      *
-     * @param searchTerm text search that goes over news title, summary, article and event name
-     * @param publishDateAfter publish date search that filters out the news with publish dates before this date
+     * @param searchTerm          text search that goes over news title, summary, article and event name
+     * @param publishDateAfter    publish date search that filters out the news with publish dates before this date
      * @param expirationDateAfter expiration date search that filters out the news with expiration dates before this date
-     * @param pageable pagination and the number of items per page
-     *
+     * @param pageable            pagination and the number of items per page
      * @return news list that fit the search criteria
      */
     @Query("""
-        SELECT n
-        FROM News n
-        LEFT JOIN n.event e
-        WHERE (:searchTerm IS NULL
-               OR LOWER(n.title) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
-               OR LOWER(n.summary) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
-               OR LOWER(n.article) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
-               OR LOWER(e.name) LIKE LOWER(CONCAT('%',:searchTerm,'%')))
-          AND (:publishDateAfter IS NULL
-               OR n.publishDate >= :publishDateAfter)
-          AND (:expirationDateAfter IS NULL
-               OR n.expirationDate >= :expirationDateAfter)
-    """)
+            SELECT n
+            FROM News n
+            LEFT JOIN n.event e
+            WHERE (:searchTerm IS NULL
+                   OR LOWER(n.title) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
+                   OR LOWER(n.summary) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
+                   OR LOWER(n.article) LIKE LOWER(CONCAT('%',:searchTerm,'%'))
+                   OR LOWER(e.name) LIKE LOWER(CONCAT('%',:searchTerm,'%')))
+              AND (:publishDateAfter IS NULL
+                   OR n.publishDate >= :publishDateAfter)
+              AND (:expirationDateAfter IS NULL
+                   OR n.expirationDate >= :expirationDateAfter)
+        """)
     Page<News> searchNewsPage(
         @Param("searchTerm") String searchTerm,
         @Param("publishDateAfter") LocalDateTime publishDateAfter,

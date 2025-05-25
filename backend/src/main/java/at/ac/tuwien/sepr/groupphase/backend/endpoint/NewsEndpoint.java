@@ -73,7 +73,7 @@ public class NewsEndpoint {
     /**
      * Retrieves and returns the details of a specific news entity.
      *
-     * @param id    id of the news to be retrieved
+     * @param id     id of the news to be retrieved
      * @param userId id of the user who wants to see the news. This is needed to mark the news as seen.
      * @return details of the news
      */
@@ -86,27 +86,27 @@ public class NewsEndpoint {
         return newsDetailDto;
     }
 
-  /**
-   * Handles the HTTP POST request to create a new news entry, including optional image upload.
-   *
-   * @param newsCreateDto the DTO containing the title, article, summary, publish date, and optional event ID
-   * @param picture       an optional image file to associate with the news post
-   * @return {@link ResponseEntity} containing the created {@link News} object
-   * @throws NotFoundException if the referenced event ID (if any) does not exist
-   */
-  @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  @ResponseStatus(HttpStatus.CREATED)
-  @PreAuthorize("hasRole('ADMIN')")
-  public ResponseEntity<NewsCreateDto> createNews(
-    @RequestPart("news") @Valid NewsCreateDto newsCreateDto,
-    @RequestPart(value = "picture", required = false) MultipartFile picture) {
+    /**
+     * Handles the HTTP POST request to create a new news entry, including optional image upload.
+     *
+     * @param newsCreateDto the DTO containing the title, article, summary, publish date, and optional event ID
+     * @param picture       an optional image file to associate with the news post
+     * @return {@link ResponseEntity} containing the created {@link News} object
+     * @throws NotFoundException if the referenced event ID (if any) does not exist
+     */
+    @PostMapping(value = "", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<NewsCreateDto> createNews(
+        @RequestPart("news") @Valid NewsCreateDto newsCreateDto,
+        @RequestPart(value = "picture", required = false) MultipartFile picture) {
 
-    LOG.info("POST /api/v1/news with multipart body");
-    LOG.debug("News content:\n{}", newsCreateDto);
+        LOG.info("POST /api/v1/news with multipart body");
+        LOG.debug("News content:\n{}", newsCreateDto);
 
-    NewsCreateDto createdNews = newsService.create(newsCreateDto, picture);
-    return ResponseEntity.status(HttpStatus.CREATED).body(createdNews);
-  }
+        NewsCreateDto createdNews = newsService.create(newsCreateDto, picture);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdNews);
+    }
 
     /**
      * Retrieves and returns the image of a specific news entity if it has one.
@@ -114,7 +114,7 @@ public class NewsEndpoint {
      * @param id id of the news to query.
      * @return image of the news if it exists.
      */
-    @GetMapping(value = "/{id}/image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })
+    @GetMapping(value = "/{id}/image", produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE})
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
         LOG.info("GET /news - returning image for news with id {}", id);
@@ -141,7 +141,7 @@ public class NewsEndpoint {
      * Views and filters ALL the news in the database. Admin only.
      *
      * @param searchParameters the search parameters to filter the news with
-     * @param pageable pagination and number of items on a page
+     * @param pageable         pagination and number of items on a page
      */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/search")

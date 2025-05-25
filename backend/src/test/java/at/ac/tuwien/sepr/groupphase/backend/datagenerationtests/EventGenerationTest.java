@@ -17,10 +17,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EventGenerationTest {
 
     private static final String LOREMIPSUM = """
-         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
-         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-         At vero eos et accusam et justo duo dolores et ea rebum. Stet
-         """;
+        Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
+        tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+        At vero eos et accusam et justo duo dolores et ea rebum. Stet
+        """;
 
     @Autowired
     private EventRepository eventRepository;

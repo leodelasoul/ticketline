@@ -80,28 +80,26 @@ public class EventService implements IEventService {
     }
 
 
-
-
-        @Override
-        public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
-            LOG.debug("Search for event with {}", searchParameters);
-            if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
-                LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
-                throw new PaginationException("Page size must be between 1 and 100");
-            }
-
-
-            return eventRepository.searchEventsPage(
-                searchParameters.getSearchTerm(),
-                searchParameters.getType(),
-                searchParameters.getDateAfter() == null ? null : searchParameters.getDateAfter().atTime(LocalTime.MAX),
-                searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
-                searchParameters.getPriceLowerThan(),
-                searchParameters.getPriceHigherThan(),
-                searchParameters.getOnlyUpcoming(),
-                pageable
-            );
+    @Override
+    public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
+        LOG.debug("Search for event with {}", searchParameters);
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            throw new PaginationException("Page size must be between 1 and 100");
         }
+
+
+        return eventRepository.searchEventsPage(
+            searchParameters.getSearchTerm(),
+            searchParameters.getType(),
+            searchParameters.getDateAfter() == null ? null : searchParameters.getDateAfter().atTime(LocalTime.MAX),
+            searchParameters.getDateBefore() == null ? null : searchParameters.getDateBefore().atStartOfDay(),
+            searchParameters.getPriceLowerThan(),
+            searchParameters.getPriceHigherThan(),
+            searchParameters.getOnlyUpcoming(),
+            pageable
+        );
+    }
 
     public List<TopEventDto> getTopTenEvents(String monthName, EventType eventType) {
         Month requestedMonth;

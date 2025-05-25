@@ -44,6 +44,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "generateData"})
@@ -81,7 +82,7 @@ public class NewsEndpointTest {
             .admin(false)
             .firstName("Jane")
             .lastName("Doe")
-            .dateOfBirth(LocalDate.of(1984,7,7))
+            .dateOfBirth(LocalDate.of(1984, 7, 7))
             .blocked(false)
             .build();
         userRepository.save(normalUser);
@@ -92,13 +93,13 @@ public class NewsEndpointTest {
             .admin(true)
             .firstName("Alice")
             .lastName("Admin")
-            .dateOfBirth(LocalDate.of(1984,7,7))
+            .dateOfBirth(LocalDate.of(1984, 7, 7))
             .blocked(false)
             .build();
         userRepository.save(adminUser);
     }
 
-    private byte[] testImage = new byte[] { 0x01, 0x02, 0x03 };
+    private byte[] testImage = new byte[] {0x01, 0x02, 0x03};
 
     @Test
     @DisplayName("GET /api/v1/news without auth → 403 Forbidden")
@@ -169,7 +170,7 @@ public class NewsEndpointTest {
         mockMvc.perform(get("/api/v1/news")
                 .with(SecurityMockMvcRequestPostProcessors.user(normalUser.getEmail())
                     .roles("USER"))
-            .param("userId", normalUser.getId().toString()))
+                .param("userId", normalUser.getId().toString()))
             .andExpect(status().isOk())
             .andExpect(content().json("[]"));
     }
@@ -234,90 +235,90 @@ public class NewsEndpointTest {
     }
 
 
-  @Test
-  @DisplayName("POST /api/v1/news as ADMIN with image → 201 Created")
-  @WithMockUser(roles = "ADMIN")
-  void createNews_AsAdminWithImage_ShouldReturn201() throws Exception {
-    NewsCreateDto dto = new NewsCreateDto("Test Title", "Test Summary", "Test Article",
-      LocalDateTime.now(), null, null, LocalDateTime.now().plusDays(10));
+    @Test
+    @DisplayName("POST /api/v1/news as ADMIN with image → 201 Created")
+    @WithMockUser(roles = "ADMIN")
+    void createNews_AsAdminWithImage_ShouldReturn201() throws Exception {
+        NewsCreateDto dto = new NewsCreateDto("Test Title", "Test Summary", "Test Article",
+            LocalDateTime.now(), null, null, LocalDateTime.now().plusDays(10));
 
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
 
-    MockMultipartFile newsJson = new MockMultipartFile(
-      "news", "", "application/json",
-      mapper.writeValueAsBytes(dto)
-    );
+        MockMultipartFile newsJson = new MockMultipartFile(
+            "news", "", "application/json",
+            mapper.writeValueAsBytes(dto)
+        );
 
-    MockMultipartFile picture = new MockMultipartFile(
-      "picture", "image.png", "image/png", new byte[] {1, 2, 3}
-    );
+        MockMultipartFile picture = new MockMultipartFile(
+            "picture", "image.png", "image/png", new byte[] {1, 2, 3}
+        );
 
-    NewsCreateDto savedNews = new NewsCreateDto();
-    savedNews.setTitle("Test Title");
+        NewsCreateDto savedNews = new NewsCreateDto();
+        savedNews.setTitle("Test Title");
 
-    when(newsService.create(Mockito.any(), Mockito.any())).thenReturn(savedNews);
+        when(newsService.create(Mockito.any(), Mockito.any())).thenReturn(savedNews);
 
-    mockMvc.perform(
-        multipart("/api/v1/news")
-          .file(newsJson)
-          .file(picture)
-          .contentType(MediaType.MULTIPART_FORM_DATA))
-      .andExpect(status().isCreated())
-      .andExpect(jsonPath("$.title").value("Test Title"));
-  }
-
-
-  @Test
-  @DisplayName("POST /api/v1/news as ADMIN with invalid DTO → 400 Bad Request")
-  @WithMockUser(roles = "ADMIN")
-  void createNews_InvalidData_ShouldReturn400() throws Exception {
-    NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, null, null, LocalDateTime.now().plusDays(10));
-
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
-
-    MockMultipartFile newsJson = new MockMultipartFile(
-      "news", "", "application/json",
-      mapper.writeValueAsBytes(invalidDto)
-    );
-
-    mockMvc.perform(
-        multipart("/api/v1/news")
-          .file(newsJson)
-          .contentType(MediaType.MULTIPART_FORM_DATA))
-      .andExpect(status().isBadRequest());
-  }
+        mockMvc.perform(
+                multipart("/api/v1/news")
+                    .file(newsJson)
+                    .file(picture)
+                    .contentType(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.title").value("Test Title"));
+    }
 
 
-  @Test
-  @DisplayName("POST /api/v1/news as USER → 403 Forbidden")
-  @WithMockUser(roles = "USER")
-  void createNews_AsUser_ShouldReturn403() throws Exception {
-    NewsCreateDto dto = new NewsCreateDto(
-      "Test Title",
-      "Test Summary",
-      "Test Article",
-      LocalDateTime.now(),
-      null,
-      null,
-      LocalDateTime.now().plusDays(10)
-    );
+    @Test
+    @DisplayName("POST /api/v1/news as ADMIN with invalid DTO → 400 Bad Request")
+    @WithMockUser(roles = "ADMIN")
+    void createNews_InvalidData_ShouldReturn400() throws Exception {
+        NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, null, null, LocalDateTime.now().plusDays(10));
 
-    ObjectMapper mapper = new ObjectMapper();
-    mapper.registerModule(new JavaTimeModule());
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
 
-    MockMultipartFile newsJson = new MockMultipartFile(
-      "news", "", "application/json",
-      mapper.writeValueAsBytes(dto)
-    );
+        MockMultipartFile newsJson = new MockMultipartFile(
+            "news", "", "application/json",
+            mapper.writeValueAsBytes(invalidDto)
+        );
 
-    mockMvc.perform(
-      multipart("/api/v1/news")
-        .file(newsJson)
-        .contentType(MediaType.MULTIPART_FORM_DATA)
-    ).andExpect(status().isForbidden());
-  }
+        mockMvc.perform(
+                multipart("/api/v1/news")
+                    .file(newsJson)
+                    .contentType(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    @DisplayName("POST /api/v1/news as USER → 403 Forbidden")
+    @WithMockUser(roles = "USER")
+    void createNews_AsUser_ShouldReturn403() throws Exception {
+        NewsCreateDto dto = new NewsCreateDto(
+            "Test Title",
+            "Test Summary",
+            "Test Article",
+            LocalDateTime.now(),
+            null,
+            null,
+            LocalDateTime.now().plusDays(10)
+        );
+
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+
+        MockMultipartFile newsJson = new MockMultipartFile(
+            "news", "", "application/json",
+            mapper.writeValueAsBytes(dto)
+        );
+
+        mockMvc.perform(
+            multipart("/api/v1/news")
+                .file(newsJson)
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+        ).andExpect(status().isForbidden());
+    }
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -357,7 +358,7 @@ public class NewsEndpointTest {
     }
 
 
-  static class TestConfig {
+    static class TestConfig {
         @Bean
         @Primary
         public INewsService mockNewsService() {

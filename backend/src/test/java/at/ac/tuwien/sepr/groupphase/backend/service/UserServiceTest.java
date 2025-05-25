@@ -26,44 +26,44 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 @Transactional
 class UserServiceTest {
 
-  @Autowired
-  private UserService userService;
-  @Autowired
-  private UserRepository userRepository;
+    @Autowired
+    private UserService userService;
+    @Autowired
+    private UserRepository userRepository;
 
 
-  @Test
-  void deleteNonExistentUserThrowsNotFoundException() {
-    assertThrows(NotFoundException.class, () -> userService.deleteUser(-1L));
-  }
+    @Test
+    void deleteNonExistentUserThrowsNotFoundException() {
+        assertThrows(NotFoundException.class, () -> userService.deleteUser(-1L));
+    }
 
-  @Test
-  void deleteExistingUser() {
-    UserCreateDto user = new UserCreateDto();
-    user.setEmail("testmail@email.com");
-    user.setPassword("password");
-    user.setFirstName("firstName");
-    user.setLastName("lastName");
-    user.setDateOfBirth(LocalDate.of(2000,1,1));
-    user.setAdmin(false);
-    user.setBlocked(false);
-    UserDetailDto details = userService.createUser(user);
-    userService.deleteUser(details.getId());
-    assertThrows(NotFoundException.class, () -> userService.getById(details.getId()));
-  }
+    @Test
+    void deleteExistingUser() {
+        UserCreateDto user = new UserCreateDto();
+        user.setEmail("testmail@email.com");
+        user.setPassword("password");
+        user.setFirstName("firstName");
+        user.setLastName("lastName");
+        user.setDateOfBirth(LocalDate.of(2000, 1, 1));
+        user.setAdmin(false);
+        user.setBlocked(false);
+        UserDetailDto details = userService.createUser(user);
+        userService.deleteUser(details.getId());
+        assertThrows(NotFoundException.class, () -> userService.getById(details.getId()));
+    }
 
-  @Test
-  @Disabled
-  void deleteLastAdminUserThrowsOnlyAdminException() {
-    UserCreateDto user = new UserCreateDto();
-    user.setEmail("testmail@email.com");
-    user.setPassword("password");
-    user.setFirstName("firstName");
-    user.setLastName("lastName");
-    user.setDateOfBirth(LocalDate.of(2000,1,1));
-    user.setAdmin(true);
-    user.setBlocked(false);
-    UserDetailDto details = userService.createUser(user);
-    assertThrows(OnlyAdminException.class, () -> userService.deleteUser(details.getId()));
-  }
+    @Test
+    @Disabled
+    void deleteLastAdminUserThrowsOnlyAdminException() {
+        UserCreateDto user = new UserCreateDto();
+        user.setEmail("testmail@email.com");
+        user.setPassword("password");
+        user.setFirstName("firstName");
+        user.setLastName("lastName");
+        user.setDateOfBirth(LocalDate.of(2000, 1, 1));
+        user.setAdmin(true);
+        user.setBlocked(false);
+        UserDetailDto details = userService.createUser(user);
+        assertThrows(OnlyAdminException.class, () -> userService.deleteUser(details.getId()));
+    }
 }

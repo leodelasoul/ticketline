@@ -33,7 +33,7 @@ class StageServiceTest {
 
     @Mock
     private VenueRepository venueRepository;
-    
+
     @Mock
     private StageMapper stageMapper;
 
@@ -70,17 +70,17 @@ class StageServiceTest {
         stage2.setVenue(venue2);
 
         stageList = Arrays.asList(stage1, stage2);
-        
+
         stageDto1 = new StageDto();
         stageDto1.setId(1L);
         stageDto1.setName("Stage 1");
         stageDto1.setVenueId(1L);
-        
+
         stageDto2 = new StageDto();
         stageDto2.setId(2L);
         stageDto2.setName("Stage 2");
         stageDto2.setVenueId(2L);
-        
+
         stageDtoList = Arrays.asList(stageDto1, stageDto2);
     }
 
@@ -104,7 +104,7 @@ class StageServiceTest {
             NotFoundException.class,
             () -> stageService.getStageById(999L)
         );
-        
+
         assertEquals("Could not find stage with id 999", exception.getMessage());
     }
 
@@ -128,7 +128,7 @@ class StageServiceTest {
 
         assertThat(result).isEmpty();
     }
-    
+
     @Test
     void getStagesByVenueId_withValidId_shouldReturnStageDtos() throws NotFoundException {
         when(venueRepository.existsById(1L)).thenReturn(true);
@@ -149,7 +149,7 @@ class StageServiceTest {
             NotFoundException.class,
             () -> stageService.getStagesByVenueId(999L)
         );
-        
+
         assertEquals("Could not find venue with id 999", exception.getMessage());
     }
 }

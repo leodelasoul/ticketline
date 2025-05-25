@@ -19,7 +19,7 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
      * @return list of stages belonging to the venue
      */
     List<Stage> findAllByVenueId(Long venueId);
-    
+
     /**
      * Finds a stage by ID.
      *
