@@ -128,8 +128,8 @@ public interface IUserService extends UserDetailsService {
     /**
      * deletes user with given id.
      *
-     * @param email an email of User to be deleted
+     * @param id an id of User to be deleted
      */
-    void deleteUser(String email);
+    void deleteUser(long id);
 
 }

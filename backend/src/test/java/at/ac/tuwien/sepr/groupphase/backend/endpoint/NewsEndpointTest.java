@@ -1,8 +1,9 @@
-package at.ac.tuwien.sepr.groupphase.backend.functionaltest;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -18,10 +19,13 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.cglib.core.Local;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -35,11 +39,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -61,6 +64,9 @@ public class NewsEndpointTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private NewsEndpoint newsEndpoint;
+
     private User normalUser;
     private User adminUser;
 
@@ -69,25 +75,25 @@ public class NewsEndpointTest {
 
     @BeforeEach
     void setUpUsers() {
-        normalUser = User.UserBuilder.anUser()
-            .withEmail("jane.doe@test.com")
-            .withPassword("{noop}password")
-            .withAdmin(false)
-            .withFirstName("Jane")
-            .withLastName("Doe")
-            .withDateOfBirth(LocalDate.of(1984,7,7))
-            .withBlocked(false)
+        normalUser = User.builder()
+            .email("jane.doe@test.com")
+            .password("{noop}password")
+            .admin(false)
+            .firstName("Jane")
+            .lastName("Doe")
+            .dateOfBirth(LocalDate.of(1984,7,7))
+            .blocked(false)
             .build();
         userRepository.save(normalUser);
 
-        adminUser = User.UserBuilder.anUser()
-            .withEmail("alice.admin@test.com")
-            .withPassword("{noop}password1")
-            .withAdmin(true)
-            .withFirstName("Alice")
-            .withLastName("Admin")
-            .withDateOfBirth(LocalDate.of(1984,7,7))
-            .withBlocked(false)
+        adminUser = User.builder()
+            .email("alice.admin@test.com")
+            .password("{noop}password1")
+            .admin(true)
+            .firstName("Alice")
+            .lastName("Admin")
+            .dateOfBirth(LocalDate.of(1984,7,7))
+            .blocked(false)
             .build();
         userRepository.save(adminUser);
     }
@@ -312,6 +318,43 @@ public class NewsEndpointTest {
         .contentType(MediaType.MULTIPART_FORM_DATA)
     ).andExpect(status().isForbidden());
   }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void deleteNews_AsAdmin_ShouldReturn204AndInvokeService() throws Exception {
+        doNothing().when(newsService).deleteNews(1L);
+        mockMvc.perform(delete("/api/v1/news/1"))
+            .andExpect(status().isNoContent());
+        verify(newsService).deleteNews(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void deleteNews_AsUser_ShouldReturn403() throws Exception {
+        mockMvc.perform(delete("/api/v1/news/1"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void deleteNews_NotFound_ShouldReturn404() throws Exception {
+        doThrow(new NotFoundException("News not found")).when(newsService).deleteNews(2L);
+        mockMvc.perform(delete("/api/v1/news/2"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER")
+    void searchNews_AsUser_ShouldReturn403() throws Exception {
+        mockMvc.perform(get("/api/v1/news/search"))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void searchNews_Unauthenticated_ShouldReturn403() throws Exception {
+        mockMvc.perform(get("/api/v1/news/search"))
+            .andExpect(status().isForbidden());
+    }
 
 
   static class TestConfig {

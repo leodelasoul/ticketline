@@ -1,5 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -23,8 +23,10 @@ import { VenueComponent } from './components/venue/venue.component';
 import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
 import { UserComponent } from './components/user/user.component';
 import { EventComponent } from './components/event/event.component';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
+import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +46,7 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
     EventComponent,
     VenueEditComponent,
     EventAutocompleteComponent,
+    AdminNewsComponent,
   ],
 
   bootstrap: [AppComponent],
@@ -64,8 +67,15 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
       preventDuplicates: true,
     }),
     RouterModule,
+    BaseChartDirective,
   ],
-  providers: [DatePipe, httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())],
+  providers: [
+    DatePipe,
+    httpInterceptorProviders,
+    provideHttpClient(withInterceptorsFromDi()),
+    provideCharts(withDefaultRegisterables()),
+  ],
   exports: [ConfirmDeleteDialogComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppModule {}

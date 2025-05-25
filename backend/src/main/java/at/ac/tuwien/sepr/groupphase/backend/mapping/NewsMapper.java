@@ -10,7 +10,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @Component
 public class NewsMapper {
     public NewsListDto toNewsListDto(News news) {
-        return new NewsListDto(
+        NewsListDto dto = new NewsListDto(
             news.getId(),
             news.getTitle(),
             news.getSummary(),
@@ -18,6 +18,9 @@ public class NewsMapper {
             buildImageUrl(news),
             news.getExpirationDate()
         );
+        dto.setArticle(news.getArticle());
+        dto.setEventName(news.getEvent() != null ? news.getEvent().getName() : null);
+        return dto;
     }
 
     public NewsDetailDto toNewsDetailDto(News news) {
@@ -46,6 +49,20 @@ public class NewsMapper {
         news.getExpirationDate()
       );
     }
+
+  public News toNewsEntity(NewsCreateDto dto) {
+    if (dto == null) {
+      return null;
+    }
+
+    News news = new News();
+    news.setTitle(dto.getTitle());
+    news.setArticle(dto.getArticle());
+    news.setSummary(dto.getSummary());
+    news.setPublishDate(dto.getPublishDate());
+    news.setExpirationDate(dto.getExpirationDate());
+    return news;
+  }
 
     private String buildImageUrl(News news) {
         if (news.getImage() == null) {

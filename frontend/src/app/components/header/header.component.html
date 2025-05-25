@@ -39,17 +39,7 @@
             </div>
           </a>
         </li>
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            *ngIf="authService.isLoggedIn()"
-            routerLink="/news"
-            routerLinkActive="active"
-            #rlaTickets="routerLinkActive"
-          >
-            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaTickets.isActive }">Tickets</div>
-          </a>
-        </li>
+
         <li class="nav-item">
           <a
             class="nav-link"

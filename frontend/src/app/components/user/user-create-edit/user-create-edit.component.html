@@ -1,6 +1,6 @@
 <div class="container mt-5">
   <div class="text-center mb-4">
-    <h1 class="display-4">{{ title }}</h1>
+    <h1 class="fw-bold">{{ title }}</h1>
   </div>
   <form #form="ngForm" autocomplete="off" (ngSubmit)="onSubmit(form)" [class.disabled]="isLoading">
     <div class="card shadow-sm">
@@ -215,4 +215,23 @@
       </div>
     </div>
   </form>
+  <button
+    class="btn btn-danger w-25"
+    *ngIf="!isRegisterMode"
+    type="submit"
+    (click)="selectedUser = user"
+    data-bs-toggle="modal"
+    data-bs-target="#confirm-dialog"
+    aria-label="Delete User"
+  >
+    <span *ngIf="!isLoading">Remove</span>
+  </button>
 </div>
+
+<app-confirm-delete-dialog
+  id="confirm-dialog"
+  [hidden]="!selectedUser"
+  [deleteWhat]="selectedUser?.email"
+  [method]="'delete'"
+  (confirm)="deleteUser(selectedUser)"
+></app-confirm-delete-dialog>

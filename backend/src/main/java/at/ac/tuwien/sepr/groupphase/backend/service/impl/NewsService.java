@@ -3,10 +3,12 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ImageProcessingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
@@ -15,6 +17,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -23,8 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -50,7 +51,7 @@ public class NewsService implements INewsService {
 
     @Override
     public List<NewsListDto> getLatestNewsListDtos(int count) {
-        LOG.info("Fetching latest {} news", count);
+        LOG.trace("Fetching latest {} news", count);
         Pageable page = PageRequest.of(
             0,
             count,
@@ -67,7 +68,7 @@ public class NewsService implements INewsService {
 
     @Override
     public NewsDetailDto getNewsDetailDtoById(long id) {
-        LOG.info("Fetching news with id {}", id);
+        LOG.trace("Fetching news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -77,6 +78,7 @@ public class NewsService implements INewsService {
 
     @Override
     public byte[] getImageById(Long id) {
+        LOG.trace("Fetching image for news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null || news.getImage() == null) {
             throw new NotFoundException("Image for news id " + id + " not found");
@@ -87,7 +89,7 @@ public class NewsService implements INewsService {
     @Override
     @Transactional
     public void deleteNews(Long id) {
-        LOG.info("Deleting news with id {}", id);
+        LOG.trace("Deleting news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -100,12 +102,7 @@ public class NewsService implements INewsService {
     public NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture) {
         LOG.trace("Create({})", newsCreateDto);
 
-        News news = new News();
-        news.setTitle(newsCreateDto.getTitle());
-        news.setArticle(newsCreateDto.getArticle());
-        news.setPublishDate(newsCreateDto.getPublishDate());
-        news.setSummary(newsCreateDto.getSummary());
-        news.setExpirationDate(newsCreateDto.getExpirationDate());
+        News news = newsMapper.toNewsEntity(newsCreateDto);
 
         if (newsCreateDto.getEventId() != null) {
             Event event = eventRepository.findById(newsCreateDto.getEventId())
@@ -117,11 +114,36 @@ public class NewsService implements INewsService {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {
-                throw new RuntimeException("Failed to read image file", e);
+                throw new ImageProcessingException("Failed to read the uploaded image", e);
             }
         }
 
         newsRepository.save(news);
         return newsMapper.toNewsCreateDto(news);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<NewsListDto> searchNews(NewsSearchDto sp, Pageable pageable) {
+        LOG.trace("Search for news with {}", sp);
+        if (pageable.getPageSize() < 1 || pageable.getPageSize() > 100) {
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+
+        LocalDateTime pubAfter = sp.getPublishDateAfter() == null
+            ? null
+            : sp.getPublishDateAfter().atStartOfDay();
+        LocalDateTime expAfter = sp.getExpirationDateAfter() == null
+            ? null
+            : sp.getExpirationDateAfter().atStartOfDay();
+
+        Page<News> page = newsRepository.searchNewsPage(
+            sp.getSearchTerm(),
+            pubAfter,
+            expAfter,
+            pageable
+        );
+
+        return page.map(newsMapper::toNewsListDto);
     }
 }

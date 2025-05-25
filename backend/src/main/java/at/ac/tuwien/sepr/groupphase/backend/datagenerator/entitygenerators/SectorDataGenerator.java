@@ -45,8 +45,8 @@ public class SectorDataGenerator {
         try {
             LOGGER.info("generating {} sector entries", NUMBER_OF_SECTORS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_SECTORS_TO_GENERATE; i++) {
-                Sector sector = Sector.SectorBuilder.aSector()
-                    .withName(TEST_SECTOR_NAME + " " + i)
+                Sector sector = Sector.builder()
+                    .name(TEST_SECTOR_NAME + " " + i)
                     .build();
                 LOGGER.debug("saving sector {}", sector);
                 sectorRepository.save(sector);

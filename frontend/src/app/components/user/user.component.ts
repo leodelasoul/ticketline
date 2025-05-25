@@ -134,7 +134,7 @@ export class UserComponent implements OnInit {
 
   deleteUser(user: UserListDto) {
     console.log('delete user', user);
-    this.userService.delete(user.email).subscribe({
+    this.userService.delete(user.id).subscribe({
       next: () => {
         this.toastr.success(`User ${user.fullName} successfully deleted.`, 'Success', {
           enableHtml: true,
@@ -143,7 +143,13 @@ export class UserComponent implements OnInit {
         this.loadUsers();
       },
       error: error => {
-        console.error('Error block user:', error);
+        if (error.status == 403) {
+          this.toastr.error('Error deleting User. Required Admin Permission');
+        } else if (error.status == 404) {
+          this.toastr.error('Error deleting User. User not found');
+        } else {
+          this.toastr.error('Error deleting User. Try again later');
+        }
       },
     });
   }

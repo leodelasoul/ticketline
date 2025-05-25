@@ -1,7 +1,7 @@
-<div class="text-center mb-4">
-  <h1 class="display-4">Users</h1>
+<div class="text-center">
+  <h1 class="fw-bold">User Administration</h1>
 </div>
-<div class="d-flex flex-row w-auto">
+<div class="d-flex flex-row w-auto mb-3">
   <button class="btn btn-primary" (click)="clearFilter()" aria-label="Clear filter">
     <i class="bi bi-x-lg g me-1"></i>
     Clear filter
@@ -109,7 +109,7 @@
               <a
                 class="btn btn-sm responsive-info-button"
                 aria-label="Edit User"
-                [routerLink]="['/user/edit', user.email]"
+                [routerLink]="['/user/edit', user.id]"
               >
                 <i class="bi bi-pencil">Edit</i>
               </a>

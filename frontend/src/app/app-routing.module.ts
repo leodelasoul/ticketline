@@ -44,7 +44,7 @@ const routes: Routes = [
         data: { mode: UserCreateEditMode.EDIT },
       },
       {
-        path: 'edit/:email',
+        path: 'edit/:id',
         canActivate: mapToCanActivate([AdminGuard]),
         component: UserCreateEditComponent,
         data: { mode: UserCreateEditMode.EDIT },

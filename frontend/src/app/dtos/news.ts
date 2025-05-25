@@ -31,3 +31,18 @@ export function convertFromNewsToCreateDto(news: News): NewsCreateDto {
     expirationDate: news.expirationDate,
   };
 }
+export interface NewsListDto {
+  id: number;
+  title: string;
+  summary: string;
+  article: string;
+  publishDate: string;
+  eventName?: string;
+  expirationDate: string;
+}
+
+export interface NewsSearchDto {
+  searchTerm?: string;
+  publishDateAfter?: string;
+  expirationDateAfter?: string;
+}
