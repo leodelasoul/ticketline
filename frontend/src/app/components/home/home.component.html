@@ -67,6 +67,8 @@
             (mouseenter)="highlightChartSegment(i)"
             (mouseleave)="clearChartHighlight()"
             [ngClass]="{ 'highlighted-card': activeEventId === i }"
+            (click)="navigateToEventDetail(event.id)"
+            style="cursor: pointer"
           >
             <img
               [src]="imageUrls.get(event.id) || fallbackImages.get(toEventTypeEnum(event.type))"

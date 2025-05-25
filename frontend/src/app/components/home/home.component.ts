@@ -9,6 +9,7 @@ import { EventTypeEnum } from '../../enums/event-type.enum';
 import { ChartConfiguration, ChartEvent, ChartType } from 'chart.js';
 import { ChangeDetectorRef } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -23,7 +24,8 @@ export class HomeComponent implements OnInit {
     private eventService: EventService,
     private toastr: ToastrService,
     private errorFormatter: ErrorFormatterService,
-    private cdRef: ChangeDetectorRef
+    private cdRef: ChangeDetectorRef,
+    private router: Router
   ) {}
 
   events: TopEventDto[];
@@ -200,5 +202,9 @@ export class HomeComponent implements OnInit {
       this.activeEventId = null;
       this.chart.chart.update();
     }
+  }
+
+  navigateToEventDetail(eventId: number): void {
+    this.router.navigate(['/event', eventId]);
   }
 }

@@ -148,6 +148,6 @@ export class EventDetailViewComponent implements OnInit {
   }
 
   goBack(): void {
-    this.router.navigate(['/events']);
+    this.router.navigate(['/event']);
   }
 }

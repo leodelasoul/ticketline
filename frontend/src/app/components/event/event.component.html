@@ -132,13 +132,19 @@
             <td>{{ getDateOnly(event.firstPerformanceDate) }} - {{ getDateOnly(event.lastPerformanceDate) }}</td>
             <td>
               <div class="btn-group">
-                <a class="btn btn-sm responsive-info-button" aria-label="Info Event">
-                  <!-- [routerLink]="['/event', user.id]" -->
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Info Event"
+                  [routerLink]="['/event', event.id]"
+                >
                   <i class="bi bi-info-circle">Info</i>
                 </a>
 
-                <a class="btn btn-sm responsive-info-button" aria-label="Edit User">
-                  <!-- [routerLink]="['/event/edit', event.id]" -->
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Edit Event"
+                  [routerLink]="['/event/edit', event.id]"
+                >
                   <i class="bi bi-pencil">Edit</i>
                 </a>
                 <button
