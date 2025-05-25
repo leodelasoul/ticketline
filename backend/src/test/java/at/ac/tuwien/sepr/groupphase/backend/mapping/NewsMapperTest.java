@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.NewsEndpointTest;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
@@ -72,4 +73,53 @@ public class NewsMapperTest {
         assertTrue(dto.getImage().endsWith("/api/v1/news/2/image"));
         assertEquals(publishDate.plusDays(3), dto.getExpirationDate());
     }
+
+  @Test
+  void toNewsCreateDto_withAllFields() {
+    News news = new News();
+    news.setArticle("CreateArticle");
+    news.setTitle("CreateTitle");
+    news.setSummary("CreateSummary");
+    LocalDateTime publishDate = LocalDateTime.of(2025, 5, 10, 8, 0);
+    news.setPublishDate(publishDate);
+    news.setExpirationDate(publishDate.plusDays(7));
+
+    byte[] image = {9, 8, 7};
+    news.setImage(image);
+
+    Event event = new Event();
+    event.setId(42L);
+    news.setEvent(event);
+
+    NewsCreateDto dto = mapper.toNewsCreateDto(news);
+
+    assertEquals("CreateArticle", dto.getArticle());
+    assertEquals("CreateTitle", dto.getTitle());
+    assertEquals("CreateSummary", dto.getSummary());
+    assertEquals(publishDate, dto.getPublishDate());
+    assertEquals(publishDate.plusDays(7), dto.getExpirationDate());
+    assertEquals(42L, dto.getEventId());
+    assertArrayEquals(image, dto.getImage());
+  }
+
+
+  @Test
+  void toNewsEntity_shouldMapAllFields() {
+    NewsCreateDto dto = new NewsCreateDto();
+    dto.setTitle("MappedTitle");
+    dto.setArticle("MappedArticle");
+    dto.setSummary("MappedSummary");
+    LocalDateTime publishDate = LocalDateTime.of(2025, 6, 1, 12, 0);
+    dto.setPublishDate(publishDate);
+    dto.setExpirationDate(publishDate.plusDays(2));
+
+    News news = mapper.toNewsEntity(dto);
+
+    assertEquals("MappedTitle", news.getTitle());
+    assertEquals("MappedArticle", news.getArticle());
+    assertEquals("MappedSummary", news.getSummary());
+    assertEquals(publishDate, news.getPublishDate());
+    assertEquals(publishDate.plusDays(2), news.getExpirationDate());
+  }
+
 }

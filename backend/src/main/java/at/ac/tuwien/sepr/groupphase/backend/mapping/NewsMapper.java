@@ -50,6 +50,20 @@ public class NewsMapper {
       );
     }
 
+  public News toNewsEntity(NewsCreateDto dto) {
+    if (dto == null) {
+      return null;
+    }
+
+    News news = new News();
+    news.setTitle(dto.getTitle());
+    news.setArticle(dto.getArticle());
+    news.setSummary(dto.getSummary());
+    news.setPublishDate(dto.getPublishDate());
+    news.setExpirationDate(dto.getExpirationDate());
+    return news;
+  }
+
     private String buildImageUrl(News news) {
         if (news.getImage() == null) {
             return null;
