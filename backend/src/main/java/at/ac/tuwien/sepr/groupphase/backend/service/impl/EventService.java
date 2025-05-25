@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
@@ -118,6 +119,18 @@ public class EventService implements IEventService {
             searchParameters.getOnlyUpcoming(),
             pageable
         );
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public EventDetailDto getEventById(Long id) {
+        LOG.info("Fetching event with id {}", id);
+        Event event = eventRepository.findEventById(id);
+        if (event == null) {
+            throw new NotFoundException("Event with ID " + id + " not found");
+        }
+        return eventMapper.toDetailDto(event);
     }
 
 

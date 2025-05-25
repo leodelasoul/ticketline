@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
@@ -93,5 +94,20 @@ public class EventEndpoint {
 
         List<PerformanceDetailDto> performances = performanceService.getPerformancesByEventId(id);
         return ResponseEntity.ok(performances);
+    }
+
+    /**
+     * Retrieves a specific event by its ID.
+     *
+     * @param id the ID of the event to retrieve
+     * @return the event with the specified ID
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/{id}")
+    public ResponseEntity<EventDetailDto> getEventById(@PathVariable("id") Long id) {
+        LOG.info("GET /api/v1/event/{}", id);
+        
+        EventDetailDto event = eventService.getEventById(id);
+        return ResponseEntity.ok(event);
     }
 }
