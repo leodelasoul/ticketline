@@ -2,14 +2,14 @@
   <div class="row g-0">
     <div class="row g-0">
       <div class="col-4 p-2">
-        <img *ngIf="newsDetail.image" [src]="newsDetail.image" class="card-img-top" />
-        <h5 class="card-title mt-2">{{ newsDetail.title }}</h5>
-        <h6 class="card-subtitle text-muted">
+        <img *ngIf="newsDetail.image" [src]="newsDetail.image" class="card-img-top m-2" />
+        <h5 class="card-title mt-2 m-2">{{ newsDetail.title }}</h5>
+        <h6 class="card-subtitle text-muted m-2">
           {{ getDateOnly(newsDetail.expirationDate) }}
         </h6>
-        <p class="card-text">{{ newsDetail.summary }}</p>
+        <p class="card-text m-2">{{ newsDetail.summary }}</p>
       </div>
-      <div class="col-8 p-2 d-flex flex-column">
+      <div class="col-8 p-2 d-flex flex-column p-3">
         <p class="card-text">{{ newsDetail.article }}</p>
         <button *ngIf="newsDetail.eventId !== null" class="btn btn-primary btn-sm position-absolute bottom-0 end-0 m-3">
           Go to Event
