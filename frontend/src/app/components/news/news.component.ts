@@ -19,9 +19,12 @@ export class NewsComponent implements OnInit, AfterViewInit {
   errorNews = '';
   submitted = false;
   currentNews: News;
-  private news: News[] = [];
+  protected news: News[] = [];
   expandedNews: NewsDetail | null = null;
   imageUrls: Map<number, string> = new Map();
+  isAdminView = false;
+  allNews: News[] = [];
+  searchTerm = '';
 
   selectedNews: News | null = null;
   deleteNewsMethod = 'DELETE';
@@ -194,7 +197,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
    *   • { items: News[] } → up to three normal cards
    *
    * The expanded card is injected at floor(originalIndex/3).
-   * @return {Array<{ expanded?: NewsDetail; items?: News[] }>}
+   * @return 3 element per row grid view
    */
   get layoutRows(): Array<{ expanded?: NewsDetail; items?: News[] }> {
     const all = this.news;
@@ -206,13 +209,19 @@ export class NewsComponent implements OnInit, AfterViewInit {
     const plain = all.filter(n => n.id !== expId);
     const chunks = this.chunk(plain, 3);
     const expRow = Math.floor(originalIndex / 3);
-
     const layout: Array<{ expanded?: NewsDetail; items?: News[] }> = [];
+    if (chunks.length === 0) {
+      layout.push({ expanded: this.expandedNews });
+      return layout;
+    }
     for (let i = 0; i < chunks.length; i++) {
       if (i === expRow) {
         layout.push({ expanded: this.expandedNews });
       }
       layout.push({ items: chunks[i] });
+    }
+    if (expRow >= chunks.length) {
+      layout.push({ expanded: this.expandedNews });
     }
     return layout;
   }
@@ -283,17 +292,53 @@ export class NewsComponent implements OnInit, AfterViewInit {
     });
   }
 
-  /** Opens a confirmation dialog and, if confirmed, deletes the news
-   * */
-  onNewsDeleteConfirm() {
-    if (!this.selectedNews) return;
-    this.newsService.deleteNews(this.selectedNews.id).subscribe({
-      next: () => {
-        this.news = this.news.filter(n => n.id !== this.selectedNews?.id);
-        this.expandedNews = null;
-        this.selectedNews = null;
+  /** toggle between user (cards) and admin (table) */
+  toggleAdminView(): void {
+    this.isAdminView = !this.isAdminView;
+    if (this.isAdminView) {
+      this.loadAdminNews();
+    } else {
+      this.loadNews();
+    }
+  }
+  /** load the full list for Admin mode */
+  private loadAdminNews(): void {
+    this.newsService.getNews().subscribe({
+      next: allNews => {
+        // sort by id ascending
+        allNews.sort((a, b) => a.id - b.id);
+        this.allNews = allNews;
+        this.applyAdminFilter();
       },
       error: err => this.defaultServiceErrorHandling(err),
     });
+  }
+
+  /** apply the text‐search filter (client-side) */
+  applyAdminFilter(): void {
+    const term = this.searchTerm.trim().toLowerCase();
+    if (term) {
+      this.news = this.allNews.filter(
+        n =>
+          n.title.toLowerCase().includes(term) ||
+          n.summary.toLowerCase().includes(term) ||
+          n.article.toLowerCase().includes(term) ||
+          (!!n.event && n.event.name.toLowerCase().includes(term))
+      );
+    } else {
+      // no search → show everything
+      this.news = [...this.allNews];
+    }
+  }
+
+  /** called on each keystroke in the search box */
+  searchChanged(): void {
+    this.applyAdminFilter();
+  }
+
+  /** clear the search box & reset the table */
+  clearAdminFilter(): void {
+    this.searchTerm = '';
+    this.applyAdminFilter();
   }
 }

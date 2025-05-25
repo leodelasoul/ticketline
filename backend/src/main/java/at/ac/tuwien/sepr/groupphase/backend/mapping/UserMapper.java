@@ -47,11 +47,11 @@ public class UserMapper {
         return new User(
             userDto.getEmail(),
             userDto.getPassword(),
-            userDto.isAdmin(),
+            userDto.getAdmin(),
             userDto.getFirstName(),
             userDto.getLastName(),
             userDto.getDateOfBirth(),
-            userDto.isBlocked()
+            userDto.getBlocked()
         );
 
     }

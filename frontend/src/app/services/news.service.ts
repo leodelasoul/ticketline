@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { News, NewsCreateDto } from '../dtos/news';
+import { News, NewsCreateDto, NewsListDto, NewsSearchDto } from '../dtos/news';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
 import { NewsDetail } from '../dtos/news-detail';
 import { UserService } from './user.service';
 import { filter, take, switchMap } from 'rxjs/operators';
+import { PaginatedResponse } from '../dtos/pagination';
 
 @Injectable({
   providedIn: 'root',
@@ -86,5 +87,20 @@ export class NewsService {
    * */
   deleteNews(id: number): Observable<void> {
     return this.httpClient.delete<void>(`${this.NewsBaseUri}/${id}`);
+  }
+
+  /** Load and search through all the news for admin management
+   * @param page number of page
+   * @param size number of items on a page
+   * @param params the search parameters to filter the news
+   * */
+  search(page: number, size: number, params: NewsSearchDto): Observable<PaginatedResponse<NewsListDto>> {
+    let httpParams = new HttpParams().set('page', page.toString()).set('size', size.toString());
+
+    if (params.searchTerm) httpParams = httpParams.set('searchTerm', params.searchTerm);
+    if (params.publishDateAfter) httpParams = httpParams.set('publishDateAfter', params.publishDateAfter);
+    if (params.expirationDateAfter) httpParams = httpParams.set('expirationDateAfter', params.expirationDateAfter);
+
+    return this.httpClient.get<PaginatedResponse<NewsListDto>>(`${this.NewsBaseUri}/search`, { params: httpParams });
   }
 }

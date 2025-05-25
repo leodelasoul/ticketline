@@ -23,7 +23,13 @@
             routerLinkActive="active"
             #rlaNews="routerLinkActive"
           >
-            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaNews.isActive }">News</div>
+            <div
+              class="btn btn-primary"
+              [ngClass]="{ 'active-button': rlaNews.isActive }"
+              (click)="reload($event, '/news')"
+            >
+              News
+            </div>
           </a>
         </li>
         <li class="nav-item">
@@ -34,7 +40,11 @@
             routerLinkActive="active"
             #rlaEvents="routerLinkActive"
           >
-            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaEvents.isActive }">
+            <div
+              class="btn btn-primary"
+              [ngClass]="{ 'active-button': rlaEvents.isActive }"
+              (click)="reload($event, '/event')"
+            >
               Events and Performances
             </div>
           </a>
@@ -58,7 +68,13 @@
             routerLinkActive="active"
             #rlaUser="routerLinkActive"
           >
-            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaUser.isActive }">Users</div>
+            <div
+              class="btn btn-primary"
+              [ngClass]="{ 'active-button': rlaUser.isActive }"
+              (click)="reload($event, '/user')"
+            >
+              Users
+            </div>
           </a>
         </li>
         <li class="nav-item">
@@ -69,7 +85,13 @@
             routerLinkActive="active"
             #rlaVenues="routerLinkActive"
           >
-            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaVenues.isActive }">Venues</div>
+            <div
+              class="btn btn-primary"
+              [ngClass]="{ 'active-button': rlaVenues.isActive }"
+              (click)="reload($event, '/venue')"
+            >
+              Venues
+            </div>
           </a>
         </li>
       </ul>
@@ -85,7 +107,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/">
+          <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/user/edit">
             <div class="btn btn-primary">Account</div>
           </a>
         </li>

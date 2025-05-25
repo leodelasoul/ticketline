@@ -82,6 +82,17 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Returns the user email based on the current token
+   */
+  getUserEmail() {
+    if (this.getToken() != null) {
+      const decoded: any = jwtDecode(this.getToken());
+      return decoded.sub;
+    }
+    return 'UNDEFINED';
+  }
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }

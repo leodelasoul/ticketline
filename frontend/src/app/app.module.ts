@@ -25,6 +25,7 @@ import { UserComponent } from './components/user/user.component';
 import { EventComponent } from './components/event/event.component';
 import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
+import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +45,7 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
     EventComponent,
     VenueEditComponent,
     EventAutocompleteComponent,
+    AdminNewsComponent,
   ],
 
   bootstrap: [AppComponent],

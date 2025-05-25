@@ -3,7 +3,10 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -49,4 +52,13 @@ public interface INewsService {
      * @param id the news id to delete
      */
     void deleteNews(Long id);
+
+    /**
+     * Searches through the news and filters them out based on given search parameters.
+     *
+     * @param searchParameters given search parameters to filter through the news
+     * @param pageable pagination, page index to retrieve, maximum number of items per page and sort order
+     * @return a page of {@link NewsListDto} matching the given filters
+     */
+    Page<NewsListDto> searchNews(NewsSearchDto searchParameters, Pageable pageable);
 }

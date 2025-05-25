@@ -6,6 +6,8 @@ public class NewsListDto {
     private Long id;
     private String title;
     private String summary;
+    private String article;
+    private String eventName;
     private LocalDateTime publishDate;
     private String image;
     private LocalDateTime expirationDate;
@@ -67,5 +69,21 @@ public class NewsListDto {
 
     public void setExpirationDate(LocalDateTime expirationDate) {
         this.expirationDate = expirationDate;
+    }
+
+    public String getArticle() {
+        return article;
+    }
+
+    public void setArticle(String article) {
+        this.article = article;
+    }
+
+    public String getEventName() {
+        return eventName;
+    }
+
+    public void setEventName(String eventName) {
+        this.eventName = eventName;
     }
 }

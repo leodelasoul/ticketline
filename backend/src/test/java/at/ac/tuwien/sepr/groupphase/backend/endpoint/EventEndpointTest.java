@@ -1,120 +1,146 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.EventService;
-
-import org.junit.jupiter.api.BeforeEach;
+import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles({"test", "generateData"})
+@Transactional
+public class EventEndpointTest {
 
-@ExtendWith(MockitoExtension.class)
-class EventEndpointTest {
+    @Autowired
+    private MockMvc mockMvc;
 
-    @Mock
-    private IPerformanceService performanceService;
-
-    @Mock
-    private EventService eventService;
-
-    @InjectMocks
-    private EventEndpoint eventEndpoint;
-
-    private List<PerformanceDetailDto> mockPerformances;
-
-    @BeforeEach
-    void setUp() {
-        mockPerformances = new ArrayList<>();
-        
-        PerformanceDetailDto performance1 = new PerformanceDetailDto();
-        performance1.setId(1L);
-        performance1.setGenre("Rock");
-        performance1.setDuration(120);
-        performance1.setStartTime(LocalDateTime.now().plusDays(1));
-        
-        PerformanceDetailDto performance2 = new PerformanceDetailDto();
-        performance2.setId(2L);
-        performance2.setGenre("Jazz");
-        performance2.setDuration(90);
-        performance2.setStartTime(LocalDateTime.now().plusDays(2));
-        
-        mockPerformances.add(performance1);
-        mockPerformances.add(performance2);
+    @Test
+    @WithMockUser(roles = {"USER"})
+    public void getEventImage_validId_returnsImage() throws Exception {
+        mockMvc.perform(get("/api/v1/event/{id}/image", 10L))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.IMAGE_PNG));
     }
 
     @Test
-    void getPerformancesOfEvent_withValidId_returnsPerformances() {
-        Long eventId = 1L;
-        when(performanceService.getPerformancesByEventId(eventId)).thenReturn(mockPerformances);
-
-        ResponseEntity<List<PerformanceDetailDto>> response = eventEndpoint.getPerformancesOfEvent(eventId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(2, response.getBody().size());
-        assertEquals(1L, response.getBody().get(0).getId());
-        assertEquals(2L, response.getBody().get(1).getId());
-        verify(performanceService, times(1)).getPerformancesByEventId(eventId);
+    @WithMockUser(roles = {"USER"})
+    public void getEventImage_eventNotFound_returnsNotFound() throws Exception {
+        mockMvc.perform(get("/api/v1/event/{id}/image", -999999L))
+            .andExpect(status().isNotFound());
     }
 
     @Test
-    void getPerformancesOfEvent_withNoPerformances_returnsEmptyList() {
-        Long eventId = 999L;
-        when(performanceService.getPerformancesByEventId(eventId)).thenReturn(Collections.emptyList());
+    @WithMockUser(roles = {"USER"})
+    public void getEventImage_eventWithoutImage_returnsNotFound() throws Exception {
 
-        ResponseEntity<List<PerformanceDetailDto>> response = eventEndpoint.getPerformancesOfEvent(eventId);
+        mockMvc.perform(get("/api/v1/event/{id}/image", 1L))
+            .andExpect(status().isNotFound());
+    }
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(0, response.getBody().size());
-        verify(performanceService, times(1)).getPerformancesByEventId(eventId);
+
+    @Test
+    @WithMockUser(roles = {"USER"})
+    public void getUpcomingEventsPage_asUser_returnsPage() throws Exception {
+        mockMvc.perform(get("/api/v1/event?page=0&size=5"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content").exists());
     }
 
     @Test
-    void getEventById_withValidId_returnsEvent() {
-        Long eventId = 1L;
-        EventDetailDto mockEvent = new EventDetailDto();
-        mockEvent.setId(eventId);
-        mockEvent.setName("Test Event");
-        mockEvent.setDescription("Test Description");
-        
-        when(eventService.getEventById(eventId)).thenReturn(mockEvent);
-
-        ResponseEntity<EventDetailDto> response = eventEndpoint.getEventById(eventId);
-
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertEquals(eventId, response.getBody().getId());
-        assertEquals("Test Event", response.getBody().getName());
-        assertEquals("Test Description", response.getBody().getDescription());
-        verify(eventService, times(1)).getEventById(eventId);
+    @WithMockUser(roles = {"ADMIN"})
+    public void searchEvents_validParams_returnsFilteredPage() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("searchTerm", "event")
+                .param("priceHigherThan", "10")
+                .param("priceLowerThan", "1000")
+                .param("page", "0")
+                .param("size", "10"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content").exists());
     }
 
     @Test
-    void getEventById_withNonExistentId_throwsNotFoundException() {
-        Long nonExistentId = 999L;
-        when(eventService.getEventById(nonExistentId)).thenThrow(new NotFoundException("Event with ID " + nonExistentId + " not found"));
-
-        assertThrows(NotFoundException.class, () -> eventEndpoint.getEventById(nonExistentId));
-        verify(eventService, times(1)).getEventById(nonExistentId);
+    public void searchEvents_withoutAuthorization_returnsForbidden() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search"))
+            .andExpect(status().isForbidden());
     }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    public void searchEvents_invalidPriceRange_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("priceHigherThan", "-5"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    public void searchEvents_invalidPageSize_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("size", "200"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"USER"})
+    public void getUpcomingEvents_invalidPageSize_returnsBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event")
+                .param("size", "200"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    public void searchEvents_validParamsBut_returnsFilteredPage() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("searchTerm", "event")
+                .param("priceHigherThan", "10")
+                .param("priceLowerThan", "1000")
+                .param("page", "0")
+                .param("size", "10"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content").exists());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void search_withInvalidEnum_shouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("type", "UNKNOWN_TYPE"))
+            .andExpect(status().isBadRequest());
+    }
+
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void search_withWrongDateFormat_shouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("dateBefore", "31-12-2025"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void search_withTooLongSearchTerm_shouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("searchTerm", "a".repeat(51)))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void search_withNegativePrice_shouldReturnBadRequest() throws Exception {
+        mockMvc.perform(get("/api/v1/event/search")
+                .param("priceHigherThan", "-5"))
+            .andExpect(status().isBadRequest());
+    }
+
 }

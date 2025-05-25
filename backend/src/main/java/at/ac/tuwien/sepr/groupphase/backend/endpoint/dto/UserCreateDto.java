@@ -14,10 +14,17 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
-
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class UserCreateDto {
 
     @NotBlank(message = "Email cannot be blank")
@@ -49,10 +56,6 @@ public class UserCreateDto {
     @NotNull(message = "Blocked status must be specified")
     private Boolean blocked;
 
-
-    public UserCreateDto() {
-    }
-
     public static UserCreateDto fromString(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -63,37 +66,6 @@ public class UserCreateDto {
         }
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public boolean isAdmin() {
-        return admin;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public boolean isBlocked() {
-        return blocked;
-    }
 
     @Override
     public String toString() {
