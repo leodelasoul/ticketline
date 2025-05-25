@@ -23,13 +23,7 @@
             routerLinkActive="active"
             #rlaNews="routerLinkActive"
           >
-            <div
-              class="btn btn-primary"
-              [ngClass]="{ 'active-button': rlaNews.isActive }"
-              (click)="reload($event, '/news')"
-            >
-              News
-            </div>
+            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaNews.isActive }">News</div>
           </a>
         </li>
         <li class="nav-item">
@@ -40,11 +34,7 @@
             routerLinkActive="active"
             #rlaEvents="routerLinkActive"
           >
-            <div
-              class="btn btn-primary"
-              [ngClass]="{ 'active-button': rlaEvents.isActive }"
-              (click)="reload($event, '/event')"
-            >
+            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaEvents.isActive }">
               Events and Performances
             </div>
           </a>
@@ -69,13 +59,7 @@
             routerLinkActive="active"
             #rlaUser="routerLinkActive"
           >
-            <div
-              class="btn btn-primary"
-              [ngClass]="{ 'active-button': rlaUser.isActive }"
-              (click)="reload($event, '/user')"
-            >
-              Users
-            </div>
+            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaUser.isActive }">Users</div>
           </a>
         </li>
         <li class="nav-item">
@@ -86,13 +70,7 @@
             routerLinkActive="active"
             #rlaVenues="routerLinkActive"
           >
-            <div
-              class="btn btn-primary"
-              [ngClass]="{ 'active-button': rlaVenues.isActive }"
-              (click)="reload($event, '/venue')"
-            >
-              Venues
-            </div>
+            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaVenues.isActive }">Venues</div>
           </a>
         </li>
       </ul>
