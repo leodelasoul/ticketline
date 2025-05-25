@@ -11,6 +11,11 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 
@@ -18,10 +23,14 @@ import java.util.Objects;
  * Represents Stage entity in persistent data store.
  */
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @Table(name = "stages")
 public class Stage {
     //String Parameters
-    //TODO: set string length
     private static final int MAX_NAME_LENGTH = 100;
 
     @Id
@@ -29,49 +38,12 @@ public class Stage {
     private Long id;
 
     @Column(nullable = false, length = MAX_NAME_LENGTH)
-    @NotBlank(message = "Stage name cannot be blank")
-    @Size(max = MAX_NAME_LENGTH, message = "Stage name cannot exceed " + MAX_NAME_LENGTH + " characters")
     private String name;
 
     @ManyToOne
     @JoinColumn(name = "venue_id", referencedColumnName = "id", nullable = false)
-    @NotNull(message = "venue can't be null")
     private Venue venue;
 
-    //Setters and getters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Venue getVenue() {
-        return venue;
-    }
-
-    public void setVenue(Venue venue) {
-        this.venue = venue;
-    }
-
-    //Constructors
-    public Stage() {
-    }
-
-    public Stage(Long id, String name, Venue venue) {
-        this.id = id;
-        this.name = name;
-        this.venue = venue;
-    }
 
     //Mandatory function definitions
     @Override
@@ -101,40 +73,4 @@ public class Stage {
             + '}';
     }
 
-    //Builder definition
-    public static final class StageBuilder {
-        private Long id;
-        private String name;
-        private Venue venue;
-
-        private StageBuilder() {
-        }
-
-        public static StageBuilder aStage() {
-            return new StageBuilder();
-        }
-
-        public StageBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public StageBuilder withName(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public StageBuilder withVenue(Venue venue) {
-            this.venue = venue;
-            return this;
-        }
-
-        public Stage build() {
-            Stage stage = new Stage();
-            stage.id = id;
-            stage.name = name;
-            stage.venue = venue;
-            return stage;
-        }
-    }
 }

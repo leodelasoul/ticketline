@@ -49,9 +49,9 @@ public class InvoiceDataGenerator {
         try {
             LOGGER.info("generating {} invoices entries", orderRepository.count());
             for (int i = 1; i <= orderRepository.count(); i++) {
-                Invoice invoice = Invoice.InvoiceBuilder.anInvoice()
-                    .withCreationDate(TEST_INVOICE_DATE.plusDays(i / 10).plusHours(i / 3))
-                    .withOrder(orderRepository.getReferenceById((long) i))
+                Invoice invoice = Invoice.builder()
+                    .creationDate(TEST_INVOICE_DATE.plusDays(i / 10).plusHours(i / 3))
+                    .order(orderRepository.getReferenceById((long) i))
                     .build();
                 LOGGER.debug("saving invoice {}", invoice);
                 invoiceRepository.save(invoice);

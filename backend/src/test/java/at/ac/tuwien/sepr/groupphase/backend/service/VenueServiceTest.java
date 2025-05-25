@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
@@ -19,6 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@Transactional
 @ActiveProfiles({"test", "generateData"})
 @ExtendWith(MockitoExtension.class)
 class VenueServiceTest {
@@ -47,7 +49,7 @@ class VenueServiceTest {
         venue2.setName("Venue 2");
 
         List<Venue> venues = Arrays.asList(venue1, venue2);
-        
+
         VenueDto venueDto1 = new VenueDto();
         venueDto1.setId(1L);
         venueDto1.setName("Venue 1");
@@ -103,7 +105,7 @@ class VenueServiceTest {
     @Test
     void getVenueById_withNonExistentId_shouldThrowNotFoundException() {
         Long nonExistentId = 999L;
-        
+
         when(venueRepository.findVenueById(nonExistentId)).thenReturn(null);
 
         NotFoundException exception = assertThrows(

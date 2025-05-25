@@ -24,6 +24,7 @@
           id="searchTerm"
           name="searchTerm"
           class="form-control"
+          placeholder="Search for event name, description, city or venue"
         />
       </div>
 
@@ -120,7 +121,7 @@
             <td>{{ event.name }}</td>
             <td>{{ event.type }}</td>
             <td>
-              <span class="d-inline-block text-truncate" style="max-width: 200px" title="{{ event.description }}">
+              <span class="d-inline-block text-truncate" style="max-width: 350px" title="{{ event.description }}">
                 {{ event.description }}
               </span>
             </td>

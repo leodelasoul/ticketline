@@ -50,9 +50,9 @@ public class StageDataGenerator {
         try {
             LOGGER.info("generating {} stage entries", NUMBER_OF_STAGES_TO_GENERATE);
             for (int i = 1; i <= NUMBER_OF_STAGES_TO_GENERATE; i++) {
-                Stage stage = Stage.StageBuilder.aStage()
-                    .withName(TEST_STAGE_NAME + " " + i)
-                    .withVenue(venueRepository.getReferenceById(i % (venueRepository.count() - 2) + 1))
+                Stage stage = Stage.builder()
+                    .name(TEST_STAGE_NAME + " " + i)
+                    .venue(venueRepository.getReferenceById(i % (venueRepository.count() - 2) + 1))
                     .build();
                 LOGGER.debug("saving stage {}", stage);
                 stageRepository.save(stage);

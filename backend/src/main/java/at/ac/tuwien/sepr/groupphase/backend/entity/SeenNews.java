@@ -7,6 +7,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.Objects;
 
@@ -14,6 +18,10 @@ import java.util.Objects;
  * Represents SeenNews entity in persistent data store.
  */
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "seen_news")
 public class SeenNews {
     @EmbeddedId
@@ -22,41 +30,13 @@ public class SeenNews {
     @ManyToOne
     @MapsId("userId")
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private User user;
 
     @ManyToOne
     @MapsId("newsId")
     @JoinColumn(name = "news_id", referencedColumnName = "id", nullable = false)
-    @NotNull
     private News news;
 
-    //Setters and getters
-    public SeenNewsId getId() {
-        return id;
-    }
-
-    public News getNews() {
-        return news;
-    }
-
-    public void setNews(News news) {
-        this.news = news;
-        this.id.setNewsId(news.getId());
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-        this.id.setUserId(user.getId());
-    }
-
-    //Constructors
-    public SeenNews() {
-    }
 
     public SeenNews(User user, News news) {
         this.user = user;
@@ -92,38 +72,38 @@ public class SeenNews {
             + '}';
     }
 
-    //Builder definition
-    public static final class SeenNewsBuilder {
+    // Factory method (like Lombok)
+    public static SeenNewsBuilder builder() {
+        return new SeenNewsBuilder();
+    }
+
+    // Builder class (like Lombok)
+    public static class SeenNewsBuilder {
         private User user;
         private News news;
 
-        private SeenNewsBuilder() {
-        }
-
-        public static SeenNewsBuilder aSeenNews() {
-            return new SeenNewsBuilder();
-        }
-
-        public SeenNewsBuilder withUser(User user) {
+        public SeenNewsBuilder user(User user) {
             this.user = user;
             return this;
         }
 
-        public SeenNewsBuilder withNews(News news) {
+        public SeenNewsBuilder news(News news) {
             this.news = news;
             return this;
         }
 
         public SeenNews build() {
             SeenNews seenNews = new SeenNews();
-            seenNews.id = SeenNewsId.SeenNewsIdBuilder.aSeenNewsId()
-                .withUserId(user.getId())
-                .withNewsId(news.getId())
-                .build();
             seenNews.setUser(user);
             seenNews.setNews(news);
-
+            seenNews.setId(
+                SeenNewsId.SeenNewsIdBuilder.aSeenNewsId()
+                    .withUserId(user.getId())
+                    .withNewsId(news.getId())
+                    .build()
+            );
             return seenNews;
         }
     }
+
 }

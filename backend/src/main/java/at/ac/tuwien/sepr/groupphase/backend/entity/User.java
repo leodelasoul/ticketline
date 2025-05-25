@@ -6,6 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.Objects;
@@ -13,6 +18,10 @@ import java.util.Objects;
 /**
  * Represents User entity in persistent data store.
  */
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
 @Entity
 @Table(name = "users")
 public class User {
@@ -159,75 +168,4 @@ public class User {
             + '}';
     }
 
-    //Builder definition, for datagen purpose ?
-    public static final class UserBuilder {
-        private Long id;
-        private String email;
-        private String password;
-        private Boolean admin;
-        private String firstName;
-        private String lastName;
-        private LocalDate dateOfBirth;
-        private Boolean blocked;
-
-        private UserBuilder() {
-        }
-
-        public static UserBuilder anUser() {
-            return new UserBuilder();
-        }
-
-        public UserBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public UserBuilder withEmail(String email) {
-            this.email = email;
-            return this;
-        }
-
-        public UserBuilder withPassword(String password) {
-            this.password = password;
-            return this;
-        }
-
-        public UserBuilder withAdmin(Boolean admin) {
-            this.admin = admin;
-            return this;
-        }
-
-        public UserBuilder withFirstName(String firstName) {
-            this.firstName = firstName;
-            return this;
-        }
-
-        public UserBuilder withLastName(String lastName) {
-            this.lastName = lastName;
-            return this;
-        }
-
-        public UserBuilder withDateOfBirth(LocalDate dateOfBirth) {
-            this.dateOfBirth = dateOfBirth;
-            return this;
-        }
-
-        public UserBuilder withBlocked(Boolean blocked) {
-            this.blocked = blocked;
-            return this;
-        }
-
-        public User build() {
-            User user = new User();
-            user.setId(id);
-            user.setEmail(email);
-            user.setPassword(password);
-            user.setAdmin(admin);
-            user.setFirstName(firstName);
-            user.setLastName(lastName);
-            user.setDateOfBirth(dateOfBirth);
-            user.setBlocked(blocked);
-            return user;
-        }
-    }
 }

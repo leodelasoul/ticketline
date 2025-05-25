@@ -34,14 +34,14 @@ class UserEndpointTest {
 
   @BeforeEach
   void setUp() {
-    User newUser = User.UserBuilder.anUser()
-        .withEmail("testmail@gmail.com")
-        .withPassword("password")
-        .withBlocked(false)
-        .withFirstName("Test")
-        .withLastName("User")
-        .withDateOfBirth(LocalDate.of(2001,1,1))
-        .withAdmin(false)
+    User newUser = User.builder()
+        .email("testmail@gmail.com")
+        .password("password")
+        .blocked(false)
+        .firstName("Test")
+        .lastName("User")
+        .dateOfBirth(LocalDate.of(2001,1,1))
+        .admin(false)
         .build();
     userRepository.save(newUser);
   }
