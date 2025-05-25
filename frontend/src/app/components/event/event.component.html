@@ -314,48 +314,10 @@
     </div>
   </div>
 
-  <nav class="d-flex justify-content-center mt-2">
-    <ul class="pagination custom-pagination">
-      <!-- Previous Button -->
-      <li class="page-item me-4" [class.disabled]="pagination.page === 1">
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.page - 1)">←</button>
-      </li>
-
-      <!-- First Page -->
-      <li class="page-item" [class.active]="pagination.page === 1">
-        <button class="page-link btn btn-lg" (click)="goToPage(1)">1</button>
-      </li>
-
-      <!-- Left Ellipsis -->
-      <li class="page-item disabled" *ngIf="pagination.page > 3">
-        <span class="page-link btn btn-lg">...</span>
-      </li>
-
-      <!-- Middle Pages -->
-      <li class="page-item" *ngFor="let page of getMiddlePages()" [class.active]="page === pagination.page">
-        <button class="page-link btn btn-lg" (click)="goToPage(page)">{{ page }}</button>
-      </li>
-
-      <!-- Right Ellipsis -->
-      <li class="page-item disabled" *ngIf="pagination.page < pagination.totalPages - 2">
-        <span class="page-link btn btn-lg">...</span>
-      </li>
-
-      <!-- Last Page -->
-      <li
-        class="page-item"
-        *ngIf="pagination.totalPages > 1"
-        [class.active]="pagination.page === pagination.totalPages"
-      >
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.totalPages)">
-          {{ pagination.totalPages }}
-        </button>
-      </li>
-
-      <!-- Next Button -->
-      <li class="page-item ms-4" [class.disabled]="pagination.page === pagination.totalPages">
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.page + 1)">→</button>
-      </li>
-    </ul>
-  </nav>
+  <app-pagination
+    [currentPage]="pagination.page"
+    [totalPages]="pagination.totalPages"
+    [totalItems]="pagination.totalItems"
+    (pageChange)="goToPage($event)"
+  ></app-pagination>
 </div>

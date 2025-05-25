@@ -13,11 +13,12 @@ import { debounceTime, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
 import { Performance } from '../../dtos/performance';
+import { PaginationComponent } from '../../components/shared/pagination/pagination.component';
 
 @Component({
   selector: 'app-event',
   templateUrl: './event.component.html',
-  styleUrl: './event.component.scss',
+  styleUrls: ['./event.component.scss'],
   standalone: false,
 })
 export class EventComponent implements OnInit {
@@ -134,6 +135,23 @@ export class EventComponent implements OnInit {
     return pages;
   }
 
+  getAllPages(): number[] {
+    const middlePages = this.getMiddlePages();
+    const result: number[] = [1];
+
+    // Add middle pages
+    for (const page of middlePages) {
+      result.push(page);
+    }
+
+    // Add last page if needed
+    if (this.pagination.totalPages > 1) {
+      result.push(this.pagination.totalPages);
+    }
+
+    return result;
+  }
+
   loadImageUrls(id: number): void {
     this.eventService.getImageById(id).subscribe(data => {
       const url = URL.createObjectURL(data);
@@ -217,5 +235,17 @@ export class EventComponent implements OnInit {
   formatTime(timeString: string): string {
     const date = new Date(timeString.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
     return date.toLocaleString();
+  }
+
+  isPreviousDisabled(): boolean {
+    return this.pagination.page === 1;
+  }
+
+  isNextDisabled(): boolean {
+    return this.pagination.page === this.pagination.totalPages;
+  }
+
+  isPageActive(page: number): boolean {
+    return page === this.pagination.page;
   }
 }
