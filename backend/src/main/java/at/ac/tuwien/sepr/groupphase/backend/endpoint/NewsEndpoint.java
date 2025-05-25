@@ -117,6 +117,7 @@ public class NewsEndpoint {
     @GetMapping(value = "/{id}/image", produces = { MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE })
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
+        LOG.info("GET /news - returning image for news with id {}", id);
         byte[] image = newsService.getImageById(id);
         return ResponseEntity
             .ok()

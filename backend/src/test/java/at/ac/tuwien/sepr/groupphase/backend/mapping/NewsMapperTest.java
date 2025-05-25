@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles({"test"})
+@ActiveProfiles({"test", "generateData"})
 @Transactional
 public class NewsMapperTest {
     private final NewsMapper mapper = new NewsMapper();
