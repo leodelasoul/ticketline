@@ -39,7 +39,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         "/api/v1/authentication",
         "/api/v1/user/verificationCode",
         "/health",
-        "/prepareShutdown"
+        "/prepareShutdown",
+        "/"
     );
 
 
