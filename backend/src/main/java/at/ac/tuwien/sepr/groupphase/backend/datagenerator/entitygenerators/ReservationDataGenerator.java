@@ -16,6 +16,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Reservation.
+ */
 @Component
 public class ReservationDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -36,6 +39,9 @@ public class ReservationDataGenerator {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (reservationRepository.count() > 0) {
             LOGGER.info("Reservations already generated");
@@ -53,28 +59,28 @@ public class ReservationDataGenerator {
             int counter = 1;
             for (int i = 0; i < 57; i++) {
                 for (int j = 0; j < NUMBER_OF_RESERVATIONS_TO_GENERATE / 57; j++) {
-                    Reservation.ReservationBuilder reservationBuild = Reservation.ReservationBuilder.aReservation()
-                        .withNumber((long) counter)
-                        .withStatus(ReservationStatus.values()[j % selector])
-                        .withUser(userRepository.getReferenceById((j / 2) + 1L))
-                        .withPerformance(performanceRepository.getReferenceById(i + 1L));
+                    Reservation.ReservationBuilder reservationBuild = Reservation.builder()
+                        .number((long) counter)
+                        .status(ReservationStatus.values()[j % selector])
+                        .user(userRepository.getReferenceById((j / 2) + 1L))
+                        .performance(performanceRepository.getReferenceById(i + 1L));
                     if (i < 30) {
-                        reservationBuild.withSeat(seatRepository.getReferenceById((100 * i + j * 3 / 2) + 1L));
+                        reservationBuild.seat(seatRepository.getReferenceById((100 * i + j * 3 / 2) + 1L));
                     } else if (i < 45) {
-                        reservationBuild.withSeat(seatRepository.getReferenceById((3000 + (i - 30) * 200 + j * 3 / 2) + 1L));
+                        reservationBuild.seat(seatRepository.getReferenceById((3000 + (i - 30) * 200 + j * 3 / 2) + 1L));
                     } else {
-                        reservationBuild.withSeat(seatRepository.getReferenceById((6000 + (i - 45) * 400 + j * 3 / 2) + 1L));
+                        reservationBuild.seat(seatRepository.getReferenceById((6000 + (i - 45) * 400 + j * 3 / 2) + 1L));
                     }
                     if (j % selector == 0) {
-                        reservationBuild.withOrder(null);
+                        reservationBuild.order(null);
                     } else if (j % selector == 1) {
                         long index = counter % 200;
                         if (index == 0) {
                             index++;
                         }
-                        reservationBuild.withOrder(orderRepository.getReferenceById(index));
+                        reservationBuild.order(orderRepository.getReferenceById(index));
                     } else {
-                        reservationBuild.withOrder(orderRepository.getReferenceById(counter % 200 + 200L));
+                        reservationBuild.order(orderRepository.getReferenceById(counter % 200 + 200L));
                     }
 
                     Reservation reservation = reservationBuild.build();

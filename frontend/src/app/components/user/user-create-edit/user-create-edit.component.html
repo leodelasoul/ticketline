@@ -1,0 +1,231 @@
+<div class="container mt-5">
+  <div class="text-center mb-4">
+    <h1 class="fw-bold">{{ title }}</h1>
+  </div>
+  <form #form="ngForm" autocomplete="off" (ngSubmit)="onSubmit(form)" [class.disabled]="isLoading">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="row mb-3 gx-5">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="font-weight-bold">First Name</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter first name"
+                [(ngModel)]="user.firstName"
+                name="firstName"
+                [class]="dynamicCssClassesForInput(firstNameModel)"
+                #firstNameModel="ngModel"
+                required
+                pattern="[a-zA-ZÀ-ÿ '-]*"
+              />
+              @if (firstNameModel.invalid && (firstNameModel.dirty || firstNameModel.touched)) {
+                <div class="invalid-feedback">
+                  @if (firstNameModel.errors?.['required']) {
+                    <div>First name is required</div>
+                  }
+                  @if (firstNameModel.errors?.['pattern']) {
+                    <div>Only letters, spaces, hyphens and apostrophes are allowed</div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="font-weight-bold">Last Name</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter last name"
+                [(ngModel)]="user.lastName"
+                name="lastName"
+                [class]="dynamicCssClassesForInput(lastNameModel)"
+                #lastNameModel="ngModel"
+                required
+                pattern="[a-zA-ZÀ-ÿ '-]*"
+              />
+              @if (lastNameModel.invalid && (lastNameModel.dirty || lastNameModel.touched)) {
+                <div class="invalid-feedback">
+                  @if (lastNameModel.errors?.['required']) {
+                    <div>First name is required</div>
+                  }
+                  @if (firstNameModel.errors?.['pattern']) {
+                    <div>Only letters, spaces, hyphens and apostrophes are allowed</div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3 gx-5">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="font-weight-bold">Email</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter email"
+                [(ngModel)]="user.email"
+                name="email"
+                [class]="dynamicCssClassesForInput(emailModel)"
+                #emailModel="ngModel"
+                pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                required
+              />
+              @if (emailModel.invalid && (emailModel.dirty || emailModel.touched)) {
+                <div class="invalid-feedback">
+                  @if (emailModel.errors?.['required']) {
+                    <div>Email is required</div>
+                  }
+                  @if (emailModel.errors?.['pattern']) {
+                    <div>Please enter a valid email address</div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="font-weight-bold">Date of Birth</label>
+              <input
+                type="date"
+                class="form-control"
+                [(ngModel)]="user.dateOfBirth"
+                name="dateOfBirth"
+                placeholder="dd/MM/yyyy>"
+                [class]="dynamicCssClassesForInput(dateOfBirthModel)"
+                #dateOfBirthModel="ngModel"
+                required
+                [max]="today"
+              />
+              @if (dateOfBirthModel.invalid && (dateOfBirthModel.dirty || dateOfBirthModel.touched)) {
+                <div class="invalid-feedback">
+                  @if (dateOfBirthModel.errors?.['required']) {
+                    <div>Date of birth is required</div>
+                  }
+                  @if (dateOfBirthModel.errors?.['max']) {
+                    <div>Date of birth must be in the past</div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+        @if (isAdminCreateMode) {
+          <div class="row mb-3 gx-5">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="font-weight-bold">Admin</label>
+                <div class="form-check">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    [(ngModel)]="user.admin"
+                    name="admin"
+                    [value]="true"
+                    id="adminYes"
+                  />
+                  <label class="form-check-label" for="adminYes">Yes</label>
+                </div>
+                <div class="form-check">
+                  <input
+                    type="radio"
+                    class="form-check-input"
+                    [(ngModel)]="user.admin"
+                    name="admin"
+                    [value]="false"
+                    id="adminNo"
+                  />
+                  <label class="form-check-label" for="adminNo">No</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+        @if (isRegisterMode) {
+          <div class="row mb-3 gx-5">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="font-weight-bold">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  placeholder="Enter password"
+                  [(ngModel)]="user.password"
+                  name="password"
+                  [class]="dynamicCssClassesForInput(passwordModel)"
+                  #passwordModel="ngModel"
+                  required
+                  minlength="8"
+                />
+                @if (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)) {
+                  <div class="invalid-feedback">
+                    @if (passwordModel.errors?.['required']) {
+                      <div>Password is required</div>
+                    }
+                    @if (passwordModel.errors?.['minlength']) {
+                      <div>Password must be at least 8 characters long</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="font-weight-bold">Repeat Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  placeholder="Repeat password"
+                  [(ngModel)]="passwordRepeat"
+                  name="passwordRepeat"
+                  [class]="dynamicCssClassesForInput(passwordRepeatModel)"
+                  #passwordRepeatModel="ngModel"
+                  required
+                />
+                @if (getPasswordMismatchError()) {
+                  <div class="invalid-feedback d-block">Passwords do not match</div>
+                }
+                @if (
+                  passwordRepeatModel.invalid &&
+                  (passwordRepeatModel.dirty || passwordRepeatModel.touched) &&
+                  !getPasswordMismatchError()
+                ) {
+                  <div class="invalid-feedback">
+                    @if (passwordRepeatModel.errors?.['required']) {
+                      <div>Please repeat your password</div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        }
+        <div class="text-center">
+          <button class="btn btn-primary w-25" [disabled]="!form.valid || isLoading" type="submit">
+            <span *ngIf="!isLoading">Submit</span>
+            <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          </button>
+          <button
+            class="btn btn-danger w-25"
+            *ngIf="!(isAdminCreateMode || isRegisterMode)"
+            type="submit"
+            (click)="deleteUser(this.user)"
+          >
+            <span *ngIf="!isLoading">Remove</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<app-confirm-delete-dialog
+  id="confirm-dialog"
+  [hidden]="!selectedUser"
+  [deleteWhat]="selectedUser?.email"
+  [method]="'delete'"
+  (confirm)="deleteUser(selectedUser)"
+></app-confirm-delete-dialog>

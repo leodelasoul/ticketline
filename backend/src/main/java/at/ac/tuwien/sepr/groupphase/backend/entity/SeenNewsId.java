@@ -2,47 +2,30 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serializable;
 import java.util.Objects;
 
+/**
+ * Represents combined primary key of SeenNews entity.
+ */
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Embeddable
 public class SeenNewsId implements Serializable {
 
-    @Column(name = "user_id")
-    @NotNull(message = "User Id must be given")
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @Column(name = "news_id")
-    @NotNull(message = "News Id must be given")
+    @Column(name = "news_id", nullable = false)
     private Long newsId;
 
-    //Setters and getters
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
-
-    public Long getNewsId() {
-        return newsId;
-    }
-
-    public void setNewsId(Long newsId) {
-        this.newsId = newsId;
-    }
-
-    //Constructors
-    public SeenNewsId() {
-    }
-
-    public SeenNewsId(Long userId, Long newsId) {
-        this.userId = userId;
-        this.newsId = newsId;
-    }
 
     //Mandatory funktion definitions
     @Override

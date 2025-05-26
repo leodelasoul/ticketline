@@ -32,4 +32,13 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
      * @return the saved invoice entity
      */
     Invoice save(Invoice invoice);
+
+    /**
+     * Finds Invoice with given orderId.
+     *
+     * @param orderId to find Invoice
+     * @return Invoice with a given orderId
+     */
+    Invoice findInvoiceByOrderId(Long orderId);
+
 }

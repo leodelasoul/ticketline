@@ -2,7 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -32,4 +36,19 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
      * @return the saved seen news entity
      */
     SeenNews save(SeenNews seenNews);
+
+    /**
+     * Removes seen news with given user.
+     *
+     * @param user of seenNews to remove by
+     */
+    void removeSeenNewsByUser(@NotNull User user);
+
+
+    /**
+     * Delete all seen‐news entries for a given News.
+     */
+    @Transactional
+    @Modifying
+    void deleteAllByNews(at.ac.tuwien.sepr.groupphase.backend.entity.News news);
 }

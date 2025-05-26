@@ -1,0 +1,52 @@
+@use 'sass:map';
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/mixins';
+
+.container {
+  padding-bottom: 2rem;
+}
+
+.table {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
+.card {
+  margin-top: 1rem;
+}
+
+.detail-card {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.fixed-width-btn {
+  min-width: 70px; /* Adjust this value as needed */
+  text-align: center;
+}
+
+.responsive-success-button,
+.responsive-info-button,
+.responsive-warning-button,
+.responsive-danger-button,
+.responsive-dark-button,
+.responsive-tree-button {
+  @include button-variant($light, $light);
+}
+
+@each $color in (info, warning, danger, success) {
+  $value: map.get($theme-colors, $color);
+  tr:hover .responsive-#{$color}-button {
+    @include button-variant($value, $value);
+  }
+}

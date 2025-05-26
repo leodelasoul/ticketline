@@ -1,0 +1,110 @@
+<div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+  <button class="btn btn-primary" (click)="clearFilter()">
+    <i class="bi bi-x-lg me-1"></i>
+    Clear filter
+  </button>
+  <a class="btn btn-success" [routerLink]="['/news/create']" aria-label="Add News">
+    <i class="bi bi-plus-lg me-1"></i>
+    Add News
+  </a>
+</div>
+<form class="row g-2 mb-4" (submit)="$event.preventDefault()">
+  <div class="col">
+    <label class="form-label">Text Search</label>
+    <input
+      class="form-control"
+      [(ngModel)]="searchParams.searchTerm"
+      (ngModelChange)="searchChanged()"
+      name="searchTerm"
+      placeholder="title, summary, article or event..."
+    />
+  </div>
+  <div class="col">
+    <label class="form-label">Publish After</label>
+    <input
+      type="date"
+      class="form-control"
+      [(ngModel)]="searchParams.publishDateAfter"
+      (ngModelChange)="searchChanged()"
+      name="publishDateAfter"
+    />
+  </div>
+  <div class="col">
+    <label class="form-label">Expire After</label>
+    <input
+      type="date"
+      class="form-control"
+      [(ngModel)]="searchParams.expirationDateAfter"
+      (ngModelChange)="searchChanged()"
+      name="expirationDateAfter"
+    />
+  </div>
+</form>
+
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Summary</th>
+      <th>Article</th>
+      <th>Published</th>
+      <th>Event</th>
+      <th>Expires</th>
+      <th class="min-width">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let n of news" class="align-middle">
+      <td>
+        <div class="line-clamp">
+          {{ n.title }}
+        </div>
+      </td>
+      <td style="max-width: 200px">
+        <div class="line-clamp">
+          {{ n.summary }}
+        </div>
+      </td>
+      <td style="max-width: 200px">
+        <div class="line-clamp">
+          {{ n.article }}
+        </div>
+      </td>
+      <td>{{ n.publishDate.split('T')[0] }}</td>
+      <td>
+        <div class="line-clamp">
+          {{ n.eventName || '-' }}
+        </div>
+      </td>
+      <td>{{ n.expirationDate.split('T')[0] }}</td>
+      <td>
+        <button
+          class="btn btn-sm btn-danger"
+          data-bs-toggle="modal"
+          data-bs-target="#confirm-dialog"
+          (click)="selectedNews = n"
+          aria-label="Delete News"
+        >
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<nav *ngIf="pagination.totalItems > pagination.size" aria-label="Page navigation">
+  <ngb-pagination
+    [collectionSize]="pagination.totalItems"
+    [(page)]="pagination.page"
+    [pageSize]="pagination.size"
+    (pageChange)="onPageChange($event)"
+    [maxSize]="5"
+    [boundaryLinks]="true"
+  ></ngb-pagination>
+</nav>
+<app-confirm-delete-dialog
+  id="confirm-dialog"
+  [hidden]="!selectedNews"
+  [deleteWhat]="selectedNews?.title"
+  [method]="deleteNewsMethod"
+  (confirm)="onNewsDeleteConfirm()"
+></app-confirm-delete-dialog>

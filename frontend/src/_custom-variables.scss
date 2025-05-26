@@ -1,0 +1,32 @@
+@import 'bootstrap/scss/functions';
+$primary: #05445e;
+$success: #3674E8;
+$secondary: #e3e3e3;
+$dark: #145da0;
+$info: #CDB4DB;
+$warning: #D2A126;
+$danger: #BB1215;
+$light: #FDF0F0;
+$blue: #007bff;
+$red: #a10b00;
+$green: #19e738;
+$accent: #F15BB5;
+$text-color: $dark;
+
+$theme-colors: (
+  'dark': $dark,
+  'primary': $primary,
+  'success': $success,
+  'secondary': $secondary,
+  'info': $info,
+  'warning': $warning,
+  'danger': $danger,
+  'light': $light,
+  'blue': $blue,
+  'red': $red,
+  'green': $green,
+);
+
+$custom-checkbox-color: $primary;
+$custom-checkbox-border: $accent;
+$custom-checkbox-focus-shadow: rgba($primary, 0.25);

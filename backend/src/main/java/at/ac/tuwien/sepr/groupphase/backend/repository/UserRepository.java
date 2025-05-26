@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -9,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Repository for User entity with full CRUD operations.
@@ -47,7 +48,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     User save(User user);
 
-
     /**
      * Updates a user's information.
      *
@@ -71,6 +71,53 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     @Param("blocked") Boolean blocked);
 
     /**
+     * blocks a user for given email, so that no more logins can be made or any other interaction.
+     *
+     * @param email the users mail
+     */
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u Set u.blocked = true WHERE u.email = :email")
+    void blockUser(@Param("email") String email);
+
+
+    @Query("""
+        SELECT u FROM User u
+        WHERE
+            (:fullName IS NULL OR LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :fullName, '%'))) AND
+            (:dateOfBirthAfter IS NULL OR u.dateOfBirth >= :dateOfBirthAfter) AND
+            (:email IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :email, '%'))) AND
+            (:admin IS NULL OR u.admin = :admin) AND
+            (:blocked IS NULL OR u.blocked = :blocked)
+        """)
+    Page<User> findBySearchParams(
+        @Param("fullName") String fullName,
+        @Param("dateOfBirthAfter") LocalDate dateOfBirthAfter,
+        @Param("email") String email,
+        @Param("admin") Boolean admin,
+        @Param("blocked") Boolean blocked,
+        Pageable pageable
+    );
+
+    /**
+     * unblock a user.
+     *
+     * @param id the users id
+     */
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u SET u.blocked = false WHERE u.id = :id")
+    void unblockUser(@Param("id") Long id);
+
+
+    /**
+     * counts all curent admin with blocked = false.
+     *
+     * @return the count of unblocked admins
+     */
+    int countByAdminIsTrueAndBlockedIsFalse();
+
+    /**
      * Checks if a user exists by email.
      *
      * @param email the email to check
@@ -79,12 +126,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     /**
-     * Finds a user by email (returns Optional).
+     * Finds a user by email.
      *
      * @param email the email to search for
-     * @return Optional containing the user if found
+     * @return containing the user if found
      */
-    Optional<User> findByEmail(String email);
+    User findByEmail(String email);
 
     /**
      * Finds users by first name containing the given string (case-insensitive).
@@ -101,5 +148,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return list of matching users
      */
     List<User> findByLastNameContainingIgnoreCase(String lastName);
+
 
 }

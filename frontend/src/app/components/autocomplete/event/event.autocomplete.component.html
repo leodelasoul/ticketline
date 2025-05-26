@@ -1,0 +1,13 @@
+<input
+  type="text"
+  class="form-control"
+  [attr.list]="dataListId"
+  [(ngModel)]="inputText"
+  (ngModelChange)="inputChange.next($event)"
+  [disabled]="disabled"
+  (blur)="onBlur()"
+/>
+
+<datalist [id]="dataListId">
+  <option *ngFor="let item of valueCandidates | keyvalue" [value]="item.key"></option>
+</datalist>

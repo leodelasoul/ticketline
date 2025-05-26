@@ -1,30 +1,84 @@
-import {BrowserModule} from '@angular/platform-browser';
-import {NgModule} from '@angular/core';
-import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import { BrowserModule } from '@angular/platform-browser';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
-
-import {AppRoutingModule} from './app-routing.module';
-import {AppComponent} from './app.component';
-import {HeaderComponent} from './components/header/header.component';
-import {FooterComponent} from './components/footer/footer.component';
-import {HomeComponent} from './components/home/home.component';
-import {LoginComponent} from './components/login/login.component';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
-import {httpInterceptorProviders} from './interceptors';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { HeaderComponent } from './components/header/header.component';
+import { FooterComponent } from './components/footer/footer.component';
+import { HomeComponent } from './components/home/home.component';
+import { LoginComponent } from './components/login/login.component';
+import { NgbModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
+import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
+import { ToastrModule } from 'ngx-toastr';
+import { CommonModule, DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink, RouterModule } from '@angular/router';
+import { UserCreateEditComponent } from './components/user/user-create-edit/user-create-edit.component';
+import { VerificationSuccessComponent } from './components/verification-success/verification-success.component';
+import { NewsDetailComponent } from './components/news/news-detail/news-detail.component';
+import { CreateNewsComponent } from './components/news/create/create-news.component';
+import { VenueComponent } from './components/venue/venue.component';
+import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog/confirm-delete-dialog.component';
+import { UserComponent } from './components/user/user.component';
+import { EventComponent } from './components/event/event.component';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
+import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
+import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
+import { PaginationComponent } from './components/shared/pagination/pagination.component';
 
-@NgModule({ declarations: [
-        AppComponent,
-        HeaderComponent,
-        FooterComponent,
-        HomeComponent,
-        LoginComponent,
-        NewsComponent,
-    ],
-    bootstrap: [AppComponent], imports: [BrowserModule,
-        AppRoutingModule,
-        ReactiveFormsModule,
-        NgbModule,
-        FormsModule], providers: [httpInterceptorProviders, provideHttpClient(withInterceptorsFromDi())] })
-export class AppModule {
-}
+@NgModule({
+  declarations: [
+    AppComponent,
+    HeaderComponent,
+    FooterComponent,
+    HomeComponent,
+    LoginComponent,
+    NewsComponent,
+    UserCreateEditComponent,
+    VerificationSuccessComponent,
+    CreateNewsComponent,
+    NewsDetailComponent,
+    VenueComponent,
+    ConfirmDeleteDialogComponent,
+    UserComponent,
+    EventComponent,
+    VenueEditComponent,
+    EventAutocompleteComponent,
+    AdminNewsComponent,
+  ],
+
+  bootstrap: [AppComponent],
+  imports: [
+    BrowserModule,
+    FormsModule,
+    BrowserAnimationsModule,
+    CommonModule,
+    AppRoutingModule,
+    ReactiveFormsModule,
+    NgbModule,
+    NgbPaginationModule,
+    RouterLink,
+    DecimalPipe,
+    ToastrModule.forRoot({
+      enableHtml: true,
+      timeOut: 3000,
+      positionClass: 'toast-top-right',
+      preventDuplicates: true,
+    }),
+    RouterModule,
+    BaseChartDirective,
+    PaginationComponent,
+  ],
+  providers: [
+    DatePipe,
+    httpInterceptorProviders,
+    provideHttpClient(withInterceptorsFromDi()),
+    provideCharts(withDefaultRegisterables()),
+  ],
+  exports: [ConfirmDeleteDialogComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+})
+export class AppModule {}

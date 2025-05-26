@@ -1,11 +1,98 @@
-<div class="jumbotron mt-5">
-  <h1 class="display-4">Welcome to TicketLine !</h1>
-  <hr class="my-4">
-  <a *ngIf="!authService.isLoggedIn()" class="btn btn-primary btn-lg" routerLink="/login" role="button">Login</a>
-  <div *ngIf="authService.isLoggedIn()">
-    <p>Check out the latest news from TicketLine.</p>
-    <p class="lead">
-      <a class="btn btn-primary btn-lg" routerLink="/news" role="button">News</a>
-    </p>
+<ng-container *ngIf="events.length > 0; else noSales">
+  <h1 class="fw-bold" style="position: relative">
+    Top {{ events.length }} {{ searchType ? (searchType | lowercase | titlecase) + ' -' : '' }} Events in
+    {{ searchMonth | lowercase | titlecase }}
+  </h1>
+</ng-container>
+
+<ng-template #noSales>
+  <h1 class="fw-bold" style="position: relative">
+    No ticket sales for {{ searchType ? (searchType | lowercase | titlecase) + ' -' : '' }} Events in {{ searchMonth }}
+  </h1>
+</ng-template>
+
+<div class="container z-0" style="position: relative; top: -50px">
+  <div class="d-flex justify-content-center align-items-start" style="height: 450px">
+    <!-- Chart Section -->
+    <div class="chart-container me-5" style="max-width: 500px; overflow: visible">
+      <canvas baseChart [data]="chartData" [type]="chartType" [options]="chartOptions"></canvas>
+    </div>
+
+    <!-- Form Section -->
+    <form
+      class="d-flex flex-column ms-4 justify-content-center"
+      (submit)="loadEvents()"
+      style="height: 450px; min-width: 200px"
+    >
+      <button type="submit" hidden>submit</button>
+
+      <div class="mb-3">
+        <label for="searchType" class="form-label">Event Type</label>
+        <select
+          id="searchType"
+          [(ngModel)]="searchType"
+          (ngModelChange)="searchChanged()"
+          name="searchType"
+          class="form-select"
+        >
+          <option [value]="''">All</option>
+          <option *ngFor="let type of eventTypes" [value]="type">
+            {{ type.charAt(0) + type.slice(1).toLowerCase() }}
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label for="searchMonth" class="form-label">Month</label>
+        <select
+          id="searchMonth"
+          [(ngModel)]="searchMonth"
+          (ngModelChange)="searchChanged()"
+          name="searchMonth"
+          class="form-select"
+        >
+          <option *ngFor="let month of months" [value]="month">
+            {{ month }}
+          </option>
+        </select>
+      </div>
+    </form>
   </div>
+
+  <swiper-container
+    class="mb-5"
+    slides-per-view="5"
+    space-between="10"
+    navigation="true"
+    pagination="true"
+    loop="false"
+    slides-per-group="3"
+    style="width: 100%; height: 300px; overflow: visible"
+  >
+    @for (event of events; track event.id; let i = $index) {
+      <swiper-slide>
+        <div class="pt-3 pb-5 ps-2 pe-2" style="height: 100%">
+          <div
+            class="card border-0 rounded-3 shadow h-100 pb-3"
+            (mouseenter)="highlightChartSegment(i)"
+            (mouseleave)="clearChartHighlight()"
+            [ngClass]="{ 'highlighted-card': activeEventId === i }"
+            (click)="navigateToEventDetail(event.id)"
+            style="cursor: pointer"
+          >
+            <img
+              [src]="imageUrls.get(event.id) || fallbackImages.get(toEventTypeEnum(event.type))"
+              class="card-img-top"
+              alt="Event-image"
+              style="height: 180px; object-fit: cover"
+            />
+            <div class="card-body p-2">
+              <h5 class="card-title">{{ event.name }}</h5>
+              <p class="fw-semibold">from € {{ event.lowestPrice }}</p>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+    }
+  </swiper-container>
 </div>

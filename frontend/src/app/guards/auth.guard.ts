@@ -1,20 +1,29 @@
-import {Injectable} from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {AuthService} from '../services/auth.service';
+import { AuthService } from '../services/auth.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class AuthGuard  {
-
-  constructor(private authService: AuthService,
-              private router: Router) {}
+export class AuthGuard {
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
 
   canActivate(): boolean {
     if (this.authService.isLoggedIn()) {
       return true;
     } else {
       this.router.navigate(['/login']);
+      return false;
+    }
+  }
+  canActivateAsAdmin(): boolean {
+    if (this.authService.isLoggedIn() && this.authService.getUserRole() === 'ADMIN') {
+      return true;
+    } else {
+      this.router.navigate(['/']);
       return false;
     }
   }
