@@ -1,8 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -33,4 +36,32 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return the saved performance entity
      */
     Performance save(Performance performance);
+
+    /**
+     * Finds all performances associated with a specific event.
+     *
+     * @param eventId the ID of the event for which performances should be retrieved
+     * @return a list of performances linked to the given event ID
+     */
+    @Query("SELECT p FROM Performance p WHERE p.event.id = :eventId")
+    List<Performance> findByEventId(@Param("eventId") Long eventId);
+
+    @Query("""
+            SELECT DISTINCT p
+            FROM Performance p
+            LEFT JOIN FETCH p.prices
+            WHERE p.id IN :performanceIds
+        """)
+    List<Performance> fetchPerformancesWithPrices(@Param("performanceIds") List<Long> performanceIds);
+
+
+    /**
+     * Finds all performances associated with a specific event.
+     *
+     * @param event the event for which performances should be retrieved
+     * @return a list of performances linked to the given event
+     */
+    List<Performance> getPerformanceByEvent(Event event);
+
+
 }

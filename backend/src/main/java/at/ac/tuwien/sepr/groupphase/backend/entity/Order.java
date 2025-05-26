@@ -6,14 +6,24 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.FutureOrPresent;
-import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.Objects;
 
-
+/**
+ * Represents Order entity in persistent data store.
+ */
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
+@Builder
 @Table(name = "orders")
 public class Order {
     @Id
@@ -21,35 +31,7 @@ public class Order {
     private Long id;
 
     @Column(nullable = false, name = "date_of_purchase")
-    @FutureOrPresent(message = "Date of purchase can't be in the past")
-    @NotNull(message = "Date of purchase can't be null")
     private LocalDate dateOfPurchase;
-
-    //Setters and getters
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public LocalDate getDateOfPurchase() {
-        return dateOfPurchase;
-    }
-
-    public void setDateOfPurchase(LocalDate dateOfPurchase) {
-        this.dateOfPurchase = dateOfPurchase;
-    }
-
-    //Constructors
-    public Order() {
-    }
-
-    public Order(Long id, LocalDate dateOfPurchase) {
-        this.id = id;
-        this.dateOfPurchase = dateOfPurchase;
-    }
 
     //Mandatory funktion definitions
     @Override
@@ -77,34 +59,5 @@ public class Order {
             + '}';
     }
 
-    //Builder definition
-    public static final class OrderBuilder {
-        private Long id;
-        private LocalDate dateOfPurchase;
-
-        private OrderBuilder() {
-        }
-
-        public static OrderBuilder anOrder() {
-            return new OrderBuilder();
-        }
-
-        public OrderBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public OrderBuilder withDateOfPurchase(LocalDate dateOfPurchase) {
-            this.dateOfPurchase = dateOfPurchase;
-            return this;
-        }
-
-        public Order build() {
-            Order order = new Order();
-            order.setId(id);
-            order.setDateOfPurchase(dateOfPurchase);
-            return order;
-        }
-    }
 
 }

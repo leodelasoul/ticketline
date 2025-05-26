@@ -13,6 +13,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Price.
+ */
 @Component
 public class PriceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -38,15 +41,18 @@ public class PriceDataGenerator {
         }
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     private List<Price> generatePrice() {
         List<Price> prices = new ArrayList<>();
         try {
             LOGGER.info("generating {} price entries", NUMBER_OF_PRICES_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_PRICES_TO_GENERATE; i++) {
-                Price price = Price.PriceBuilder.aPrice()
-                    .withPrice((float) (100.00 + i))
-                    .withSector(sectorRepository.findSectorById((i % (sectorRepository.count() / 3)) + 1))
-                    .withPerformance(performanceRepository.findPerformanceById(i % performanceRepository.count() + 1))
+                Price price = Price.builder()
+                    .price((float) (100.00 + i))
+                    .sector(sectorRepository.findSectorById((i % (sectorRepository.count() / 3)) + 1))
+                    .performance(performanceRepository.findPerformanceById(i % performanceRepository.count() + 1))
                     .build();
                 LOGGER.debug("saving price {}", price);
                 priceRepository.save(price);

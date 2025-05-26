@@ -14,6 +14,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Invoice.
+ */
 @Component
 public class InvoiceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -29,6 +32,9 @@ public class InvoiceDataGenerator {
         this.orderRepository = orderRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (invoiceRepository.count() > 0) {
             LOGGER.info("Invoices already generated");
@@ -43,9 +49,9 @@ public class InvoiceDataGenerator {
         try {
             LOGGER.info("generating {} invoices entries", orderRepository.count());
             for (int i = 1; i <= orderRepository.count(); i++) {
-                Invoice invoice = Invoice.InvoiceBuilder.anInvoice()
-                    .withCreationDate(TEST_INVOICE_DATE.plusDays(i / 10).plusHours(i / 3))
-                    .withOrder(orderRepository.getReferenceById((long) i))
+                Invoice invoice = Invoice.builder()
+                    .creationDate(TEST_INVOICE_DATE.plusDays(i / 10).plusHours(i / 3))
+                    .order(orderRepository.getReferenceById((long) i))
                     .build();
                 LOGGER.debug("saving invoice {}", invoice);
                 invoiceRepository.save(invoice);

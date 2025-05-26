@@ -8,12 +8,24 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+/**
+ * Represents Invoice entity in persistent data store.
+ */
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @Table(name = "invoices")
 public class Invoice {
     @Id
@@ -21,12 +33,11 @@ public class Invoice {
     private Long id;
 
     @Column(nullable = false, name = "creation_date")
-    @NotNull(message = "Creation date can't be blank")
     private LocalDateTime creationDate;
+
 
     @OneToOne
     @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)
-    @NotNull(message = "Order can't be null")
     private Order order;
 
     //Setters and getters
@@ -54,15 +65,6 @@ public class Invoice {
         this.order = order;
     }
 
-    //Constructors
-    public Invoice() {
-    }
-
-    public Invoice(Long id, LocalDateTime creationDate, Order order) {
-        this.id = id;
-        this.creationDate = creationDate;
-        this.order = order;
-    }
 
     //Mandatory funktion definitions
     @Override
@@ -89,42 +91,6 @@ public class Invoice {
             + ", creation_date=" + creationDate
             + ", order=" + order
             + '}';
-    }
-
-    public static final class InvoiceBuilder {
-        private Long id;
-        private LocalDateTime creationDate;
-        private Order order;
-
-        private InvoiceBuilder() {
-        }
-
-        public static InvoiceBuilder anInvoice() {
-            return new InvoiceBuilder();
-        }
-
-        public InvoiceBuilder withId(Long id) {
-            this.id = id;
-            return this;
-        }
-
-        public InvoiceBuilder withCreationDate(LocalDateTime creationDate) {
-            this.creationDate = creationDate;
-            return this;
-        }
-
-        public InvoiceBuilder withOrder(Order order) {
-            this.order = order;
-            return this;
-        }
-
-        public Invoice build() {
-            Invoice invoice = new Invoice();
-            invoice.setId(id);
-            invoice.setCreationDate(creationDate);
-            invoice.setOrder(order);
-            return invoice;
-        }
     }
 
 

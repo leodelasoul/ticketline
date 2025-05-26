@@ -1,0 +1,99 @@
+<div class="container mt-4">
+  <h1 class="fw-bold">Venues</h1>
+
+  <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error!</strong>
+    {{ errorMessage }}
+    <button type="button" (click)="vanishError()" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  </div>
+
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Street</th>
+              <th>City</th>
+              <th>Country</th>
+              <th>Zip Code</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let venue of venues">
+              <tr>
+                <td>{{ venue.name }}</td>
+                <td>{{ venue.street }}</td>
+                <td>{{ venue.city }}</td>
+                <td>{{ venue.country }}</td>
+                <td>{{ venue.zipCode }}</td>
+                <td>
+                  <div class="btn-group">
+                    <button class="btn btn-primary btn-sm fixed-width-btn" (click)="toggleVenueDetails(venue)">
+                      {{ expandedVenue?.id === venue.id ? 'Hide' : 'Details' }}
+                    </button>
+                    <a
+                      class="btn btn-sm responsive-info-button"
+                      aria-label="Edit Venue"
+                      *ngIf="isAdmin()"
+                      (click)="editVenue(venue)"
+                    >
+                      <i class="bi bi-pencil">Edit</i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="expandedVenue?.id === venue.id">
+                <td colspan="6" class="p-0">
+                  <div class="card detail-card m-2">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-6">
+                          <h4>{{ venue.name }} Details</h4>
+                          <p>
+                            <strong>Address:</strong>
+                            {{ venue.street }}, {{ venue.zipCode }} {{ venue.city }},
+                            {{ venue.country }}
+                          </p>
+                        </div>
+                        <div class="col-md-6">
+                          <h4>Stages</h4>
+                          <div *ngIf="loadingStages" class="text-center">
+                            <div class="spinner-border" role="status">
+                              <span class="visually-hidden">Loading...</span>
+                            </div>
+                          </div>
+                          <div *ngIf="!loadingStages">
+                            <div *ngIf="venueStages.length === 0" class="alert alert-info">
+                              No stages found for this venue.
+                            </div>
+                            <div *ngIf="venueStages.length > 0" class="table-responsive">
+                              <table class="table table-sm">
+                                <thead>
+                                  <tr>
+                                    <th>Name</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr *ngFor="let stage of venueStages">
+                                    <td>{{ stage.name }}</td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

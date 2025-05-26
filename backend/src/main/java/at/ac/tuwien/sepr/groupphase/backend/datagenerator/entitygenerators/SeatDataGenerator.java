@@ -14,6 +14,9 @@ import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Class for data generation for Seat.
+ */
 @Component
 public class SeatDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -29,6 +32,9 @@ public class SeatDataGenerator {
         this.stageRepository = stageRepository;
     }
 
+    /**
+     * Generates Test Data and inserts it in persistent Database for corresponding Entity, when no data already exist.
+     */
     public void generateData() {
         if (seatRepository.count() > 0) {
             LOGGER.info("Seats already generated");
@@ -53,15 +59,15 @@ public class SeatDataGenerator {
             for (long i = 0; i < stageRepository.count() / 2; i++) {
                 for (int j = 0; j < 10; j++) {
                     for (int k = 0; k < 10; k++) {
-                        Seat.SeatBuilder seatBuild = Seat.SeatBuilder.aSeat()
-                            .withNumber(k + 1)
-                            .withRow(j + 1)
-                            .withSector(sectorRepository.findSectorById((long) (j / 2 + 1)))
-                            .withStage(stageRepository.findStageById(i + 1));
+                        Seat.SeatBuilder seatBuild = Seat.builder()
+                            .columnNumber(k + 1)
+                            .rowNumber(j + 1)
+                            .sector(sectorRepository.findSectorById((long) (j / 2 + 1)))
+                            .stage(stageRepository.findStageById(i + 1));
                         if (j < 3) {
-                            seatBuild.withType(SeatType.STANDING);
+                            seatBuild.type(SeatType.STANDING);
                         } else {
-                            seatBuild.withType(SeatType.SEATING);
+                            seatBuild.type(SeatType.SEATING);
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in small Stage", seat);
@@ -84,15 +90,15 @@ public class SeatDataGenerator {
             for (long i = stageRepository.count() / 2; i < (stageRepository.count() / 4) * 3; i++) {
                 for (int j = 0; j < 10; j++) {
                     for (int k = 0; k < 20; k++) {
-                        Seat.SeatBuilder seatBuild = Seat.SeatBuilder.aSeat()
-                            .withNumber(k + 1)
-                            .withRow(j + 1)
-                            .withSector(sectorRepository.findSectorById((long) (j / 5 + 1)))
-                            .withStage(stageRepository.findStageById(i + 1));
+                        Seat.SeatBuilder seatBuild = Seat.builder()
+                            .columnNumber(k + 1)
+                            .rowNumber(j + 1)
+                            .sector(sectorRepository.findSectorById((long) (j / 5 + 1)))
+                            .stage(stageRepository.findStageById(i + 1));
                         if (j < 5) {
-                            seatBuild.withType(SeatType.STANDING);
+                            seatBuild.type(SeatType.STANDING);
                         } else {
-                            seatBuild.withType(SeatType.SEATING);
+                            seatBuild.type(SeatType.SEATING);
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in medium stage", seat);
@@ -115,15 +121,15 @@ public class SeatDataGenerator {
             for (long i = (stageRepository.count() / 4) * 3; i < stageRepository.count(); i++) {
                 for (int j = 0; j < 20; j++) {
                     for (int k = 0; k < 20; k++) {
-                        Seat.SeatBuilder seatBuild = Seat.SeatBuilder.aSeat()
-                            .withNumber(k + 1)
-                            .withRow(j + 1)
-                            .withSector(sectorRepository.findSectorById((long) (j / 4 + 1)))
-                            .withStage(stageRepository.findStageById(i + 1));
+                        Seat.SeatBuilder seatBuild = Seat.builder()
+                            .columnNumber(k + 1)
+                            .rowNumber(j + 1)
+                            .sector(sectorRepository.findSectorById((long) (j / 4 + 1)))
+                            .stage(stageRepository.findStageById(i + 1));
                         if (j < 10) {
-                            seatBuild.withType(SeatType.STANDING);
+                            seatBuild.type(SeatType.STANDING);
                         } else {
-                            seatBuild.withType(SeatType.SEATING);
+                            seatBuild.type(SeatType.SEATING);
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in big Stage", seat);

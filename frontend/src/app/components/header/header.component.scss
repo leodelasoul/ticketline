@@ -1,0 +1,11 @@
+.nav-item {
+  transition: opacity 0.3s ease;
+}
+
+.nav-item:hover {
+  opacity: 0.9;
+}
+
+.active-button {
+  background-color: #06225e !important;
+}

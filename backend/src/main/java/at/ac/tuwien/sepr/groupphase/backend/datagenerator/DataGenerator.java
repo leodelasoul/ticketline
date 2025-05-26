@@ -19,6 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+/**
+ * Generates Example Data for profile "generateData".
+ */
 @Profile("generateData")
 @Component
 public class DataGenerator {
@@ -60,7 +63,7 @@ public class DataGenerator {
     @PostConstruct
     public void generateData() {
         //Loading Entities without Foreign Keys
-        userDataGenerator.loadUserData();
+        userDataGenerator.generateData();
         artistDataGenerator.generateData();
         sectorDataGenerator.generateData();
         orderDataGenerator.generateData();

@@ -1,0 +1,328 @@
+<!-- Show toggle only for admins -->
+<h1 class="fw-bold" *ngIf="isAdmin && isAdminView">Admin Event Management</h1>
+<h1 class="fw-bold" *ngIf="!isAdminView">Upcoming Events</h1>
+<div class="container" *ngIf="isAdmin">
+  <button class="btn btn-primary" (click)="toggleView()">Switch to {{ isAdminView ? 'User' : 'Admin' }} View</button>
+</div>
+<!-- Admin View -->
+<div *ngIf="isAdmin && isAdminView" class="container mt-4">
+  <button class="btn btn-primary" (click)="clearFilter()" aria-label="Clear filter">
+    <i class="bi bi-x-lg g me-1"></i>
+    Clear filter
+  </button>
+
+  <form class="d-flex flex-row w-auto mb-3" (submit)="loadEvents(pagination.page)">
+    <button type="submit" hidden>submit</button>
+
+    <div class="d-flex flex-row w-100 mb-3">
+      <div class="flex-grow-1">
+        <label for="searchTerm" class="col-form-label">Text Search</label>
+        <input
+          (ngModelChange)="searchChanged()"
+          [(ngModel)]="searchParams.searchTerm"
+          type="text"
+          id="searchTerm"
+          name="searchTerm"
+          class="form-control"
+          placeholder="Search for event name, description, city or venue"
+        />
+      </div>
+
+      <div class="flex-grow-1 ms-2">
+        <label for="searchType" class="col-form-label">Event Type</label>
+        <select
+          id="searchType"
+          [(ngModel)]="searchParams.type"
+          (ngModelChange)="searchChanged()"
+          name="searchType"
+          class="form-select"
+        >
+          <option [value]="''">All</option>
+          <option *ngFor="let type of eventTypes" [value]="type">
+            {{ type | lowercase | titlecase }}
+          </option>
+        </select>
+      </div>
+
+      <div class="flex-grow-1 ms-2">
+        <label for="searchDateAfter" class="col-form-label">Event After</label>
+        <input
+          type="date"
+          (ngModelChange)="searchChanged()"
+          [(ngModel)]="searchParams.dateAfter"
+          id="searchDateAfter"
+          name="searchDateAfter"
+          pattern="\d{2}-\d{2}-\d{4}"
+          placeholder="dd/MM/yyyy"
+          class="form-control"
+        />
+      </div>
+
+      <div class="flex-grow-1 ms-2">
+        <label for="searchDateBefore" class="col-form-label">Event Before</label>
+        <input
+          type="date"
+          (ngModelChange)="searchChanged()"
+          [(ngModel)]="searchParams.dateBefore"
+          id="searchDateBefore"
+          name="searchDateBefore"
+          pattern="\d{2}-\d{2}-\d{4}"
+          placeholder="dd/MM/yyyy"
+          class="form-control"
+        />
+      </div>
+
+      <div class="flex-grow-1 ms-2" style="max-width: 200px">
+        <label for="searchPriceHigherThan" class="col-form-label">Price Higher than €</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          id="searchPriceHigherThan"
+          name="searchPriceHigherThan"
+          class="form-control"
+          [(ngModel)]="searchParams.priceHigherThan"
+          (ngModelChange)="searchChanged()"
+        />
+      </div>
+
+      <div class="flex-grow-1 ms-2" style="max-width: 200px">
+        <label for="searchPriceLowerThan" class="col-form-label">Price Lower than €</label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          id="searchPriceLowerThan"
+          name="searchPriceLowerThan"
+          class="form-control"
+          [(ngModel)]="searchParams.priceLowerThan"
+          (ngModelChange)="searchChanged()"
+        />
+      </div>
+    </div>
+  </form>
+
+  <div class="mt-3">
+    <table class="table table-hover">
+      <thead>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Description</th>
+        <th>City</th>
+        <th>Venue</th>
+        <th>Price</th>
+        <th>Performances</th>
+        <th>Dates</th>
+        <th class="min-width">Actions</th>
+      </thead>
+      <tbody>
+        @for (event of events; track event.id) {
+          <tr class="center-td">
+            <td>{{ event.name }}</td>
+            <td>{{ event.type | titlecase }}</td>
+            <td>
+              <span class="d-inline-block text-truncate" style="max-width: 350px" title="{{ event.description }}">
+                {{ event.description }}
+              </span>
+            </td>
+            <td>{{ event.city }}</td>
+            <td>{{ event.venueName }}</td>
+            <td>from €{{ event.lowestPrice }}</td>
+            <td class="text-center">{{ event.numberOfPerformances }}</td>
+            <td>{{ getDateOnly(event.firstPerformanceDate) }} - {{ getDateOnly(event.lastPerformanceDate) }}</td>
+            <td>
+              <div class="btn-group">
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Info Event"
+                  [routerLink]="['/event', event.id]"
+                >
+                  <i class="bi bi-info-circle">Info</i>
+                </a>
+
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Edit Event"
+                  [routerLink]="['/event/edit', event.id]"
+                >
+                  <i class="bi bi-pencil">Edit</i>
+                </a>
+                <button
+                  class="btn btn-sm responsive-danger-button"
+                  data-bs-toggle="modal"
+                  data-bs-target="#confirm-dialog"
+                  aria-label="Delete Event"
+                >
+                  <i class="bi bi-trash">Delete</i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
+      <div>
+        <span class="me-3">
+          {{ eventCount }}
+        </span>
+
+        <ngb-pagination
+          [(page)]="pagination.page"
+          [pageSize]="pagination.size"
+          [collectionSize]="pagination.totalItems"
+          [maxSize]="5"
+          [boundaryLinks]="true"
+          (pageChange)="onPageChange($event)"
+        ></ngb-pagination>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="!isAdminView">
+  <!-- Normal/User view with Upcoming -->
+
+  <div class="container mt-4">
+    @for (event of events; track event.name) {
+      <div class="card mb-3 mt-3 rounded-3 shadow border-0">
+        <div class="row g-0">
+          <div class="col-md-3 d-flex align-items-center justify-content-start rounded">
+            <img
+              [src]="imageUrls.get(event.id) || fallbackImages.get(toEventTypeEnum(event.type))"
+              class="img-fluid rounded-3"
+              alt="image"
+              style="max-height: 200px; width: 100%"
+            />
+          </div>
+          <div class="col-md-9 p-2">
+            <div class="card-body h-100">
+              <div class="row">
+                <div class="col-md-9">
+                  <h5 class="card-title fs-4 fw-semibold mb-1">{{ event.name }}</h5>
+                  <p class="mb-1">{{ event.type | lowercase | titlecase }}</p>
+                  <p class="mb-3">
+                    {{ event.city }} | {{ event.venueName }} | {{ getDateOnly(event.firstPerformanceDate) }}
+                    {{
+                      event.lastPerformanceDate === event.firstPerformanceDate
+                        ? ''
+                        : ' - ' + getDateOnly(event.lastPerformanceDate)
+                    }}
+                  </p>
+                  <p class="card-text">{{ event.description }}</p>
+                </div>
+
+                <div class="col-md-3 text-end d-flex flex-column justify-content-start align-items-center">
+                  <p class="mb-1 fw-bold fs-5">from € {{ event.lowestPrice | number: '1.2-2' }}</p>
+
+                  <button class="btn btn-outline-primary mb-2 w-100" [routerLink]="['/event', event.id]">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Details
+                  </button>
+
+                  <button class="btn btn-primary w-100" (click)="togglePerformances(event.id)">
+                    {{
+                      event.numberOfPerformances === 1 ? '1 Performance' : event.numberOfPerformances + ' Performances'
+                    }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-0" *ngIf="expandedEventId === event.id">
+          <div class="col-12">
+            <div class="card-body bg-light p-3 mt-2 rounded-3">
+              <h5 class="mb-3">Performances</h5>
+
+              <div *ngIf="loadingPerformances" class="text-center py-3">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+
+              <div *ngIf="!loadingPerformances && performances.length === 0" class="text-center py-3">
+                <p>No performances found for this event.</p>
+              </div>
+
+              <div *ngIf="!loadingPerformances && performances.length > 0">
+                <div class="accordion" id="performancesAccordion">
+                  <div class="accordion-item mb-2" *ngFor="let performance of performances; let i = index">
+                    <h2 class="accordion-header">
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        [attr.data-bs-target]="'#collapse' + i"
+                        aria-expanded="false"
+                        [attr.aria-controls]="'collapse' + i"
+                      >
+                        <div class="d-flex justify-content-between w-100">
+                          <span>
+                            <strong>{{ performance.artist.name }}</strong>
+                            - {{ performance.genre }}
+                          </span>
+                          <span class="ms-3">{{ formatTime(performance.startTime) }}</span>
+                        </div>
+                      </button>
+                    </h2>
+                    <div
+                      [id]="'collapse' + i"
+                      class="accordion-collapse collapse"
+                      data-bs-parent="#performancesAccordion"
+                    >
+                      <div class="accordion-body">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <p>
+                              <strong>Duration:</strong>
+                              {{ performance.duration }} minutes
+                            </p>
+                            <p>
+                              <strong>Stage:</strong>
+                              {{ performance.stage.name }}
+                            </p>
+                            <p>
+                              <strong>Artist:</strong>
+                              {{ performance.artist.name }}
+                            </p>
+                          </div>
+                          <div class="col-md-6">
+                            <p class="mb-2"><strong>Prices:</strong></p>
+                            <ul class="list-group">
+                              <li
+                                class="list-group-item d-flex justify-content-between align-items-center"
+                                *ngFor="let price of performance.prices"
+                              >
+                                {{ price.sector }}
+                                <span class="badge bg-primary rounded-pill">€{{ price.price }}</span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
+    <div>
+      <span class="me-3">{{ eventCount }}</span>
+    </div>
+  </div>
+
+  <app-pagination
+    [currentPage]="pagination.page"
+    [totalPages]="pagination.totalPages"
+    [totalItems]="pagination.totalItems"
+    (pageChange)="goToPage($event)"
+  ></app-pagination>
+</div>

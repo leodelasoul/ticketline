@@ -1,4 +1,104 @@
-/* You can add global styles to this file, and also import other style files */
-body {
-  background-color: whitesmoke;
+@import './custom-variables';
+@import 'bootstrap/scss/bootstrap';
+
+//@import 'ngx-toastr/toastr';
+@import 'ngx-toastr/toastr-bs5-alert';
+
+
+.btn-success {
+  background-color: $success !important;
+  border-color: $success !important;
+}
+.btn-primary {
+  background-color: $primary !important;
+  border-color: $primary !important;
+}
+.btn-secondary {
+  background-color: $secondary !important;
+  border-color: $secondary !important;
+}
+.btn-info {
+  background-color: $info !important;
+  border-color: $info !important;
+}
+.btn-warning {
+  background-color: $warning !important;
+  border-color: $warning !important;
+}
+.btn-danger {
+  background-color: $danger !important;
+  border-color: $danger !important;
+}
+.text-danger {
+  color: $danger !important;
+}
+
+.form-check-input:checked {
+  background-color: #000 !important;
+  border-color: #000 !important;
+}
+
+.navbar-dark.bg-dark {
+  background-color: $dark !important;
+}
+
+.form-check {
+  .form-check-input {
+    &:checked {
+      background-color: $custom-checkbox-color;
+      border-color: $custom-checkbox-color;
+    }
+
+    &:focus {
+      border-color: darken($custom-checkbox-border, 10%);
+      box-shadow: 0 0 0 0.25rem $custom-checkbox-focus-shadow;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+
+  &.form-switch {
+    .form-check-input {
+      &:checked {
+        background-color: $custom-checkbox-color;
+        border-color: $custom-checkbox-color;
+      }
+    }
+  }
+}
+
+.form-check-sm {
+  .form-check-input {
+    transform: scale(0.8);
+    margin-top: 0.28rem;
+  }
+}
+
+.form-check-lg {
+  .form-check-input {
+    transform: scale(1.2);
+    margin-top: 0.18rem;
+  }
+}
+.disabled {
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.btn, .nav-link {
+  transition: opacity 0.7s ease;
+}
+
+.btn:hover {
+  opacity: 0.5;
+}
+.fw-bold {
+  color: black;
+  font-weight: bold;
+  font-size: 2.5rem;
+  text-align: center;
+  margin-top: 1.5rem;
+  margin-bottom: 2rem;
 }

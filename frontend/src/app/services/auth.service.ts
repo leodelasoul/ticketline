@@ -1,20 +1,25 @@
-import {Injectable} from '@angular/core';
-import {AuthRequest} from '../dtos/auth-request';
-import {Observable} from 'rxjs';
+import { Injectable, Injector } from '@angular/core';
+import { AuthRequest } from '../dtos/auth-request';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import {tap} from 'rxjs/operators';
-import {jwtDecode} from 'jwt-decode';
-import {Globals} from '../global/globals';
+import { take, tap } from 'rxjs/operators';
+import { jwtDecode } from 'jwt-decode';
+import { Globals } from '../global/globals';
+import { User } from '../dtos/user';
+import { UserService } from './user.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
-
   private authBaseUri: string = this.globals.backendUri + '/authentication';
+  public loggedInUser: User;
 
-  constructor(private httpClient: HttpClient, private globals: Globals) {
-  }
+  constructor(
+    private httpClient: HttpClient,
+    private globals: Globals,
+    private injector: Injector
+  ) {}
 
   /**
    * Login in the user. If it was successful, a valid JWT token will be stored
@@ -22,23 +27,39 @@ export class AuthService {
    * @param authRequest User data
    */
   loginUser(authRequest: AuthRequest): Observable<string> {
-    return this.httpClient.post(this.authBaseUri, authRequest, {responseType: 'text'})
-      .pipe(
-        tap((authResponse: string) => this.setToken(authResponse))
-      );
+    return (
+      this.httpClient
+        .post(this.authBaseUri, authRequest, { responseType: 'text' })
+        //.pipe(tap((authResponse: string) => this.setToken(authResponse)));
+        .pipe(
+          tap((authResponse: string) => {
+            this.setToken(authResponse);
+            localStorage.setItem('userEmail', authRequest.email);
+            const userService = this.injector.get(UserService);
+            userService
+              .getByEmail(authRequest.email)
+              .pipe(take(1))
+              .subscribe(dto => {
+                const u: User = { ...dto, dateOfBirth: new Date(dto.dateOfBirth) };
+                userService.currentUser.next(u);
+              });
+          })
+        )
+    );
   }
-
 
   /**
    * Check if a valid JWT token is saved in the localStorage
    */
   isLoggedIn() {
-    return !!this.getToken() && (this.getTokenExpirationDate(this.getToken()).valueOf() > new Date().valueOf());
+    return !!this.getToken() && this.getTokenExpirationDate(this.getToken()).valueOf() > new Date().valueOf();
   }
 
   logoutUser() {
     console.log('Logout');
     localStorage.removeItem('authToken');
+    localStorage.removeItem('userEmail');
+    this.injector.get(UserService).currentUser.next(null);
   }
 
   getToken() {
@@ -61,12 +82,22 @@ export class AuthService {
     return 'UNDEFINED';
   }
 
+  /**
+   * Returns the user email based on the current token
+   */
+  getUserEmail() {
+    if (this.getToken() != null) {
+      const decoded: any = jwtDecode(this.getToken());
+      return decoded.sub;
+    }
+    return 'UNDEFINED';
+  }
+
   private setToken(authResponse: string) {
     localStorage.setItem('authToken', authResponse);
   }
 
   private getTokenExpirationDate(token: string): Date {
-
     const decoded: any = jwtDecode(token);
     if (decoded.exp === undefined) {
       return null;
@@ -76,5 +107,4 @@ export class AuthService {
     date.setUTCSeconds(decoded.exp);
     return date;
   }
-
 }

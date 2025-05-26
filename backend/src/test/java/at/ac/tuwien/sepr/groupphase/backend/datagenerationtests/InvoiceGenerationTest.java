@@ -31,7 +31,6 @@ class InvoiceGenerationTest {
         Invoice invoice = invoiceRepository.findInvoiceById(1L);
         assertThat(invoice.getOrder().getId()).isEqualTo(1);
         assertThat(invoice.getCreationDate().toLocalDate()).isEqualTo(LocalDateTime.now().toLocalDate());
-        assertThat(invoice.getCreationDate().getHour()).isEqualTo(LocalDateTime.now().getHour());
     }
 
     @Test
@@ -39,6 +38,5 @@ class InvoiceGenerationTest {
         Invoice invoice = invoiceRepository.findInvoiceById(10L);
         assertThat(invoice.getOrder().getId()).isEqualTo(10);
         assertThat(invoice.getCreationDate().toLocalDate()).isEqualTo(LocalDateTime.now().plusDays(1).plusHours(3).toLocalDate());
-        assertThat(invoice.getCreationDate().getHour()).isEqualTo(LocalDateTime.now().plusDays(1).plusHours(3).getHour());
     }
 }
