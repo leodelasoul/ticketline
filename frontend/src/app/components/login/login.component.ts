@@ -3,6 +3,8 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AuthRequest } from '../../dtos/auth-request';
+import { ToastrService } from 'ngx-toastr';
+import { ErrorFormatterService } from 'src/app/services/error-formatter.service';
 
 @Component({
   selector: 'app-login',
@@ -14,14 +16,13 @@ export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   // After first submission attempt, form validation will start
   submitted = false;
-  // Error flag
-  error = false;
-  errorMessage = '';
 
   constructor(
     private formBuilder: UntypedFormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private toaster: ToastrService,
+    private errorFormatter: ErrorFormatterService
   ) {
     this.loginForm = this.formBuilder.group({
       username: ['', [Validators.required]],
@@ -70,25 +71,16 @@ export class LoginComponent implements OnInit {
       error: error => {
         console.log('Could not log in due to:');
         console.log(error);
-        this.error = true;
-        if (typeof error.error === 'object') {
-          this.errorMessage = error.error;
-        } else {
-          this.errorMessage = error.error;
-        }
+        this.toaster.error(this.errorFormatter.formatSimpleError(error), 'Login Error', {
+          enableHtml: true,
+          timeOut: 5000,
+        });
       },
     });
   }
 
   forgotPassword() {
     this.router.navigate(['/forgot-password']);
-  }
-
-  /**
-   * Error flag will be deactivated, which clears the error message
-   */
-  vanishError() {
-    this.error = false;
   }
 
   ngOnInit() {

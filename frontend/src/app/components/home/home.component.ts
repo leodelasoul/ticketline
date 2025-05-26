@@ -28,7 +28,7 @@ export class HomeComponent implements OnInit {
     private router: Router
   ) {}
 
-  events: TopEventDto[];
+  events: TopEventDto[] = [];
   searchType: string = '';
   searchMonth: string = '';
   searchChangedObservable = new Subject<void>();

@@ -21,4 +21,9 @@ export class ErrorFormatterService {
     }
     return message;
   }
+
+  formatSimpleError(error: any): string {
+    const jsonError = JSON.parse(error.error) || {};
+    return jsonError?.message;
+  }
 }

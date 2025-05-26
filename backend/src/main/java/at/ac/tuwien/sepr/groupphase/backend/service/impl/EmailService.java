@@ -33,8 +33,7 @@ public class EmailService implements IEmailService {
         String emailSubject = "User Registration Verification Link";
         String emailBody = String.format("Hello %s %s,\n\nPlease verify your account by clicking the link below:\n%s\n\nThank you for registering!",
             userData.getFirstName(), userData.getLastName(), verificationCode);
-        //TODO userDto.getEmail()
-        this.sendEmail(this.recipientEmail, emailSubject, emailBody);
+        this.sendEmail(userData.getEmail(), emailSubject, emailBody);
     }
 
 
@@ -54,7 +53,6 @@ public class EmailService implements IEmailService {
             userDto.getEmail(),
             tempPassword
         );
-        //TODO userDto.getEmail()
-        this.sendEmail(this.recipientEmail, emailSubject, emailBody);
+        this.sendEmail(userDto.getEmail(), emailSubject, emailBody);
     }
 }

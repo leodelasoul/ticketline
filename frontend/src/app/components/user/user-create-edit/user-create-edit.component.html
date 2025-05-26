@@ -208,7 +208,12 @@
             <span *ngIf="!isLoading">Submit</span>
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           </button>
-          <button class="btn btn-danger w-25" *ngIf="!isAdminCreateMode" type="submit" (click)="deleteUser(this.user)">
+          <button
+            class="btn btn-danger w-25"
+            *ngIf="!(isAdminCreateMode || isRegisterMode)"
+            type="submit"
+            (click)="deleteUser(this.user)"
+          >
             <span *ngIf="!isLoading">Remove</span>
           </button>
         </div>
