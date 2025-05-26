@@ -31,7 +31,7 @@ public class PerformanceDataGenerator {
 
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
-    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusDays(7);
+    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
     private byte[] image;
     private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
 
@@ -70,7 +70,7 @@ public class PerformanceDataGenerator {
                 Performance.PerformanceBuilder performanceBuilder = Performance.builder()
                     .duration(i + 1)
                     .genre(TEST_PERFORMANCE_GENRE + " " + i)
-                    .startTime(TEST_PERFORMANCE_DATE.plusDays(i % 10).plusMinutes(i % 4))
+                    .startTime(TEST_PERFORMANCE_DATE.plusMonths(i % 12).plusDays(i % 10).plusMinutes(i % 4))
                     .event(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
                     .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
                     .stage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1));

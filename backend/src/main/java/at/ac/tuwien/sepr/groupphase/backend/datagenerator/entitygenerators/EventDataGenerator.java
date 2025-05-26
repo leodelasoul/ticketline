@@ -75,7 +75,7 @@ public class EventDataGenerator {
                     .type(EventType.values()[i % selector])
                     .venue(venueRepository.getReferenceById(i % (venueRepository.count() - 2) + 1));
 
-                if (i % 10 == 0) {
+                if (i % 5 == 0) {
                     eventBuilder.image(image).mimeType(mimeType);
                 }
                 Event event = eventBuilder.build();
