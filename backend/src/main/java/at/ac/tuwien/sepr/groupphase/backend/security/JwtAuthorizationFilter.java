@@ -36,11 +36,11 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final UserService userService;
 
     private final List<String> excludeUrls = List.of(
+        "/",
         "/api/v1/authentication",
         "/api/v1/user/verificationCode",
         "/health",
-        "/prepareShutdown",
-        "/"
+        "/prepareShutdown"
     );
 
 
