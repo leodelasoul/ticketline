@@ -9,7 +9,7 @@ import { HeaderComponent } from './components/header/header.component';
 import { FooterComponent } from './components/footer/footer.component';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModule, NgbPaginationModule } from '@ng-bootstrap/ng-bootstrap';
 import { httpInterceptorProviders } from './interceptors';
 import { NewsComponent } from './components/news/news.component';
 import { ToastrModule } from 'ngx-toastr';
@@ -27,6 +27,7 @@ import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2
 import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
+import { PaginationComponent } from './components/shared/pagination/pagination.component';
 
 @NgModule({
   declarations: [
@@ -58,6 +59,7 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
     AppRoutingModule,
     ReactiveFormsModule,
     NgbModule,
+    NgbPaginationModule,
     RouterLink,
     DecimalPipe,
     ToastrModule.forRoot({
@@ -68,6 +70,7 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
     }),
     RouterModule,
     BaseChartDirective,
+    PaginationComponent,
   ],
   providers: [
     DatePipe,

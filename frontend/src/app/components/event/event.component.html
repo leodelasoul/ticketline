@@ -132,13 +132,19 @@
             <td>{{ getDateOnly(event.firstPerformanceDate) }} - {{ getDateOnly(event.lastPerformanceDate) }}</td>
             <td>
               <div class="btn-group">
-                <a class="btn btn-sm responsive-info-button" aria-label="Info Event">
-                  <!-- [routerLink]="['/event', user.id]" -->
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Info Event"
+                  [routerLink]="['/event', event.id]"
+                >
                   <i class="bi bi-info-circle">Info</i>
                 </a>
 
-                <a class="btn btn-sm responsive-info-button" aria-label="Edit User">
-                  <!-- [routerLink]="['/event/edit', event.id]" -->
+                <a
+                  class="btn btn-sm responsive-info-button"
+                  aria-label="Edit Event"
+                  [routerLink]="['/event/edit', event.id]"
+                >
                   <i class="bi bi-pencil">Edit</i>
                 </a>
                 <button
@@ -209,11 +215,95 @@
 
                 <div class="col-md-3 text-end d-flex flex-column justify-content-start align-items-center">
                   <p class="mb-1 fw-bold fs-5">from € {{ event.lowestPrice | number: '1.2-2' }}</p>
-                  <button class="btn btn-primary mt-1">
+
+                  <button class="btn btn-outline-primary mb-2 w-100" [routerLink]="['/event', event.id]">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Details
+                  </button>
+
+                  <button class="btn btn-primary w-100" (click)="togglePerformances(event.id)">
                     {{
                       event.numberOfPerformances === 1 ? '1 Performance' : event.numberOfPerformances + ' Performances'
                     }}
                   </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-0" *ngIf="expandedEventId === event.id">
+          <div class="col-12">
+            <div class="card-body bg-light p-3 mt-2 rounded-3">
+              <h5 class="mb-3">Performances</h5>
+
+              <div *ngIf="loadingPerformances" class="text-center py-3">
+                <div class="spinner-border text-primary" role="status">
+                  <span class="visually-hidden">Loading...</span>
+                </div>
+              </div>
+
+              <div *ngIf="!loadingPerformances && performances.length === 0" class="text-center py-3">
+                <p>No performances found for this event.</p>
+              </div>
+
+              <div *ngIf="!loadingPerformances && performances.length > 0">
+                <div class="accordion" id="performancesAccordion">
+                  <div class="accordion-item mb-2" *ngFor="let performance of performances; let i = index">
+                    <h2 class="accordion-header">
+                      <button
+                        class="accordion-button collapsed"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        [attr.data-bs-target]="'#collapse' + i"
+                        aria-expanded="false"
+                        [attr.aria-controls]="'collapse' + i"
+                      >
+                        <div class="d-flex justify-content-between w-100">
+                          <span>
+                            <strong>{{ performance.artist.name }}</strong>
+                            - {{ performance.genre }}
+                          </span>
+                          <span class="ms-3">{{ formatTime(performance.startTime) }}</span>
+                        </div>
+                      </button>
+                    </h2>
+                    <div
+                      [id]="'collapse' + i"
+                      class="accordion-collapse collapse"
+                      data-bs-parent="#performancesAccordion"
+                    >
+                      <div class="accordion-body">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <p>
+                              <strong>Duration:</strong>
+                              {{ performance.duration }} minutes
+                            </p>
+                            <p>
+                              <strong>Stage:</strong>
+                              {{ performance.stage.name }}
+                            </p>
+                            <p>
+                              <strong>Artist:</strong>
+                              {{ performance.artist.name }}
+                            </p>
+                          </div>
+                          <div class="col-md-6">
+                            <p class="mb-2"><strong>Prices:</strong></p>
+                            <ul class="list-group">
+                              <li
+                                class="list-group-item d-flex justify-content-between align-items-center"
+                                *ngFor="let price of performance.prices"
+                              >
+                                {{ price.sector }}
+                                <span class="badge bg-primary rounded-pill">€{{ price.price }}</span>
+                              </li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -229,48 +319,10 @@
     </div>
   </div>
 
-  <nav class="d-flex justify-content-center mt-2">
-    <ul class="pagination custom-pagination">
-      <!-- Previous Button -->
-      <li class="page-item me-4" [class.disabled]="pagination.page === 1">
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.page - 1)">←</button>
-      </li>
-
-      <!-- First Page -->
-      <li class="page-item" [class.active]="pagination.page === 1">
-        <button class="page-link btn btn-lg" (click)="goToPage(1)">1</button>
-      </li>
-
-      <!-- Left Ellipsis -->
-      <li class="page-item disabled" *ngIf="pagination.page > 3">
-        <span class="page-link btn btn-lg">...</span>
-      </li>
-
-      <!-- Middle Pages -->
-      <li class="page-item" *ngFor="let page of getMiddlePages()" [class.active]="page === pagination.page">
-        <button class="page-link btn btn-lg" (click)="goToPage(page)">{{ page }}</button>
-      </li>
-
-      <!-- Right Ellipsis -->
-      <li class="page-item disabled" *ngIf="pagination.page < pagination.totalPages - 2">
-        <span class="page-link btn btn-lg">...</span>
-      </li>
-
-      <!-- Last Page -->
-      <li
-        class="page-item"
-        *ngIf="pagination.totalPages > 1"
-        [class.active]="pagination.page === pagination.totalPages"
-      >
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.totalPages)">
-          {{ pagination.totalPages }}
-        </button>
-      </li>
-
-      <!-- Next Button -->
-      <li class="page-item ms-4" [class.disabled]="pagination.page === pagination.totalPages">
-        <button class="page-link btn btn-lg" (click)="goToPage(pagination.page + 1)">→</button>
-      </li>
-    </ul>
-  </nav>
+  <app-pagination
+    [currentPage]="pagination.page"
+    [totalPages]="pagination.totalPages"
+    [totalItems]="pagination.totalItems"
+    (pageChange)="goToPage($event)"
+  ></app-pagination>
 </div>

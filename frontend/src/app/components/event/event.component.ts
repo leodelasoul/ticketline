@@ -14,11 +14,13 @@ import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
 import { error } from '@angular/compiler-cli/src/transformers/util';
 import { end, start } from '@popperjs/core';
+import { Performance } from '../../dtos/performance';
+import { PaginationComponent } from '../../components/shared/pagination/pagination.component';
 
 @Component({
   selector: 'app-event',
   templateUrl: './event.component.html',
-  styleUrl: './event.component.scss',
+  styleUrls: ['./event.component.scss'],
   standalone: false,
 })
 export class EventComponent implements OnInit, OnDestroy {
@@ -52,6 +54,10 @@ export class EventComponent implements OnInit, OnDestroy {
     [EventTypeEnum.THEATER, '/assets/fallbacks/theater-thumbnail.webp'],
     [EventTypeEnum.KEYNOTE, '/assets/fallbacks/keynote-thumbnail.webp'],
   ]);
+
+  expandedEventId: number | null = null;
+  performances: Performance[] = [];
+  loadingPerformances = false;
 
   constructor(
     private eventService: EventService,
@@ -131,6 +137,23 @@ export class EventComponent implements OnInit, OnDestroy {
     return pages;
   }
 
+  getAllPages(): number[] {
+    const middlePages = this.getMiddlePages();
+    const result: number[] = [1];
+
+    // Add middle pages
+    for (const page of middlePages) {
+      result.push(page);
+    }
+
+    // Add last page if needed
+    if (this.pagination.totalPages > 1) {
+      result.push(this.pagination.totalPages);
+    }
+
+    return result;
+  }
+
   loadImageUrls(id: number): void {
     this.eventService.getImageById(id).subscribe(data => {
       const url = URL.createObjectURL(data);
@@ -188,5 +211,46 @@ export class EventComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.imageUrls.forEach(url => URL.revokeObjectURL(url));
     this.imageUrls.clear();
+  }
+
+  togglePerformances(eventId: number): void {
+    if (this.expandedEventId === eventId) {
+      // If already expanded, collapse it
+      this.expandedEventId = null;
+      this.performances = [];
+    } else {
+      // Otherwise, expand and load performances
+      this.loadingPerformances = true;
+      this.expandedEventId = eventId;
+
+      this.eventService.getEventPerformances(eventId).subscribe({
+        next: data => {
+          this.performances = data;
+          this.loadingPerformances = false;
+        },
+        error: error => {
+          this.toastr.error(this.errorFormatter.format(error), 'Error loading performances');
+          this.loadingPerformances = false;
+          this.expandedEventId = null;
+        },
+      });
+    }
+  }
+
+  formatTime(timeString: string): string {
+    const date = new Date(timeString.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
+    return date.toLocaleString();
+  }
+
+  isPreviousDisabled(): boolean {
+    return this.pagination.page === 1;
+  }
+
+  isNextDisabled(): boolean {
+    return this.pagination.page === this.pagination.totalPages;
+  }
+
+  isPageActive(page: number): boolean {
+    return page === this.pagination.page;
   }
 }

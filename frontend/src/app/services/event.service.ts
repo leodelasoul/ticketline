@@ -3,7 +3,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Globals } from '../global/globals';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '../dtos/pagination';
-import { EventListDto, EventSearchDto, TopEventDto } from '../dtos/event';
+import { EventListDto, EventSearchDto, TopEventDto, EventDto } from '../dtos/event';
+import { Performance } from '../dtos/performance';
 
 @Injectable({
   providedIn: 'root',
@@ -62,5 +63,13 @@ export class EventService {
     }
 
     return this.http.get<TopEventDto[]>(`${this.EventBaseUri}/top-events`, { params });
+  }
+
+  getEventPerformances(eventId: number): Observable<Performance[]> {
+    return this.http.get<Performance[]>(`${this.EventBaseUri}/${eventId}/performances`);
+  }
+
+  getEventById(id: number): Observable<EventDto> {
+    return this.http.get<EventDto>(`${this.EventBaseUri}/${id}`);
   }
 }

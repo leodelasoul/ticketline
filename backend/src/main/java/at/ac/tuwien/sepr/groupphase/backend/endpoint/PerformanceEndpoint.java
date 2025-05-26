@@ -20,7 +20,6 @@ public class PerformanceEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IPerformanceService performanceService;
 
-    @Autowired
     public PerformanceEndpoint(IPerformanceService performanceService) {
         this.performanceService = performanceService;
     }

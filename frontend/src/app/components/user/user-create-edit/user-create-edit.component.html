@@ -208,24 +208,13 @@
             <span *ngIf="!isLoading">Submit</span>
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           </button>
-          <button class="btn btn-danger w-25" *ngIf="!isRegisterMode" type="submit" (click)="deleteUser(this.user)">
+          <button class="btn btn-danger w-25" *ngIf="!isAdminCreateMode" type="submit" (click)="deleteUser(this.user)">
             <span *ngIf="!isLoading">Remove</span>
           </button>
         </div>
       </div>
     </div>
   </form>
-  <button
-    class="btn btn-danger w-25"
-    *ngIf="!isRegisterMode"
-    type="submit"
-    (click)="selectedUser = user"
-    data-bs-toggle="modal"
-    data-bs-target="#confirm-dialog"
-    aria-label="Delete User"
-  >
-    <span *ngIf="!isLoading">Remove</span>
-  </button>
 </div>
 
 <app-confirm-delete-dialog

@@ -1,6 +1,5 @@
-package at.ac.tuwien.sepr.groupphase.backend.functionaltest;
+package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.LoginEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -18,10 +17,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles({"test", "generateData"})
 public class LoginEndpointTest {
-
-
-    @Autowired
-    private LoginEndpoint loginEndpoint;
 
     @Autowired
     private MockMvc mockMvc;

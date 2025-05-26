@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
@@ -41,4 +42,13 @@ public interface IEventService {
      */
     List<TopEventDto> getTopTenEvents(String monthName, EventType eventType);
 
+    /**
+     * Get detailed information about a specific event by its ID.
+     *
+     * @param id the ID of the event to retrieve
+     * @return detailed event information as EventDetailDto
+     * @throws NotFoundException if no event with the given ID exists
+     */
+    EventDetailDto getEventById(Long id);
 }
+   
