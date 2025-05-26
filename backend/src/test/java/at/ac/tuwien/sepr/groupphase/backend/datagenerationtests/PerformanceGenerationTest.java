@@ -33,7 +33,7 @@ class PerformanceGenerationTest {
         assertThat(performance.getStage().getName()).isEqualTo("Stage 1");
         assertThat(performance.getGenre()).isEqualTo("Genre 0");
         assertThat(performance.getDuration()).isEqualTo(1);
-        assertThat(performance.getStartTime().toLocalDate()).isEqualTo(LocalDate.now().plusDays(7));
+        assertThat(performance.getStartTime().toLocalDate()).isEqualTo(LocalDate.now().minusDays(2));
     }
 
     @Test
@@ -44,7 +44,7 @@ class PerformanceGenerationTest {
         assertThat(performance.getStage().getName()).isEqualTo("Stage 2");
         assertThat(performance.getGenre()).isEqualTo("Genre 1");
         assertThat(performance.getDuration()).isEqualTo(2);
-        assertThat(performance.getStartTime().toLocalDate()).isEqualTo(LocalDate.now().plusDays(8));
+        assertThat(performance.getStartTime().toLocalDate()).isEqualTo(LocalDate.now().minusDays(1).plusMonths(1));
     }
 }
 
