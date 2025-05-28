@@ -1,9 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-
 import java.util.List;
 
 /**
@@ -16,7 +15,7 @@ public interface IVenueService {
      *
      * @return list of all venues
      */
-    List<VenueDto> getAllVenues();
+    List<VenueDetailDto> getAllVenues();
 
     /**
      * Get a venue by ID.
@@ -25,15 +24,15 @@ public interface IVenueService {
      * @return the venue with the given ID
      * @throws NotFoundException if the venue is not found
      */
-    VenueDto getVenueById(Long id) throws NotFoundException;
+    VenueDetailDto getVenueById(Long id) throws NotFoundException;
 
     /**
      * Update a venue.
      *
-     * @param venueDto the venue to update
+     * @param venueDetailDto the venue to update
      * @return the updated venue
      * @throws NotFoundException   if the venue is not found
      * @throws ValidationException if the venue data is invalid
      */
-    VenueDto updateVenue(VenueDto venueDto) throws NotFoundException;
+    VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException;
 }

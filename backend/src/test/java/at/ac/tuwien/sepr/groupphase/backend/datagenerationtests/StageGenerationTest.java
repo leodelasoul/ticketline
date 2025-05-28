@@ -1,15 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerationtests;
 
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.List;
-
-import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 
 @ActiveProfiles({"test", "generateData"})
 @SpringBootTest

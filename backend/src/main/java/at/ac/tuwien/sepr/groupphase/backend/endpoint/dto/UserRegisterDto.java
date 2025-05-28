@@ -1,5 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@Builder
 public class UserRegisterDto {
 
     private final String firstName;
@@ -7,26 +16,4 @@ public class UserRegisterDto {
     private final String email;
     private final String verificationCode;
 
-    public UserRegisterDto(String firstName, String lastName, String email, String verificationCode) {
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.verificationCode = verificationCode;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getVerificationCode() {
-        return verificationCode;
-    }
 }

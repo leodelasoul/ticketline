@@ -1,14 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-
 import java.util.List;
 import java.util.stream.Collectors;
-
 import org.springframework.stereotype.Component;
 
 /**
@@ -27,11 +27,10 @@ public class PerformanceMapper {
         if (performance == null) {
             return null;
         }
-        
-        return new ImageDto(
-            performance.getImage(),
-            performance.getMimeType()
-        );
+        return ImageDto.builder()
+            .image(performance.getImage())
+            .mimeType(performance.getMimeType())
+            .build();
     }
 
     /**
@@ -44,12 +43,10 @@ public class PerformanceMapper {
         if (performance == null) {
             return null;
         }
-        
-        PerformanceMinimalDto dto = new PerformanceMinimalDto();
-        dto.setStageId(performance.getStage().getId());
-        dto.setEventId(performance.getEvent().getId());
-        
-        return dto;
+        return PerformanceMinimalDto.builder()
+            .stageId(performance.getStage().getId())
+            .eventId(performance.getEvent().getId())
+            .build();
     }
 
     /**
@@ -62,30 +59,30 @@ public class PerformanceMapper {
         if (performance == null) {
             return null;
         }
-        
-        PerformanceDetailDto.ArtistMinimalDto artistDto = new PerformanceDetailDto.ArtistMinimalDto(
+
+        ArtistMinimalDto artistDto = new ArtistMinimalDto(
             performance.getArtist().getId(),
             performance.getArtist().getName()
         );
-        
-        List<PerformanceDetailDto.PriceMinimalDto> priceDtos = performance.getPrices().stream()
-            .map(price -> new PerformanceDetailDto.PriceMinimalDto(
+
+        List<PriceMinimalDto> priceDtos = performance.getPrices().stream()
+            .map(price -> new PriceMinimalDto(
                 price.getSector().getId(),
                 price.getPrice(),
                 price.getSector().getName()
             ))
             .collect(Collectors.toList());
-        
-        StageDto stageDto = new StageDto();
-        stageDto.setId(performance.getStage().getId());
-        stageDto.setName(performance.getStage().getName());
-        
+
+        StageDetailDto stageDetailDto = new StageDetailDto();
+        stageDetailDto.setId(performance.getStage().getId());
+        stageDetailDto.setName(performance.getStage().getName());
+
         return PerformanceDetailDto.builder()
             .id(performance.getId())
             .startTime(performance.getStartTime())
             .duration(performance.getDuration())
             .genre(performance.getGenre())
-            .stage(stageDto)
+            .stage(stageDetailDto)
             .eventId(performance.getEvent().getId())
             .artist(artistDto)
             .prices(priceDtos)

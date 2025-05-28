@@ -14,6 +14,11 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +30,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 @Service
 public class NewsService implements INewsService {
 
@@ -38,14 +37,14 @@ public class NewsService implements INewsService {
     private final NewsMapper newsMapper;
     private final SeenNewsRepository seenNewsRepository;
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    @Autowired
-    private EventRepository eventRepository;
+    private final EventRepository eventRepository;
 
     @Autowired
-    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, SeenNewsRepository seenNewsRepository) {
+    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, SeenNewsRepository seenNewsRepository, EventRepository eventRepository) {
         this.newsRepository = newsRepository;
         this.newsMapper = newsMapper;
         this.seenNewsRepository = seenNewsRepository;
+        this.eventRepository = eventRepository;
     }
 
 
@@ -94,7 +93,6 @@ public class NewsService implements INewsService {
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
         }
-        seenNewsRepository.deleteAllByNews(news);
         newsRepository.delete(news);
     }
 
@@ -110,7 +108,7 @@ public class NewsService implements INewsService {
             news.setEvent(event);
         }
 
-        if (picture != null && !picture.isEmpty()) {
+        if (picture != null && ! picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {

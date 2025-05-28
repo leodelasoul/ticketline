@@ -1,11 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StageMapper {
@@ -16,19 +15,19 @@ public class StageMapper {
      * @param stage the stage entity to convert
      * @return the converted stage DTO
      */
-    public StageDto stageToStageDto(Stage stage) {
+    public StageDetailDto stageToStageDto(Stage stage) {
         if (stage == null) {
             return null;
         }
 
-        StageDto stageDto = new StageDto();
-        stageDto.setId(stage.getId());
-        stageDto.setName(stage.getName());
+        StageDetailDto stageDetailDto = new StageDetailDto();
+        stageDetailDto.setId(stage.getId());
+        stageDetailDto.setName(stage.getName());
         if (stage.getVenue() != null) {
-            stageDto.setVenueId(stage.getVenue().getId());
+            stageDetailDto.setVenueId(stage.getVenue().getId());
         }
 
-        return stageDto;
+        return stageDetailDto;
     }
 
     /**
@@ -37,7 +36,7 @@ public class StageMapper {
      * @param stages the list of stage entities to convert
      * @return the list of converted stage DTOs
      */
-    public List<StageDto> stageToStageDto(List<Stage> stages) {
+    public List<StageDetailDto> stageToStageDto(List<Stage> stages) {
         if (stages == null) {
             return null;
         }

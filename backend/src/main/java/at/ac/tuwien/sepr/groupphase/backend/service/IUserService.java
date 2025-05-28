@@ -52,12 +52,12 @@ public interface IUserService extends UserDetailsService {
     String login(UserLoginDto userLoginDto) throws LockedException, OnlyAdminException, BadCredentialsException;
 
     /**
-     * block a user by email.
+     * block a user by id.
      *
-     * @param email the users email
+     * @param id the users id
      * @throws OnlyAdminException throw if automatic blocking is not possible due to beeing the only admin or no other admin is unblocked
      */
-    void blockUser(String email) throws OnlyAdminException;
+    void blockUser(Long id) throws OnlyAdminException;
 
 
     void unblockUser(Long id) throws NotFoundException;

@@ -1,27 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.PerformanceService;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.ActiveProfiles;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,10 +11,31 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.PerformanceService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
 
 @ActiveProfiles({"test"})
 @ExtendWith(MockitoExtension.class)
@@ -61,15 +60,15 @@ class PerformanceServiceTest {
         testEvent = new Event();
         testEvent.setId(1L);
         testEvent.setName("Test Event");
-        
+
         Artist artist = new Artist();
         artist.setId(1L);
         artist.setName("Test Artist");
-        
+
         Stage stage = new Stage();
         stage.setId(1L);
         stage.setName("Test Stage");
-        
+
         testPerformances = new ArrayList<>();
         testPerformancesWithPrices = new ArrayList<>();
         testPerformanceDetailDtos = new ArrayList<>();
@@ -77,7 +76,7 @@ class PerformanceServiceTest {
         Sector sector = new Sector();
         sector.setId(1L);
         sector.setName("Test Sector");
-        
+
         for (long i = 1; i <= 2; i++) {
             Performance performance = new Performance();
             performance.setId(i);
@@ -88,7 +87,7 @@ class PerformanceServiceTest {
             performance.setDuration((int) i);
             performance.setGenre("Test Genre " + i);
             testPerformances.add(performance);
-            
+
             Performance performanceWithPrices = new Performance();
             performanceWithPrices.setId(i);
             performanceWithPrices.setEvent(testEvent);
@@ -97,32 +96,32 @@ class PerformanceServiceTest {
             performanceWithPrices.setStartTime(LocalDateTime.now().plusDays(i));
             performanceWithPrices.setDuration((int) i);
             performanceWithPrices.setGenre("Test Genre " + i);
-            
+
             List<Price> prices = new ArrayList<>();
             Price price = Price.builder()
-                .price((float)(10.0 * i))
+                .price((float) (10.0 * i))
                 .sector(sector)
                 .performance(performanceWithPrices)
                 .build();
             prices.add(price);
             performanceWithPrices.setPrices(prices);
-            
+
             testPerformancesWithPrices.add(performanceWithPrices);
-            
+
             PerformanceDetailDto dto = new PerformanceDetailDto();
             dto.setId(i);
             dto.setEventId(testEvent.getId());
-            
-            PerformanceDetailDto.ArtistMinimalDto artistDto = new PerformanceDetailDto.ArtistMinimalDto();
+
+            ArtistMinimalDto artistDto = new ArtistMinimalDto();
             artistDto.setId(artist.getId());
             artistDto.setName(artist.getName());
             dto.setArtist(artistDto);
-            
-            StageDto stageDto = new StageDto();
-            stageDto.setId(stage.getId());
-            stageDto.setName(stage.getName());
-            dto.setStage(stageDto);
-            
+
+            StageDetailDto stageDetailDto = new StageDetailDto();
+            stageDetailDto.setId(stage.getId());
+            stageDetailDto.setName(stage.getName());
+            dto.setStage(stageDetailDto);
+
             testPerformanceDetailDtos.add(dto);
         }
     }
@@ -190,10 +189,10 @@ class PerformanceServiceTest {
     void getPerformancesByEventId_withPerformances_returnsPerformanceDetailDtos() {
         Long eventId = 1L;
         List<Long> performanceIds = List.of(1L, 2L);
-        
+
         when(performanceRepository.findByEventId(eventId)).thenReturn(testPerformances);
         when(performanceRepository.fetchPerformancesWithPrices(performanceIds)).thenReturn(testPerformancesWithPrices);
-        
+
         for (int i = 0; i < testPerformancesWithPrices.size(); i++) {
             when(performanceMapper.toDetailDto(testPerformancesWithPrices.get(i))).thenReturn(testPerformanceDetailDtos.get(i));
         }
@@ -204,7 +203,7 @@ class PerformanceServiceTest {
         assertEquals(2, result.size());
         assertEquals(1L, result.get(0).getId());
         assertEquals(2L, result.get(1).getId());
-        
+
         verify(performanceRepository, times(1)).findByEventId(eventId);
         verify(performanceRepository, times(1)).fetchPerformancesWithPrices(performanceIds);
         verify(performanceMapper, times(2)).toDetailDto(any(Performance.class));
@@ -219,7 +218,7 @@ class PerformanceServiceTest {
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
-        
+
         verify(performanceRepository, times(1)).findByEventId(eventId);
         verify(performanceRepository, never()).fetchPerformancesWithPrices(anyList());
         verify(performanceMapper, never()).toDetailDto(any(Performance.class));

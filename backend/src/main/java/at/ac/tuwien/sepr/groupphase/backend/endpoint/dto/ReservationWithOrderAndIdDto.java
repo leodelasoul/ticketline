@@ -1,37 +1,21 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.OrderOnlyWhenBoughtOrCacelled;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 @OrderOnlyWhenBoughtOrCacelled
 public class ReservationWithOrderAndIdDto extends ReservationMinimalDto {
-
+    //can be removed
     private long orderId;
     @NotNull(message = "Reservation id cannot be null")
     private long id;
-
-    public ReservationWithOrderAndIdDto() {
-    }
-
-    public ReservationWithOrderAndIdDto(long performanceId, long seatId, long orderId, ReservationStatus status) {
-        super(performanceId, seatId, status);
-        this.orderId = orderId;
-    }
-
-    public long getOrderId() {
-        return orderId;
-    }
-
-    public void setOrderId(long orderId) {
-        this.orderId = orderId;
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public void setId(long id) {
-        this.id = id;
-    }
 }

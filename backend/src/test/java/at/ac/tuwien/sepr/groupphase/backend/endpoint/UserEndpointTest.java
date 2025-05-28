@@ -1,11 +1,25 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import static org.hamcrest.Matchers.greaterThan;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import java.time.LocalDate;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -18,21 +32,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.UUID;
-
-import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Slf4j
 @SpringBootTest
@@ -107,7 +106,7 @@ class UserEndpointTest {
     @Test
     @Tag("needsSetup")
     @Transactional
-    public void registerUserAndCreateVerificationCode() throws Exception {
+    void registerUserAndCreateVerificationCode() throws Exception {
         mockMvc.perform(post(BASE_URL + "verificationCode")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(this.userCreateDto)))
@@ -118,20 +117,20 @@ class UserEndpointTest {
     @Test
     @Tag("needsSetup")
     @Transactional
-    public void verifyVerificationCodeAndUserCreate() throws Exception {
+    void verifyVerificationCodeAndUserCreate() throws Exception {
         String verificationCode = userService.createVerificationCode(userCreateDto).getVerificationCode();
         mockMvc.perform(get(BASE_URL + "verificationCode").param("code", verificationCode)).andExpect(status().isFound());
     }
 
     @Test
-    public void verifyVerificationCodeAndUserCreateInvalid() throws Exception {
+    void verifyVerificationCodeAndUserCreateInvalid() throws Exception {
         mockMvc.perform(get(BASE_URL + "verificationCode").param("code", "invalid")).andExpect(status().isNotFound());
     }
 
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void getByIdValid() throws Exception {
+    void getByIdValid() throws Exception {
         mockMvc.perform(get(BASE_URL + 1)
                 .contentType(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
@@ -140,7 +139,7 @@ class UserEndpointTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void getBlockedStatusValid() throws Exception {
+    void getBlockedStatusValid() throws Exception {
         mockMvc.perform(get(BASE_URL + "blocked")
                 .param("email", "AdminLastname0@test.com"))
             .andExpect(status().isOk())
@@ -151,7 +150,7 @@ class UserEndpointTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     @Tag("needsSetup")
-    public void createUserValid() throws Exception {
+    void createUserValid() throws Exception {
         mockMvc.perform(post("/api/v1/user")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(this.userCreateDto)))
@@ -161,7 +160,7 @@ class UserEndpointTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void getAllUsersValid() throws Exception {
+    void getAllUsersValid() throws Exception {
         mockMvc.perform(get("/api/v1/user")
                 .param("page", "0")
                 .contentType(MediaType.APPLICATION_JSON))
@@ -171,7 +170,7 @@ class UserEndpointTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void searchForUserValid() throws Exception {
+    void searchForUserValid() throws Exception {
         mockMvc.perform(get(BASE_URL + "search")
                 .param("page", "0")
                 .param("fullName", "Admin Lastname 0")
@@ -185,14 +184,14 @@ class UserEndpointTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void setUserBlocked() throws Exception {
+    void setUserBlocked() throws Exception {
         mockMvc.perform(put(BASE_URL + "block/" + 2))
             .andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    public void setUserUnblocked() throws Exception {
+    void setUserUnblocked() throws Exception {
         mockMvc.perform(put(BASE_URL + "unblock/" + 2))
             .andExpect(status().isNoContent());
     }

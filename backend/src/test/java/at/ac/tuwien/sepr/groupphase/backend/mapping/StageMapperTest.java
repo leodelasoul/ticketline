@@ -1,20 +1,19 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 @ActiveProfiles({"test", "generateData"})
 @ExtendWith(MockitoExtension.class)
@@ -25,7 +24,7 @@ class StageMapperTest {
 
     @Test
     void stageToStageDto_withNullStage_shouldReturnNull() {
-        StageDto result = stageMapper.stageToStageDto((Stage) null);
+        StageDetailDto result = stageMapper.stageToStageDto((Stage) null);
 
         assertNull(result);
     }
@@ -40,7 +39,7 @@ class StageMapperTest {
         stage.setName("Test Stage");
         stage.setVenue(venue);
 
-        StageDto result = stageMapper.stageToStageDto(stage);
+        StageDetailDto result = stageMapper.stageToStageDto(stage);
 
         assertNotNull(result);
         assertEquals(2L, result.getId());
@@ -55,7 +54,7 @@ class StageMapperTest {
         stage.setId(2L);
         stage.setName("Test Stage");
 
-        StageDto result = stageMapper.stageToStageDto(stage);
+        StageDetailDto result = stageMapper.stageToStageDto(stage);
 
         assertNotNull(result);
         assertEquals(2L, result.getId());
@@ -65,7 +64,7 @@ class StageMapperTest {
 
     @Test
     void stageToStageDto_withNullStageList_shouldReturnNull() {
-        List<StageDto> result = stageMapper.stageToStageDto((List<Stage>) null);
+        List<StageDetailDto> result = stageMapper.stageToStageDto((List<Stage>) null);
 
         assertNull(result);
     }
@@ -87,7 +86,7 @@ class StageMapperTest {
 
         List<Stage> stages = Arrays.asList(stage1, stage2);
 
-        List<StageDto> result = stageMapper.stageToStageDto(stages);
+        List<StageDetailDto> result = stageMapper.stageToStageDto(stages);
 
         assertNotNull(result);
         assertEquals(2, result.size());

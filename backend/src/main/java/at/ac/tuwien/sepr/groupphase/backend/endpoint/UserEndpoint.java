@@ -10,6 +10,8 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
+import java.lang.invoke.MethodHandles;
+import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -31,9 +33,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.lang.invoke.MethodHandles;
-import java.net.URI;
 
 
 @RestController
@@ -61,8 +60,21 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/blocked")
     public ResponseEntity<Boolean> isUserBlocked(@RequestParam("email") String email) {
-        boolean blocked = userService.isBlocked(email);
-        return ResponseEntity.ok(blocked);
+        LOGGER.info("GET /api/v1/user/blocked");
+        LOGGER.debug("request parameters: {}", email);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            boolean blocked = userService.isBlocked(email);
+            return ResponseEntity.ok(blocked);
+        } else {
+            if (auth.getName().equals(email)) {
+                boolean blocked = userService.isBlocked(email);
+                return ResponseEntity.ok(blocked);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
     }
 
     /**
@@ -73,15 +85,28 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @GetMapping("find")
+    @GetMapping("/find")
     public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
-        UserDetailDto user = userService.getByEmail(email);
-        return ResponseEntity.ok(user);
+        LOGGER.info("GET /api/v1/user/find");
+        LOGGER.debug("request parameters: {}", email);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            UserDetailDto user = userService.getByEmail(email);
+            return ResponseEntity.ok(user);
+        } else {
+            if (auth.getName().equals(email)) {
+                UserDetailDto user = userService.getByEmail(email);
+                return ResponseEntity.ok(user);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
     }
 
 
     /**
-     * this is a mutlistep user create which is called from the frontend to send a 201 response but also sends an email
+     * this is a multistep user create which is called from the frontend to send a 201 response but also sends an email
      * present in the usercreatedto.
      * http://localhost:8080/api/v1/user/verificationCode
      *
@@ -90,7 +115,8 @@ public class UserEndpoint {
      */
     @PostMapping(value = "/verificationCode")
     public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
-        LOGGER.info("POST " + "/api/v1/user/verificationCode {}", userDto);
+        LOGGER.info("POST " + "/api/v1/user/verificationCode");
+        LOGGER.debug("request body: {}", userDto);
 
         UserRegisterDto userData = userService.createVerificationCode(userDto);
         String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
@@ -110,8 +136,9 @@ public class UserEndpoint {
     @GetMapping("/verificationCode")
     public ResponseEntity<Void> verifyCodeAndCreateUser(@RequestParam("code") String code) {
         LOGGER.info("GET " + "/api/v1/user/verificationCode");
+        LOGGER.debug("request parameters: {}", code);
         userService.verify(code);
-        URI redirectUri = URI.create("http://localhost:4200/#/verification-success");
+        URI redirectUri = URI.create("http://localhost:4200/#/verification-success"); //will it work with git deployement?
         HttpHeaders headers = new HttpHeaders();
         headers.setLocation(redirectUri);
         return new ResponseEntity<>(headers, HttpStatus.FOUND);
@@ -129,8 +156,18 @@ public class UserEndpoint {
     @GetMapping("/{id}")
     public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
         LOGGER.info("GET " + "/api/v1/user/{}", id);
-        UserDetailDto user = userService.getById(id);
-        return ResponseEntity.ok(user);
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            UserDetailDto user = userService.getById(id);
+            return ResponseEntity.ok(user);
+        } else {
+            if (userService.getByEmail(auth.getName()).getId() == id) {
+                UserDetailDto user = userService.getById(id);
+                return ResponseEntity.ok(user);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
     }
 
     /**
@@ -142,6 +179,7 @@ public class UserEndpoint {
     @PostMapping()
     public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user");
+        LOGGER.debug("request body: {}", userDto);
         String tempPassword = userDto.getPassword();
         UserDetailDto user = userService.createUser(userDto);
         emailService.sendUserCreateEmail(userDto, tempPassword);
@@ -182,17 +220,17 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/unblock/{id}")
     public ResponseEntity<Void> unblockUser(@PathVariable("id") long id) {
-        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", id);
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "{}", id);
         userService.unblockUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/block/{email}")
-    public ResponseEntity<Void> blockUser(@PathVariable("email") String email) {
-        LOGGER.info("GET " + "/api/v1/user/unblock/" + "/{}", email);
-        userService.blockUser(email);
+    @PutMapping("/block/{id}")
+    public ResponseEntity<Void> blockUser(@PathVariable("id") long id) {
+        LOGGER.info("GET " + "/api/v1/user/unblock/" + "{}", id);
+        userService.blockUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
     }
@@ -206,7 +244,7 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "/{}", id);
+        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "{}", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {

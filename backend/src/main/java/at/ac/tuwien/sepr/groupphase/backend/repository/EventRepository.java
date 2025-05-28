@@ -4,14 +4,13 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Repository for Event entity.
@@ -66,8 +65,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
      * @param type            Optional filter by event type.
      * @param dateAfter       Optional filter to include only performances after this date.
      * @param dateBefore      Optional filter to include only performances before this date.
-     * @param priceLowerThan  Optional filter to include events with at least one price below this value.
-     * @param priceHigherThan Optional filter to include events with at least one price above this value.
+     * @param priceLowerThan  Optional filter to include events with at least one price below this price.
+     * @param priceHigherThan Optional filter to include events with at least one price above this price.
      * @param pageable        Pagination and sorting information.
      * @return A page of {@link EventListDto} representing the filtered events.
      */

@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -7,15 +9,12 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @ActiveProfiles({"test", "generateData"})
@@ -30,7 +29,7 @@ class UserServiceTest {
 
     @Test
     void deleteNonExistentUserThrowsNotFoundException() {
-        assertThrows(NotFoundException.class, () -> userService.deleteUser(-1L));
+        assertThrows(NotFoundException.class, () -> userService.deleteUser(- 1L));
     }
 
     @Test
@@ -49,8 +48,8 @@ class UserServiceTest {
     }
 
     @Test
-    @Disabled
     void deleteLastAdminUserThrowsOnlyAdminException() {
+        userRepository.deleteAll();
         UserCreateDto user = new UserCreateDto();
         user.setEmail("testmail@email.com");
         user.setPassword("password");

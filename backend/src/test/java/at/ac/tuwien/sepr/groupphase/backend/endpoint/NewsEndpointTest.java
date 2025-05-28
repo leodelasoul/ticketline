@@ -1,5 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
@@ -11,6 +23,11 @@ import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Base64;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,24 +44,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Base64;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -115,26 +114,24 @@ public class NewsEndpointTest {
     void getNews_AsUser_ShouldReturn200AndList() throws Exception {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expirationDate = LocalDateTime.of(2025, 5, 10, 10, 10);
+        NewsListDto dto1 = new NewsListDto();
+        NewsListDto dto2 = new NewsListDto();
+        dto1.setId(1L);
+        dto2.setId(2L);
+        dto1.setTitle("First");
+        dto2.setTitle("Second");
+        dto1.setSummary("summary-1");
+        dto2.setSummary("summary-2");
+        dto1.setPublishDate(now);
+        dto2.setPublishDate(now);
+        dto1.setExpirationDate(expirationDate);
+        dto2.setExpirationDate(expirationDate);
+        dto1.setImage("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage));
+        dto2.setImage("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage));
+
 
         when(newsService.getLatestNewsListDtos(anyInt()))
-            .thenReturn(List.of(
-                new NewsListDto(
-                    1L,
-                    "First",
-                    "summary-1",
-                    now,
-                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
-                    expirationDate
-                ),
-                new NewsListDto(
-                    2L,
-                    "Second",
-                    "summary-2",
-                    LocalDateTime.now(),
-                    "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
-                    now
-                )
-            ));
+            .thenReturn(List.of(dto1, dto2));
 
         mockMvc.perform(get("/api/v1/news")
                 .with(SecurityMockMvcRequestPostProcessors.user(normalUser.getEmail())
@@ -190,16 +187,17 @@ public class NewsEndpointTest {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime expirationDate = LocalDateTime.of(2025, 5, 10, 10, 10);
 
-        NewsDetailDto dto = new NewsDetailDto(
-            1L,
-            "DetailTitle",
-            "summary-1",
-            now,
-            "data:image/png;base64," + Base64.getEncoder().encodeToString(testImage),
-            "article-1",
-            5L,
-            expirationDate
-        );
+        NewsDetailDto dto = NewsDetailDto.builder()
+            .id(1L)
+            .title("DetailTitle")
+            .summary("summary-1")
+            .publishDate(now)
+            .expirationDate(expirationDate)
+            .image("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage))
+            .article("article-1")
+            .eventId(5L)
+            .build();
+
         when(newsService.getNewsDetailDtoById(1L)).thenReturn(dto);
 
         mockMvc.perform(get("/api/v1/news/1")
@@ -219,7 +217,7 @@ public class NewsEndpointTest {
             .andExpect(jsonPath("$.eventId").value(5))
             .andExpect(jsonPath("$.expirationDate").value(expirationDate.format(PUBLISH_DATE_FMT)));
 
-        verify(seenNewsService).markAsSeen(normalUser.getId(), 1L);
+        verify(seenNewsService).markAsSeen(normalUser.getEmail(), 1L);
     }
 
     @Test
@@ -241,7 +239,7 @@ public class NewsEndpointTest {
     @WithMockUser(roles = "ADMIN")
     void createNews_AsAdminWithImage_ShouldReturn201() throws Exception {
         NewsCreateDto dto = new NewsCreateDto("Test Title", "Test Summary", "Test Article",
-            LocalDateTime.now(), null, null, LocalDateTime.now().plusDays(10));
+            LocalDateTime.now(), LocalDateTime.now().plusDays(10), null, null);
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -274,7 +272,7 @@ public class NewsEndpointTest {
     @DisplayName("POST /api/v1/news as ADMIN with invalid DTO → 400 Bad Request")
     @WithMockUser(roles = "ADMIN")
     void createNews_InvalidData_ShouldReturn400() throws Exception {
-        NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, null, null, LocalDateTime.now().plusDays(10));
+        NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, LocalDateTime.now().plusDays(10),null, null);
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -301,9 +299,9 @@ public class NewsEndpointTest {
             "Test Summary",
             "Test Article",
             LocalDateTime.now(),
+            LocalDateTime.now().plusDays(10),
             null,
-            null,
-            LocalDateTime.now().plusDays(10)
+            null
         );
 
         ObjectMapper mapper = new ObjectMapper();
