@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,10 +19,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "generateData"})
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -44,7 +43,7 @@ class VenueEndpointTest implements TestData {
 
     @Test
     void getAllVenues_shouldReturnVenues() {
-        ResponseEntity<List<VenueDto>> response = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> response = getAllVenues();
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
@@ -53,25 +52,25 @@ class VenueEndpointTest implements TestData {
 
     @Test
     void getVenueById_withValidId_shouldReturnVenue() {
-        ResponseEntity<List<VenueDto>> allVenuesResponse = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
 
         assertThat(allVenuesResponse.getBody()).isNotEmpty();
-        List<VenueDto> venues = allVenuesResponse.getBody();
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
         assertThat(venues).isNotNull();
         Long validId = venues != null ? venues.get(0).getId() : null;
         assertThat(validId).isNotNull();
 
-        ResponseEntity<VenueDto> response = getVenueById(validId);
+        ResponseEntity<VenueDetailDto> response = getVenueById(validId);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        VenueDto venueDTO = response.getBody() != null ? response.getBody() : null;
-        assertThat(venueDTO).isNotNull();
-        Long responseID = venueDTO.getId() != null ? venueDTO.getId() : null;
+        VenueDetailDto venueDetailDTO = response.getBody() != null ? response.getBody() : null;
+        assertThat(venueDetailDTO).isNotNull();
+        Long responseID = venueDetailDTO.getId() != null ? venueDetailDTO.getId() : null;
         assertThat(responseID).isEqualTo(validId);
     }
 
     @Test
     void getVenueById_withInvalidId_shouldReturn404() {
-        ResponseEntity<VenueDto> response = getVenueById(999999L);
+        ResponseEntity<VenueDetailDto> response = getVenueById(999999L);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
     }
@@ -92,7 +91,7 @@ class VenueEndpointTest implements TestData {
     void getAllVenues_withoutAuthentication_shouldReturn401() {
         HttpHeaders unauthenticatedHeaders = new HttpHeaders();
 
-        ResponseEntity<List<VenueDto>> response = restTemplate.exchange(
+        ResponseEntity<List<VenueDetailDto>> response = restTemplate.exchange(
             BASE_URL,
             HttpMethod.GET,
             new HttpEntity<>(unauthenticatedHeaders),
@@ -105,46 +104,46 @@ class VenueEndpointTest implements TestData {
 
     @Test
     void updateVenue_withValidIdAndDto_shouldReturnUpdatedVenue() {
-        ResponseEntity<List<VenueDto>> allVenuesResponse = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
         assertThat(allVenuesResponse.getBody()).isNotEmpty();
 
-        List<VenueDto> venues = allVenuesResponse.getBody();
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
         assertThat(venues).isNotNull();
-        VenueDto existingVenue = venues.get(9);
+        VenueDetailDto existingVenue = venues.get(9);
         Long validId = existingVenue.getId();
         assertThat(validId).isNotNull();
 
         String updatedName = "Updated Venue Name";
         existingVenue.setName(updatedName);
 
-        ResponseEntity<VenueDto> response = restTemplate.exchange(
+        ResponseEntity<VenueDetailDto> response = restTemplate.exchange(
             BASE_URL + "/" + validId,
             HttpMethod.PUT,
             new HttpEntity<>(existingVenue, headers),
-            VenueDto.class
+            VenueDetailDto.class
         );
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        VenueDto updatedVenue = response.getBody();
+        VenueDetailDto updatedVenue = response.getBody();
         assertThat(updatedVenue).isNotNull();
         assertThat(updatedVenue.getId()).isEqualTo(validId);
         assertThat(updatedVenue.getName()).isEqualTo(updatedName);
 
-        ResponseEntity<VenueDto> getResponse = getVenueById(validId);
+        ResponseEntity<VenueDetailDto> getResponse = getVenueById(validId);
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        VenueDto retrievedVenue = getResponse.getBody();
+        VenueDetailDto retrievedVenue = getResponse.getBody();
         assertThat(retrievedVenue).isNotNull();
         assertThat(retrievedVenue.getName()).isEqualTo(updatedName);
     }
 
     @Test
     void updateVenue_withInvalidId_shouldReturn404() {
-        ResponseEntity<List<VenueDto>> allVenuesResponse = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
         assertThat(allVenuesResponse.getBody()).isNotEmpty();
 
-        List<VenueDto> venues = allVenuesResponse.getBody();
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
         assertThat(venues).isNotNull();
-        VenueDto existingVenue = venues.get(0);
+        VenueDetailDto existingVenue = venues.get(0);
 
         Long nonExistentId = 999999L;
         existingVenue.setId(nonExistentId);
@@ -162,16 +161,16 @@ class VenueEndpointTest implements TestData {
 
     @Test
     void updateVenue_withoutRequiredFields_shouldReturn400() {
-        ResponseEntity<List<VenueDto>> allVenuesResponse = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
         assertThat(allVenuesResponse.getBody()).isNotEmpty();
 
-        List<VenueDto> venues = allVenuesResponse.getBody();
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
         assertThat(venues).isNotNull();
-        VenueDto existingVenue = venues.get(0);
+        VenueDetailDto existingVenue = venues.get(0);
         Long validId = existingVenue.getId();
         assertThat(validId).isNotNull();
 
-        VenueDto incompleteVenue = new VenueDto();
+        VenueDetailDto incompleteVenue = new VenueDetailDto();
         incompleteVenue.setId(validId);
 
         ResponseEntity<String> response = restTemplate.exchange(
@@ -202,15 +201,15 @@ class VenueEndpointTest implements TestData {
 
     @Test
     void getStagesByVenueId_withValidVenueId_shouldReturnStages() {
-        ResponseEntity<List<VenueDto>> allVenuesResponse = getAllVenues();
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
         assertThat(allVenuesResponse.getBody()).isNotEmpty();
 
-        List<VenueDto> venues = allVenuesResponse.getBody();
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
         assertThat(venues).isNotNull();
         Long validVenueId = venues.get(0).getId();
         assertThat(validVenueId).isNotNull();
 
-        ResponseEntity<List<StageDto>> response = restTemplate.exchange(
+        ResponseEntity<List<StageDetailDto>> response = restTemplate.exchange(
             BASE_URL + "/" + validVenueId + "/stages",
             HttpMethod.GET,
             new HttpEntity<>(headers),
@@ -220,11 +219,11 @@ class VenueEndpointTest implements TestData {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        List<StageDto> stages = response.getBody();
+        List<StageDetailDto> stages = response.getBody();
         assertThat(stages).isNotNull();
     }
 
-    private ResponseEntity<List<VenueDto>> getAllVenues() {
+    private ResponseEntity<List<VenueDetailDto>> getAllVenues() {
         return restTemplate.exchange(
             BASE_URL,
             HttpMethod.GET,
@@ -234,12 +233,12 @@ class VenueEndpointTest implements TestData {
         );
     }
 
-    private ResponseEntity<VenueDto> getVenueById(Long id) {
+    private ResponseEntity<VenueDetailDto> getVenueById(Long id) {
         return restTemplate.exchange(
             BASE_URL + "/" + id,
             HttpMethod.GET,
             new HttpEntity<>(headers),
-            VenueDto.class
+            VenueDetailDto.class
         );
     }
 }

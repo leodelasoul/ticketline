@@ -10,58 +10,56 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @Component
 public class NewsMapper {
     public NewsListDto toNewsListDto(News news) {
-        NewsListDto dto = new NewsListDto(
-            news.getId(),
-            news.getTitle(),
-            news.getSummary(),
-            news.getPublishDate(),
-            buildImageUrl(news),
-            news.getExpirationDate()
-        );
-        dto.setArticle(news.getArticle());
-        dto.setEventName(news.getEvent() != null ? news.getEvent().getName() : null);
-        return dto;
+        return NewsListDto.builder()
+            .id(news.getId())
+            .article(news.getArticle())
+            .image(buildImageUrl(news))
+            .title(news.getTitle())
+            .summary(news.getSummary())
+            .publishDate(news.getPublishDate())
+            .expirationDate(news.getExpirationDate())
+            .eventName(news.getEvent() != null ? news.getEvent().getName() : null)
+            .build();
     }
 
     public NewsDetailDto toNewsDetailDto(News news) {
         Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
-        return new NewsDetailDto(
-            news.getId(),
-            news.getTitle(),
-            news.getSummary(),
-            news.getPublishDate(),
-            buildImageUrl(news),
-            news.getArticle(),
-            eventId,
-            news.getExpirationDate()
-        );
+        return NewsDetailDto.builder()
+            .id(news.getId())
+            .title(news.getTitle())
+            .summary(news.getSummary())
+            .publishDate(news.getPublishDate())
+            .expirationDate(news.getExpirationDate())
+            .article(news.getArticle())
+            .eventId(eventId)
+            .image(buildImageUrl(news))
+            .build();
     }
 
     public NewsCreateDto toNewsCreateDto(News news) {
         Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
-        return new NewsCreateDto(
-            news.getArticle(),
-            news.getTitle(),
-            news.getSummary(),
-            news.getPublishDate(),
-            eventId,
-            news.getImage(),
-            news.getExpirationDate()
-        );
+        return NewsCreateDto.builder()
+            .eventId(eventId)
+            .title(news.getTitle())
+            .summary(news.getSummary())
+            .article(news.getArticle())
+            .publishDate(news.getPublishDate())
+            .expirationDate(news.getExpirationDate())
+            .image(news.getImage())
+            .build();
     }
 
     public News toNewsEntity(NewsCreateDto dto) {
         if (dto == null) {
             return null;
         }
-
-        News news = new News();
-        news.setTitle(dto.getTitle());
-        news.setArticle(dto.getArticle());
-        news.setSummary(dto.getSummary());
-        news.setPublishDate(dto.getPublishDate());
-        news.setExpirationDate(dto.getExpirationDate());
-        return news;
+        return News.builder()
+            .title(dto.getTitle())
+            .article(dto.getArticle())
+            .summary(dto.getSummary())
+            .publishDate(dto.getPublishDate())
+            .expirationDate(dto.getExpirationDate())
+            .build();
     }
 
     private String buildImageUrl(News news) {

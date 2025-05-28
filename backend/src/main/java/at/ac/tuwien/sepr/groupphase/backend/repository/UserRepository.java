@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import java.time.LocalDate;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,9 +10,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.List;
 
 /**
  * Repository for User entity with full CRUD operations.
@@ -71,14 +70,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     @Param("blocked") Boolean blocked);
 
     /**
-     * blocks a user for given email, so that no more logins can be made or any other interaction.
+     * blocks a user for given id, so that no more logins can be made or any other interaction.
      *
-     * @param email the users mail
+     * @param id the users id
      */
     @Modifying
     @Transactional
-    @Query("UPDATE User u Set u.blocked = true WHERE u.email = :email")
-    void blockUser(@Param("email") String email);
+    @Query("UPDATE User u Set u.blocked = true WHERE u.id = :id")
+    void blockUser(@Param("id") Long id);
 
 
     @Query("""

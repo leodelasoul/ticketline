@@ -6,10 +6,20 @@ import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistPerforma
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @ConsistentStage
 @UniquePerformanceSeatWhenActiveStatus
 public class ReservationMinimalDto {
+    //can be removed
     @NotNull(message = "performance can't be null")
     @ExistPerformanceId
     private long performanceId;
@@ -18,39 +28,6 @@ public class ReservationMinimalDto {
     private long seatId;
     @NotNull(message = "reservation status can't be null")
     private ReservationStatus status;
-
-    public ReservationMinimalDto() {
-    }
-
-    public ReservationMinimalDto(long performanceId, long seatId, ReservationStatus status) {
-        this.performanceId = performanceId;
-        this.seatId = seatId;
-        this.status = status;
-    }
-
-    public long getPerformanceId() {
-        return performanceId;
-    }
-
-    public void setPerformanceId(long performanceId) {
-        this.performanceId = performanceId;
-    }
-
-    public long getSeatId() {
-        return seatId;
-    }
-
-    public void setSeatId(long seatId) {
-        this.seatId = seatId;
-    }
-
-    public ReservationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ReservationStatus status) {
-        this.status = status;
-    }
 
     public long getId() {
         return 0;

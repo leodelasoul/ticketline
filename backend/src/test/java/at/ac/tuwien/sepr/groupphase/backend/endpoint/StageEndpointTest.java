@@ -1,8 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,13 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Arrays;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
-
 @ActiveProfiles({"test", "generateData"})
 @ExtendWith(MockitoExtension.class)
 class StageEndpointTest {
@@ -31,45 +30,45 @@ class StageEndpointTest {
     @InjectMocks
     private StageEndpoint stageEndpoint;
 
-    private StageDto stageDto1;
-    private StageDto stageDto2;
-    private List<StageDto> stageDtoList;
+    private StageDetailDto stageDetailDto1;
+    private StageDetailDto stageDetailDto2;
+    private List<StageDetailDto> stageDetailDtoList;
 
     @BeforeEach
     void setUp() {
-        stageDto1 = new StageDto();
-        stageDto1.setId(1L);
-        stageDto1.setName("Stage 1");
-        stageDto1.setVenueId(2L);
+        stageDetailDto1 = new StageDetailDto();
+        stageDetailDto1.setId(1L);
+        stageDetailDto1.setName("Stage 1");
+        stageDetailDto1.setVenueId(2L);
 
-        stageDto2 = new StageDto();
-        stageDto2.setId(2L);
-        stageDto2.setName("Stage 2");
-        stageDto2.setVenueId(3L);
+        stageDetailDto2 = new StageDetailDto();
+        stageDetailDto2.setId(2L);
+        stageDetailDto2.setName("Stage 2");
+        stageDetailDto2.setVenueId(3L);
 
-        stageDtoList = Arrays.asList(stageDto1, stageDto2);
+        stageDetailDtoList = Arrays.asList(stageDetailDto1, stageDetailDto2);
     }
 
     @SuppressWarnings("null")
     @Test
     void getAllStages_shouldReturnAllStages() {
-        when(stageService.getAllStages()).thenReturn(stageDtoList);
+        when(stageService.getAllStages()).thenReturn(stageDetailDtoList);
 
-        ResponseEntity<List<StageDto>> response = stageEndpoint.getAllStages();
+        ResponseEntity<List<StageDetailDto>> response = stageEndpoint.getAllStages();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(stageDtoList, response.getBody());
+        assertEquals(stageDetailDtoList, response.getBody());
         assertEquals(2, response.getBody().size());
     }
 
     @Test
     void getStageById_withValidId_shouldReturnStage() {
-        when(stageService.getStageById(1L)).thenReturn(stageDto1);
+        when(stageService.getStageById(1L)).thenReturn(stageDetailDto1);
 
-        ResponseEntity<StageDto> response = stageEndpoint.getStageById(1L);
+        ResponseEntity<StageDetailDto> response = stageEndpoint.getStageById(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(stageDto1, response.getBody());
+        assertEquals(stageDetailDto1, response.getBody());
     }
 
     @Test
@@ -95,18 +94,5 @@ class StageEndpointTest {
         );
 
         assertEquals("Stage not found", exception.getMessage());
-    }
-
-    @Test
-    void testStageDtoToString() {
-        StageDto stageDto = new StageDto();
-        stageDto.setId(42L);
-        stageDto.setName("Test Stage");
-        stageDto.setVenueId(123L);
-
-        String toStringResult = stageDto.toString();
-
-        String expected = "StageDto{id=42, name='Test Stage', venueId=123}";
-        assertEquals(expected, toStringResult);
     }
 }

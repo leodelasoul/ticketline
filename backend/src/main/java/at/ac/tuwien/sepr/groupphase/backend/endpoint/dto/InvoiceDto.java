@@ -1,9 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 public class InvoiceDto extends InvoiceMinimalDto {
 
     @NotNull(message = "Invoice id can't be null")
@@ -11,28 +19,4 @@ public class InvoiceDto extends InvoiceMinimalDto {
 
     @NotNull(message = "Creation date can't be null")
     private LocalDateTime creationDate;
-
-    public InvoiceDto() {
-    }
-
-    public InvoiceDto(long invoiceId, long orderId) {
-        super(orderId);
-        this.invoiceId = invoiceId;
-    }
-
-    public long getInvoiceId() {
-        return invoiceId;
-    }
-
-    public void setInvoiceId(long invoiceId) {
-        this.invoiceId = invoiceId;
-    }
-
-    public LocalDateTime getCreationDate() {
-        return creationDate;
-    }
-
-    public void setCreationDate(LocalDateTime creationDate) {
-        this.creationDate = creationDate;
-    }
 }

@@ -1,22 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.VenueService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Arrays;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.any;
@@ -24,6 +7,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.VenueService;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
 @ActiveProfiles({"test", "generateData"})
@@ -55,22 +54,22 @@ class VenueServiceTest {
 
         List<Venue> venues = Arrays.asList(venue1, venue2);
 
-        VenueDto venueDto1 = new VenueDto();
-        venueDto1.setId(1L);
-        venueDto1.setName("Venue 1");
+        VenueDetailDto venueDetailDto1 = new VenueDetailDto();
+        venueDetailDto1.setId(1L);
+        venueDetailDto1.setName("Venue 1");
 
-        VenueDto venueDto2 = new VenueDto();
-        venueDto2.setId(2L);
-        venueDto2.setName("Venue 2");
+        VenueDetailDto venueDetailDto2 = new VenueDetailDto();
+        venueDetailDto2.setId(2L);
+        venueDetailDto2.setName("Venue 2");
 
-        List<VenueDto> expectedVenueDtos = Arrays.asList(venueDto1, venueDto2);
+        List<VenueDetailDto> expectedVenueDetailDtos = Arrays.asList(venueDetailDto1, venueDetailDto2);
 
         when(venueRepository.findAll()).thenReturn(venues);
-        when(venueMapper.venueToVenueDto(venues)).thenReturn(expectedVenueDtos);
+        when(venueMapper.venueToVenueDto(venues)).thenReturn(expectedVenueDetailDtos);
 
-        List<VenueDto> actualVenueDtos = venueService.getAllVenues();
+        List<VenueDetailDto> actualVenueDetailDtos = venueService.getAllVenues();
 
-        assertEquals(expectedVenueDtos, actualVenueDtos);
+        assertEquals(expectedVenueDetailDtos, actualVenueDetailDtos);
         verify(venueRepository, times(1)).findAll();
         verify(venueMapper, times(1)).venueToVenueDto(venues);
     }
@@ -82,16 +81,16 @@ class VenueServiceTest {
         venue.setId(venueId);
         venue.setName("Test Venue");
 
-        VenueDto expectedVenueDto = new VenueDto();
-        expectedVenueDto.setId(venueId);
-        expectedVenueDto.setName("Test Venue");
+        VenueDetailDto expectedVenueDetailDto = new VenueDetailDto();
+        expectedVenueDetailDto.setId(venueId);
+        expectedVenueDetailDto.setName("Test Venue");
 
         when(venueRepository.findVenueById(venueId)).thenReturn(venue);
-        when(venueMapper.venueToVenueDto(venue)).thenReturn(expectedVenueDto);
+        when(venueMapper.venueToVenueDto(venue)).thenReturn(expectedVenueDetailDto);
 
-        VenueDto actualVenueDto = venueService.getVenueById(venueId);
+        VenueDetailDto actualVenueDetailDto = venueService.getVenueById(venueId);
 
-        assertEquals(expectedVenueDto, actualVenueDto);
+        assertEquals(expectedVenueDetailDto, actualVenueDetailDto);
         verify(venueRepository, times(1)).findVenueById(venueId);
         verify(venueMapper, times(1)).venueToVenueDto(venue);
     }
@@ -125,9 +124,9 @@ class VenueServiceTest {
     @Test
     void updateVenue_withValidVenue_shouldReturnUpdatedVenue() {
         Long venueId = 1L;
-        VenueDto inputVenueDto = new VenueDto();
-        inputVenueDto.setId(venueId);
-        inputVenueDto.setName("Updated Venue");
+        VenueDetailDto inputVenueDetailDto = new VenueDetailDto();
+        inputVenueDetailDto.setId(venueId);
+        inputVenueDetailDto.setName("Updated Venue");
 
         Venue mappedVenue = new Venue();
         mappedVenue.setId(venueId);
@@ -137,20 +136,20 @@ class VenueServiceTest {
         savedVenue.setId(venueId);
         savedVenue.setName("Updated Venue");
 
-        VenueDto expectedVenueDto = new VenueDto();
-        expectedVenueDto.setId(venueId);
-        expectedVenueDto.setName("Updated Venue");
+        VenueDetailDto expectedVenueDetailDto = new VenueDetailDto();
+        expectedVenueDetailDto.setId(venueId);
+        expectedVenueDetailDto.setName("Updated Venue");
 
         when(venueRepository.existsById(venueId)).thenReturn(true);
-        when(venueMapper.venueDtoToVenue(inputVenueDto)).thenReturn(mappedVenue);
+        when(venueMapper.venueDtoToVenue(inputVenueDetailDto)).thenReturn(mappedVenue);
         when(venueRepository.save(mappedVenue)).thenReturn(savedVenue);
-        when(venueMapper.venueToVenueDto(savedVenue)).thenReturn(expectedVenueDto);
+        when(venueMapper.venueToVenueDto(savedVenue)).thenReturn(expectedVenueDetailDto);
 
-        VenueDto actualVenueDto = venueService.updateVenue(inputVenueDto);
+        VenueDetailDto actualVenueDetailDto = venueService.updateVenue(inputVenueDetailDto);
 
-        assertEquals(expectedVenueDto, actualVenueDto);
+        assertEquals(expectedVenueDetailDto, actualVenueDetailDto);
         verify(venueRepository, times(1)).existsById(venueId);
-        verify(venueMapper, times(1)).venueDtoToVenue(inputVenueDto);
+        verify(venueMapper, times(1)).venueDtoToVenue(inputVenueDetailDto);
         verify(venueRepository, times(1)).save(mappedVenue);
         verify(venueMapper, times(1)).venueToVenueDto(savedVenue);
     }
@@ -158,19 +157,19 @@ class VenueServiceTest {
     @Test
     void updateVenue_withNonExistentId_shouldThrowNotFoundException() {
         Long nonExistentId = 999L;
-        VenueDto venueDto = new VenueDto();
-        venueDto.setId(nonExistentId);
-        venueDto.setName("Non-existent Venue");
+        VenueDetailDto venueDetailDto = new VenueDetailDto();
+        venueDetailDto.setId(nonExistentId);
+        venueDetailDto.setName("Non-existent Venue");
 
         when(venueRepository.existsById(nonExistentId)).thenReturn(false);
 
         NotFoundException exception = assertThrows(
             NotFoundException.class,
-            () -> venueService.updateVenue(venueDto)
+            () -> venueService.updateVenue(venueDetailDto)
         );
         assertEquals(String.format("Could not find venue with id %d", nonExistentId), exception.getMessage());
         verify(venueRepository, times(1)).existsById(nonExistentId);
-        verify(venueMapper, never()).venueDtoToVenue(any(VenueDto.class));
+        verify(venueMapper, never()).venueDtoToVenue(any(VenueDetailDto.class));
         verify(venueRepository, never()).save(any(Venue.class));
     }
 }

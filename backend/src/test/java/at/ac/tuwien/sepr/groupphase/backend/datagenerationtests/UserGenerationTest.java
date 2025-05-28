@@ -1,15 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerationtests;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @ActiveProfiles({"test", "generateData"})
 @SpringBootTest
@@ -30,8 +29,8 @@ class UserGenerationTest {
         assertThat(user.getEmail()).isEqualTo("AdminLastname0@test.com");
         assertThat(user.getFirstName()).isEqualTo("Admin");
         assertThat(user.getLastName()).isEqualTo("Lastname 0");
-        assertThat(user.isAdmin()).isTrue();
-        assertThat(user.isBlocked()).isFalse();
+        assertThat(user.getAdmin()).isTrue();
+        assertThat(user.getBlocked()).isFalse();
         assertThat(user.getPassword()).doesNotContain("Password");
     }
 
@@ -41,8 +40,8 @@ class UserGenerationTest {
         assertThat(user.getEmail()).isEqualTo("UserLastname0@test.com");
         assertThat(user.getFirstName()).isEqualTo("User");
         assertThat(user.getLastName()).isEqualTo("Lastname 0");
-        assertThat(user.isAdmin()).isFalse();
-        assertThat(user.isBlocked()).isFalse();
+        assertThat(user.getAdmin()).isFalse();
+        assertThat(user.getBlocked()).isFalse();
         assertThat(user.getPassword()).doesNotContain("Password");
     }
 }

@@ -1,6 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.when;
+
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -8,6 +13,8 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
+import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,14 +22,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.Arrays;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
 
 @ActiveProfiles({"test", "generateData"})
 @ExtendWith(MockitoExtension.class)
@@ -42,10 +41,10 @@ class StageServiceTest {
 
     private Stage stage1;
     private Stage stage2;
-    private StageDto stageDto1;
-    private StageDto stageDto2;
+    private StageDetailDto stageDetailDto1;
+    private StageDetailDto stageDetailDto2;
     private List<Stage> stageList;
-    private List<StageDto> stageDtoList;
+    private List<StageDetailDto> stageDetailDtoList;
     private Venue venue1;
     private Venue venue2;
 
@@ -71,27 +70,27 @@ class StageServiceTest {
 
         stageList = Arrays.asList(stage1, stage2);
 
-        stageDto1 = new StageDto();
-        stageDto1.setId(1L);
-        stageDto1.setName("Stage 1");
-        stageDto1.setVenueId(1L);
+        stageDetailDto1 = new StageDetailDto();
+        stageDetailDto1.setId(1L);
+        stageDetailDto1.setName("Stage 1");
+        stageDetailDto1.setVenueId(1L);
 
-        stageDto2 = new StageDto();
-        stageDto2.setId(2L);
-        stageDto2.setName("Stage 2");
-        stageDto2.setVenueId(2L);
+        stageDetailDto2 = new StageDetailDto();
+        stageDetailDto2.setId(2L);
+        stageDetailDto2.setName("Stage 2");
+        stageDetailDto2.setVenueId(2L);
 
-        stageDtoList = Arrays.asList(stageDto1, stageDto2);
+        stageDetailDtoList = Arrays.asList(stageDetailDto1, stageDetailDto2);
     }
 
     @Test
     void getStageById_withValidId_shouldReturnStageDto() throws NotFoundException {
         when(stageRepository.findStageById(1L)).thenReturn(stage1);
-        when(stageMapper.stageToStageDto(stage1)).thenReturn(stageDto1);
+        when(stageMapper.stageToStageDto(stage1)).thenReturn(stageDetailDto1);
 
-        StageDto result = stageService.getStageById(1L);
+        StageDetailDto result = stageService.getStageById(1L);
 
-        assertEquals(stageDto1, result);
+        assertEquals(stageDetailDto1, result);
         assertEquals("Stage 1", result.getName());
         assertEquals(1L, result.getVenueId());
     }
@@ -111,12 +110,12 @@ class StageServiceTest {
     @Test
     void getAllStages_shouldReturnAllStageDtos() {
         when(stageRepository.findAll()).thenReturn(stageList);
-        when(stageMapper.stageToStageDto(stageList)).thenReturn(stageDtoList);
+        when(stageMapper.stageToStageDto(stageList)).thenReturn(stageDetailDtoList);
 
-        List<StageDto> result = stageService.getAllStages();
+        List<StageDetailDto> result = stageService.getAllStages();
 
         assertEquals(2, result.size());
-        assertThat(result).containsExactlyInAnyOrderElementsOf(stageDtoList);
+        assertThat(result).containsExactlyInAnyOrderElementsOf(stageDetailDtoList);
     }
 
     @Test
@@ -124,7 +123,7 @@ class StageServiceTest {
         when(stageRepository.findAll()).thenReturn(List.of());
         when(stageMapper.stageToStageDto(List.of())).thenReturn(List.of());
 
-        List<StageDto> result = stageService.getAllStages();
+        List<StageDetailDto> result = stageService.getAllStages();
 
         assertThat(result).isEmpty();
     }
@@ -133,12 +132,12 @@ class StageServiceTest {
     void getStagesByVenueId_withValidId_shouldReturnStageDtos() throws NotFoundException {
         when(venueRepository.existsById(1L)).thenReturn(true);
         when(stageRepository.findAllByVenueId(1L)).thenReturn(List.of(stage1));
-        when(stageMapper.stageToStageDto(List.of(stage1))).thenReturn(List.of(stageDto1));
+        when(stageMapper.stageToStageDto(List.of(stage1))).thenReturn(List.of(stageDetailDto1));
 
-        List<StageDto> result = stageService.getStagesByVenueId(1L);
+        List<StageDetailDto> result = stageService.getStagesByVenueId(1L);
 
         assertEquals(1, result.size());
-        assertEquals(stageDto1, result.get(0));
+        assertEquals(stageDetailDto1, result.get(0));
     }
 
     @Test

@@ -11,26 +11,26 @@ import org.springframework.stereotype.Component;
 public class UserMapper {
 
     public UserListDto toUserListDto(User userEntity) {
-        return new UserListDto(
-            userEntity.getId(),
-            userEntity.getFirstName() + " " + userEntity.getLastName(),
-            userEntity.getEmail(),
-            userEntity.getDateOfBirth(),
-            userEntity.isBlocked(),
-            userEntity.isAdmin()
-        );
+        return UserListDto.builder()
+            .id(userEntity.getId())
+            .fullName(userEntity.getFirstName() + " " + userEntity.getLastName())
+            .email(userEntity.getEmail())
+            .dateOfBirth(userEntity.getDateOfBirth())
+            .admin(userEntity.getAdmin())
+            .blocked(userEntity.getBlocked())
+            .build();
     }
 
     public UserDetailDto toUserDetailDto(User userEntity) {
-        return new UserDetailDto(
-            userEntity.getId(),
-            userEntity.getFirstName(),
-            userEntity.getLastName(),
-            userEntity.getEmail(),
-            userEntity.getDateOfBirth(),
-            userEntity.isBlocked(),
-            userEntity.isAdmin()
-        );
+        return UserDetailDto.builder()
+            .id(userEntity.getId())
+            .firstName(userEntity.getFirstName())
+            .lastName(userEntity.getLastName())
+            .email(userEntity.getEmail())
+            .dateOfBirth(userEntity.getDateOfBirth())
+            .admin(userEntity.getAdmin())
+            .blocked(userEntity.getBlocked())
+            .build();
     }
 
     public UserRegisterDto toUserRegisterDto(UserCreateDto userDto, String verificationCode) {
@@ -43,15 +43,14 @@ public class UserMapper {
     }
 
     public User toUserEntity(UserCreateDto userDto) {
-        return new User(
-            userDto.getEmail(),
-            userDto.getPassword(),
-            userDto.getAdmin(),
-            userDto.getFirstName(),
-            userDto.getLastName(),
-            userDto.getDateOfBirth(),
-            userDto.getBlocked()
-        );
-
+        return User.builder()
+            .email(userDto.getEmail())
+            .password(userDto.getPassword())
+            .admin(userDto.getAdmin())
+            .blocked(userDto.getBlocked())
+            .firstName(userDto.getFirstName())
+            .lastName(userDto.getLastName())
+            .dateOfBirth(userDto.getDateOfBirth())
+            .build();
     }
 }

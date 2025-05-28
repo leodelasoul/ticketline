@@ -1,19 +1,23 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.time.LocalDate;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
-import java.util.Objects;
 
 /**
  * Represents Order entity in persistent data store.
@@ -24,8 +28,10 @@ import java.util.Objects;
 @AllArgsConstructor
 @Entity
 @Builder
+@EqualsAndHashCode
 @Table(name = "orders")
 public class Order {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -33,23 +39,12 @@ public class Order {
     @Column(nullable = false, name = "date_of_purchase")
     private LocalDate dateOfPurchase;
 
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Order order = (Order) o;
-        return Objects.equals(id, order.id) && Objects.equals(dateOfPurchase, order.dateOfPurchase);
-    }
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+    private Invoice invoices;
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, dateOfPurchase);
-    }
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<Reservation> reservations;
 
     @Override
     public String toString() {
@@ -58,6 +53,4 @@ public class Order {
             + ", dateOfPurchase=" + dateOfPurchase
             + '}';
     }
-
-
 }

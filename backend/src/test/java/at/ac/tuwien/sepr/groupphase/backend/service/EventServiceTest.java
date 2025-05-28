@@ -1,5 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
@@ -13,7 +24,8 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.EventService;
-
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,20 +37,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ActiveProfiles({"test"})
 @ExtendWith(MockitoExtension.class)
@@ -53,7 +51,7 @@ class EventServiceTest {
     @InjectMocks
     private EventService eventService;
 
-    private Event testEvent = new Event();
+    private final Event testEvent = new Event();
     private EventDetailDto testEventDetailDto = new EventDetailDto();
 
     @BeforeEach
@@ -61,7 +59,7 @@ class EventServiceTest {
         testEvent.setId(1L);
         testEvent.setName("Test Event");
         testEvent.setDescription("Test Description");
-        
+
         Venue venue = new Venue();
         venue.setId(2L);
         venue.setName("Test Venue");
@@ -264,7 +262,7 @@ class EventServiceTest {
         assertThrows(IllegalArgumentException.class, () -> eventService.getTopTenEvents("invalid", EventType.CONCERT));
     }
 
-        @Test
+    @Test
     void getEventById_withValidId_returnsEventDetailDto() {
         Long eventId = 1L;
         when(eventRepository.findEventById(eventId)).thenReturn(testEvent);
@@ -276,7 +274,7 @@ class EventServiceTest {
         assertEquals(testEventDetailDto.getId(), result.getId());
         assertEquals(testEventDetailDto.getName(), result.getName());
         assertEquals(testEventDetailDto.getDescription(), result.getDescription());
-        
+
         verify(eventRepository, times(1)).findEventById(eventId);
         verify(eventMapper, times(1)).toDetailDto(testEvent);
     }
@@ -286,9 +284,9 @@ class EventServiceTest {
         Long nonExistentId = 999L;
         when(eventRepository.findEventById(nonExistentId)).thenReturn(null);
 
-        NotFoundException exception = assertThrows(NotFoundException.class, 
+        NotFoundException exception = assertThrows(NotFoundException.class,
             () -> eventService.getEventById(nonExistentId));
-        
+
         assertEquals("Event with ID " + nonExistentId + " not found", exception.getMessage());
         verify(eventRepository, times(1)).findEventById(nonExistentId);
         verify(eventMapper, never()).toDetailDto(any());
