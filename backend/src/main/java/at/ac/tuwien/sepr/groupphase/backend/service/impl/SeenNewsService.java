@@ -1,14 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +24,14 @@ public class SeenNewsService implements ISeenNewsService {
     private final SeenNewsRepository seenNewsRepository;
     private final UserRepository userRepository;
     private final NewsRepository newsRepository;
+    private final NewsMapper newsMapper;
 
     @Autowired
-    public SeenNewsService(SeenNewsRepository seenNewsRepository, UserRepository userRepository, NewsRepository newsRepository) {
+    public SeenNewsService(SeenNewsRepository seenNewsRepository, UserRepository userRepository, NewsRepository newsRepository, NewsMapper newsMapper) {
         this.seenNewsRepository = seenNewsRepository;
         this.userRepository = userRepository;
         this.newsRepository = newsRepository;
+        this.newsMapper = newsMapper;
     }
 
     @Override
@@ -55,6 +61,21 @@ public class SeenNewsService implements ISeenNewsService {
             .filter(s -> s.getUser().getId().equals(user.getId()))
             .map(s -> s.getNews().getId())
             .collect(Collectors.toSet());
+    }
+
+    @Override
+    public List<SeenNewsDetailDto> getSeenNews(String email) {
+        User user = userRepository.findUserByEmail(email);
+        if (user == null) {
+            throw new NotFoundException("User not found");
+        }
+
+        return seenNewsRepository.findAll()
+          .stream()
+          .filter(s -> s.getUser().getId().equals(user.getId()))
+          .map(SeenNews::getNews)
+          .map(newsMapper::toSeenNewsDetailDto)
+            .collect(Collectors.toList());
     }
 }
 

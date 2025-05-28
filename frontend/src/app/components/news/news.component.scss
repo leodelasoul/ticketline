@@ -91,3 +91,8 @@
   /* slightly darker on hover */
   background-color: darkred;
 }
+
+.buttonLayout {
+  display: flex;
+  justify-content: space-between;
+}

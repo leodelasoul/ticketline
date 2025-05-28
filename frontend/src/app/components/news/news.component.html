@@ -11,10 +11,11 @@
     <h1 *ngIf="isAdminView" class="fw-bold">Admin News Management</h1>
   </div>
 </div>
-<div class="container" *ngIf="isAdmin()">
-  <button class="btn btn-primary" (click)="toggleAdminView()">
+<div class="container buttonLayout">
+  <button class="btn btn-primary" (click)="toggleAdminView()" *ngIf="isAdmin()">
     Switch to {{ isAdminView ? 'User' : 'Admin' }} View
   </button>
+  <button class="btn btn-primary" [routerLink]="['/news/seen']">Seen News</button>
 </div>
 <div *ngIf="!isAdminView" class="mt-4 container">
   <div class="row p-2 mb-4">

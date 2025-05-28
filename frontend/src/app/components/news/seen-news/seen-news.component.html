@@ -1,0 +1,59 @@
+<div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+  <strong>Error!</strong>
+  {{ errorNews }}
+  <button (click)="vanishError()" aria-label="Close" class="close" data-dismiss="alert" type="button">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <h1 class="fw-bold">Seen News</h1>
+  </div>
+</div>
+
+<div class="container buttonLayout d-flex justify-content-end gap-2 mb-3">
+  <button class="btn btn-primary" [routerLink]="['/news']">Back to News</button>
+</div>
+
+<ng-container *ngFor="let row of layoutRows">
+  <div *ngIf="row.expanded" class="row align-items-center p-2 mb-4">
+    <div class="col-12">
+      <app-news-detail [newsDetail]="row.expanded"></app-news-detail>
+    </div>
+  </div>
+
+  <div *ngIf="row.items" class="row align-items-center p-2 mb-4">
+    <ng-container *ngFor="let news of row.items">
+      <div class="col-4 mb-4">
+        <div class="position-relative">
+          <div
+            class="card"
+            [ngClass]="{
+              'long-card': news.image,
+              'short-card': !news.image,
+            }"
+          >
+            <img *ngIf="news.image" [src]="'data:image/jpeg;base64,' + news.image" class="card-img-top" />
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">{{ news.title }}</h5>
+              <h6 class="card-subtitle mb-2 text-muted">
+                {{ getDateOnly(news.expirationDate) }}
+              </h6>
+              <p class="card-text summary-text">
+                {{ news.summary }}
+              </p>
+              <button (click)="openExistingNewsModal(news.id)" class="mt-auto btn btn-primary btn-sm">Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ng-container>
+
+<div *ngIf="loading" class="text-center">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>

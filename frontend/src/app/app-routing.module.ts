@@ -17,11 +17,13 @@ import { CreateNewsComponent } from './components/news/create/create-news.compon
 import { EventComponent } from './components/event/event.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
+import { SeenNewsComponent } from './components/news/seen-news/seen-news.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
+  { path: 'news/seen', canActivate: mapToCanActivate([AuthGuard]), component: SeenNewsComponent },
   { path: 'news/create', canActivate: mapToCanActivate([AdminGuard]), component: CreateNewsComponent },
   { path: 'event', canActivate: mapToCanActivate([AuthGuard]), component: EventComponent },
   { path: 'event/:id', canActivate: mapToCanActivate([AuthGuard]), component: EventDetailViewComponent },

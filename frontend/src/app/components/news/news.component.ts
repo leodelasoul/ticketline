@@ -98,22 +98,6 @@ export class NewsComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Sends News creation request
-   *
-   * @param newsCreateDto the News which should be created
-   */
-  private createNews(newsCreateDto: NewsCreateDto) {
-    this.newsService.createNews(newsCreateDto).subscribe({
-      next: () => {
-        this.loadNews();
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
-      },
-    });
-  }
-
-  /**
    * Loads 10 News from the backend upon load
    * @return first 10 valid news to be shown
    */
