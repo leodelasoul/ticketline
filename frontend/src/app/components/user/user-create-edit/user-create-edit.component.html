@@ -211,8 +211,10 @@
           <button
             class="btn btn-danger w-25"
             *ngIf="!(isAdminCreateMode || isRegisterMode)"
-            type="submit"
-            (click)="deleteUser(this.user)"
+            (click)="selectedUser = user"
+            data-bs-toggle="modal"
+            data-bs-target="#confirm-dialog"
+            aria-label="Delete User"
           >
             <span *ngIf="!isLoading">Remove</span>
           </button>
