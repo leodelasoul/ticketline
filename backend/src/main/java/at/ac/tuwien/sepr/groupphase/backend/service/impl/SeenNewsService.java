@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
@@ -74,8 +75,25 @@ public class SeenNewsService implements ISeenNewsService {
           .stream()
           .filter(s -> s.getUser().getId().equals(user.getId()))
           .map(SeenNews::getNews)
-          .map(newsMapper::toSeenNewsDetailDto)
-            .collect(Collectors.toList());
+          .map(news -> {
+              SeenNewsDetailDto dto = newsMapper.toSeenNewsDetailDto(news);
+              if (news.getImage() != null) {
+                  dto.setImageUrl("/api/v1/news/image/" + news.getId());
+              }
+              return dto;
+          })
+        .collect(Collectors.toList());
+    }
+
+    @Override
+    public ImageDto getImageByNewsId(Long newsId) {
+        News news = newsRepository.findById(newsId)
+            .orElseThrow(() -> new NotFoundException("News not found"));
+
+        return ImageDto.builder()
+        .image(news.getImage())
+        .mimeType(news.getMimeType() != null ? news.getMimeType() : "image/jpeg")
+        .build();
     }
 }
 

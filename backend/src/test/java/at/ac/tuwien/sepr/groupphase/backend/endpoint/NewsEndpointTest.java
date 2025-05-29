@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -357,7 +359,7 @@ public class NewsEndpointTest {
     }
 
 
-    static class TestConfig {
+  static class TestConfig {
         @Bean
         @Primary
         public INewsService mockNewsService() {

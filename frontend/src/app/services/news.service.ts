@@ -96,4 +96,9 @@ export class NewsService {
     const url = `${this.NewsBaseUri}/seen`;
     return this.httpClient.get<NewsDetailDto[]>(url);
   }
+
+  getImageById(newsId: number): Observable<Blob> {
+    const url = `${this.NewsBaseUri}/image/${newsId}`;
+    return this.httpClient.get(url, { responseType: 'blob' });
+  }
 }

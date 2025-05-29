@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
@@ -21,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -169,5 +171,21 @@ public class NewsEndpoint {
 
         List<SeenNewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
         return ResponseEntity.ok(seenNews);
+    }
+
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/image/{newsId}")
+    public ResponseEntity<byte[]> getNewsImage(@PathVariable("newsId") Long newsId) {
+        LOG.info("GET api/v1/news/image/{}", newsId);
+
+        ImageDto imageDto = seenNewsService.getImageByNewsId(newsId);
+        if (imageDto == null || imageDto.getImage() == null || imageDto.getImage().length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
+        return ResponseEntity.ok()
+          .contentType(mediaType)
+          .body(imageDto.getImage());
     }
 }

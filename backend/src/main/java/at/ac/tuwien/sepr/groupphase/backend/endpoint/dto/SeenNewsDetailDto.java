@@ -20,5 +20,5 @@ public class SeenNewsDetailDto {
     private LocalDateTime publishDate;
     private LocalDateTime expirationDate;
     private Long eventId;
-    private byte[] image;
+    private String imageUrl;
 }

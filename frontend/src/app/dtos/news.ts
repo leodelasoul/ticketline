@@ -55,5 +55,5 @@ export interface NewsDetailDto {
   publishDate: string;
   expirationDate: string;
   eventId?: number;
-  image?: string;
+  imageUrl?: string;
 }

@@ -111,6 +111,7 @@ public class NewsService implements INewsService {
         if (picture != null && ! picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
+                news.setMimeType(picture.getContentType());
             } catch (IOException e) {
                 throw new ImageProcessingException("Failed to read the uploaded image", e);
             }

@@ -47,7 +47,7 @@ public class NewsMapper {
           .expirationDate(news.getExpirationDate())
           .article(news.getArticle())
           .eventId(eventId)
-          .image(news.getImage())
+          .imageUrl(news.getImage() != null ? "/api/v1/news/image/" + news.getId() : null)
           .build();
     }
 

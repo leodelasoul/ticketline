@@ -12,7 +12,8 @@
   </div>
 </div>
 
-<div class="container buttonLayout d-flex justify-content-end gap-2 mb-3">
+<div class="container buttonLayout d-flex justify-content-between mb-3">
+  <button class="btn btn-primary" (click)="toggleAdminView()" *ngIf="isAdmin()">Switch to Admin View</button>
   <button class="btn btn-primary" [routerLink]="['/news']">Back to News</button>
 </div>
 
@@ -30,11 +31,11 @@
           <div
             class="card"
             [ngClass]="{
-              'long-card': news.image,
-              'short-card': !news.image,
+              'long-card': news.imageUrl,
+              'short-card': !news.imageUrl,
             }"
           >
-            <img *ngIf="news.image" [src]="'data:image/jpeg;base64,' + news.image" class="card-img-top" />
+            <img *ngIf="imageUrls.has(news.id)" [src]="imageUrls.get(news.id)" class="card-img-top" />
             <div class="card-body d-flex flex-column">
               <h5 class="card-title">{{ news.title }}</h5>
               <h6 class="card-subtitle mb-2 text-muted">
