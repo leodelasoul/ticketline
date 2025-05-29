@@ -1,9 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { News, NewsDetailDto, NewsListDto } from '../../../dtos/news';
+import { NewsDetailDto } from '../../../dtos/news';
 import { NewsService } from '../../../services/news.service';
-import { ToastrService } from 'ngx-toastr';
-import { AuthService } from '../../../services/auth.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-seen-news',
@@ -20,10 +17,7 @@ export class SeenNewsComponent implements OnInit {
   imageUrls = new Map<number, string>();
 
   constructor(
-    private newsService: NewsService,
-    private toastr: ToastrService,
-    private authService: AuthService,
-    private router: Router
+    private newsService: NewsService
   ) {}
 
   ngOnInit(): void {
@@ -93,15 +87,5 @@ export class SeenNewsComponent implements OnInit {
       return new Date(`${year}-${month}-${day}`).toLocaleDateString();
     }
     return new Date(date).toLocaleDateString();
-  }
-
-  isAdmin(): boolean {
-    return this.authService.getUserRole() === 'ADMIN';
-  }
-
-  toggleAdminView(): void {
-    if (this.isAdmin()) {
-      this.router.navigate(['/news']);
-    }
   }
 }

@@ -13,14 +13,13 @@
 </div>
 
 <div class="container buttonLayout d-flex justify-content-between mb-3">
-  <button class="btn btn-primary" (click)="toggleAdminView()" *ngIf="isAdmin()">Switch to Admin View</button>
-  <button class="btn btn-primary" [routerLink]="['/news']">Back to News</button>
+  <button class="btn btn-primary ms-auto" [routerLink]="['/news']">Back to News</button>
 </div>
 
 <ng-container *ngFor="let row of layoutRows">
   <div *ngIf="row.expanded" class="row align-items-center p-2 mb-4">
     <div class="col-12">
-      <app-news-detail [newsDetail]="row.expanded"></app-news-detail>
+      <app-news-detail [newsDetail]="row.expanded" [imageUrl]="imageUrls.get(row.expanded.id)"></app-news-detail>
     </div>
   </div>
 

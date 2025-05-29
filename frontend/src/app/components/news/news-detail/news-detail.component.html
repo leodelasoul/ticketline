@@ -3,6 +3,7 @@
     <div class="row g-0">
       <div class="col-4 p-2">
         <img *ngIf="newsDetail.image" [src]="newsDetail.image" class="card-img-top m-2" />
+        <img *ngIf="imageUrl" [src]="imageUrl" class="card-img-top m-2" />
         <h5 class="card-title mt-2 m-2">{{ newsDetail.title }}</h5>
         <h6 class="card-subtitle text-muted m-2">
           {{ getDateOnly(newsDetail.expirationDate) }}
