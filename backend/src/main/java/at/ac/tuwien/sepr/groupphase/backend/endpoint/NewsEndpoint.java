@@ -173,6 +173,12 @@ public class NewsEndpoint {
         return ResponseEntity.ok(seenNews);
     }
 
+    /**
+    * Retrieves the image associated with a specific news item.
+    *
+    * @param newsId the ID of the news item whose image should be retrieved
+    * @return a {@link ResponseEntity} containing the image bytes with the correct MIME type
+    */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/image/{newsId}")
     public ResponseEntity<byte[]> getNewsImage(@PathVariable("newsId") Long newsId) {
