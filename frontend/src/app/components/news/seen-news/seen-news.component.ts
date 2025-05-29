@@ -16,9 +16,7 @@ export class SeenNewsComponent implements OnInit {
   layoutRows: { expanded?: NewsDetailDto; items?: NewsDetailDto[] }[] = [];
   imageUrls = new Map<number, string>();
 
-  constructor(
-    private newsService: NewsService
-  ) {}
+  constructor(private newsService: NewsService) {}
 
   ngOnInit(): void {
     this.newsService.getSeenNews().subscribe({
