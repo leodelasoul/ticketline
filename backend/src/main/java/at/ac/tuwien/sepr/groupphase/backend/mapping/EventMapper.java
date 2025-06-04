@@ -6,9 +6,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
-import org.springframework.stereotype.Component;
 
 @Component
 public class EventMapper {
@@ -37,7 +38,7 @@ public class EventMapper {
         LocalDateTime lastPerformanceDate = null;
         Long numberOfPerformances = 0L;
 
-        if (event.getPerformances() != null && ! event.getPerformances().isEmpty()) {
+        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
             numberOfPerformances = (long) event.getPerformances().size();
 
             // Find first and last performance dates

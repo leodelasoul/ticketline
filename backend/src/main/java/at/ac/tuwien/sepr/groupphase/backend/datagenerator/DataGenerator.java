@@ -39,11 +39,16 @@ public class DataGenerator {
     private final ReservationDataGenerator reservationDataGenerator;
     private final UserDataGenerator userDataGenerator;
     private final ArtistDataGenerator artistDataGenerator;
+    public boolean dataGenerated = false;
 
     @Autowired
-    public DataGenerator(UserDataGenerator userDataGenerator, ArtistDataGenerator artistDataGenerator, SectorDataGenerator sectorDataGenerator, OrderDataGenerator orderDataGenerator, VenueDataGenerator venueDataGenerator,
-                         StageDataGenerator stageDataGenerator, InvoiceDataGenerator invoiceDataGenerator, EventDataGenerator eventDataGenerator, NewsDataGenerator newsDataGenerator, PerformanceDataGenerator performanceDataGenerator,
-                         SeatDataGenerator seatDataGenerator, SeenNewsDataGenerator seenNewsDataGenerator, PriceDataGenerator priceDataGenerator, ReservationDataGenerator reservationDataGenerator) {
+    public DataGenerator(UserDataGenerator userDataGenerator, ArtistDataGenerator artistDataGenerator,
+                         SectorDataGenerator sectorDataGenerator, OrderDataGenerator orderDataGenerator,
+                         VenueDataGenerator venueDataGenerator, StageDataGenerator stageDataGenerator,
+                         InvoiceDataGenerator invoiceDataGenerator, EventDataGenerator eventDataGenerator,
+                         NewsDataGenerator newsDataGenerator, PerformanceDataGenerator performanceDataGenerator,
+                         SeatDataGenerator seatDataGenerator, SeenNewsDataGenerator seenNewsDataGenerator,
+                         PriceDataGenerator priceDataGenerator, ReservationDataGenerator reservationDataGenerator) {
         this.userDataGenerator = userDataGenerator;
         this.artistDataGenerator = artistDataGenerator;
         this.sectorDataGenerator = sectorDataGenerator;
@@ -60,26 +65,37 @@ public class DataGenerator {
         this.reservationDataGenerator = reservationDataGenerator;
     }
 
+
     @PostConstruct
     public void generateData() {
-        //Loading Entities without Foreign Keys
-        userDataGenerator.generateData();
-        artistDataGenerator.generateData();
-        sectorDataGenerator.generateData();
-        orderDataGenerator.generateData();
-        venueDataGenerator.generateData();
-        //Loading Entities with Foreign Keys (First layer)
-        stageDataGenerator.generateData();
-        invoiceDataGenerator.generateData();
-        eventDataGenerator.generateData();
-        //Loading Entities with Foreign Keys (Second layer)
-        newsDataGenerator.generateData();
-        performanceDataGenerator.generateData();
-        seatDataGenerator.generateData();
-        //Loading Entities with Foreign Keys (Third layer)
-        seenNewsDataGenerator.generateData();
-        priceDataGenerator.generateData();
-        reservationDataGenerator.generateData();
-    }
+        if (dataGenerated) {
+            return;
+        }
+        synchronized (DataGenerator.class) {
+            if (dataGenerated) {
+                return;
+            }
 
+            //Loading Entities without Foreign Keys
+            userDataGenerator.generateData();
+            artistDataGenerator.generateData();
+            sectorDataGenerator.generateData();
+            orderDataGenerator.generateData();
+            venueDataGenerator.generateData();
+            //Loading Entities with Foreign Keys (First layer)
+            stageDataGenerator.generateData();
+            invoiceDataGenerator.generateData();
+            eventDataGenerator.generateData();
+            //Loading Entities with Foreign Keys (Second layer)
+            newsDataGenerator.generateData();
+            performanceDataGenerator.generateData();
+            seatDataGenerator.generateData();
+            //Loading Entities with Foreign Keys (Third layer)
+            seenNewsDataGenerator.generateData();
+            priceDataGenerator.generateData();
+            reservationDataGenerator.generateData();
+
+            dataGenerated = true;
+        }
+    }
 }

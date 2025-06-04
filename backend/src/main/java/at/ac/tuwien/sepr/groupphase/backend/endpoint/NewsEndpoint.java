@@ -9,10 +9,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import jakarta.validation.Valid;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +31,11 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/news")
@@ -63,7 +64,7 @@ public class NewsEndpoint {
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
         Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
         return newsDtoList.stream()
-            .filter(news -> ! seenIds.contains(news.getId()))
+            .filter(news -> !seenIds.contains(news.getId()))
             .limit(10)
             .collect(Collectors.toList());
     }
@@ -71,7 +72,7 @@ public class NewsEndpoint {
     /**
      * Retrieves and returns the details of a specific news entity.
      *
-     * @param id     id of the news to be retrieved
+     * @param id id of the news to be retrieved
      * @return details of the news
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")

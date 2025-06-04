@@ -26,7 +26,7 @@ public class AuthenticationBlockedProvider implements AuthenticationProvider {
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
         String email = authentication.getName();
         UserDetails userDetails = userService.loadUserByUsername(email);
-        if (! userDetails.isAccountNonLocked()) {
+        if (!userDetails.isAccountNonLocked()) {
             throw new LockedException("User account is blocked");
         }
         if (passwordEncoder.matches((String) authentication.getCredentials(), userDetails.getPassword())) {

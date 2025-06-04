@@ -5,15 +5,16 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Event.
@@ -21,20 +22,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final EventRepository eventRepository;
-    private final VenueRepository venueRepository;
-
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 60;
     private static final String TEST_EVENT_NAME = "Event";
     private static final String TEST_EVENT_DESCRIPTION = "Event Description";
-    private byte[] image;
     private static final String mimeType = "image/png"; //be careful when chanign testimage, type is hardcoded
-
     private static final String LOREMIPSUM = """
         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
         At vero eos et accusam et justo duo dolores et ea rebum. Stet
         """;
+    private final EventRepository eventRepository;
+    private final VenueRepository venueRepository;
+    private byte[] image;
 
 
     @Autowired

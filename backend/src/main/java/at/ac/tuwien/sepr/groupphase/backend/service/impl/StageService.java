@@ -7,12 +7,13 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @Service
 public class StageService implements IStageService {
@@ -32,7 +33,7 @@ public class StageService implements IStageService {
     @Override
     public List<StageDetailDto> getStagesByVenueId(Long venueId) throws NotFoundException {
         LOGGER.debug("Find stages for venue with id {}", venueId);
-        if (! venueRepository.existsById(venueId)) {
+        if (!venueRepository.existsById(venueId)) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueId));
         }
         List<Stage> stages = stageRepository.findAllByVenueId(venueId);
