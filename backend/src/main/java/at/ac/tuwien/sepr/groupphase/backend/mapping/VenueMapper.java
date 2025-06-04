@@ -2,9 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import org.springframework.stereotype.Component;
+
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 @Component
 public class VenueMapper {

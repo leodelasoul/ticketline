@@ -7,9 +7,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import org.springframework.stereotype.Component;
+
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 /**
  * Mapper for converting between Performance entities and DTOs.

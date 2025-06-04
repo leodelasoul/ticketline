@@ -2,14 +2,15 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Order.
@@ -17,10 +18,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final OrderRepository orderRepository;
-
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 400;
     private static final LocalDate TEST_ORDER_DATE = LocalDate.now();
+    private final OrderRepository orderRepository;
 
 
     @Autowired

@@ -46,6 +46,11 @@ public class SeenNews {
             .build();
     }
 
+    // Factory method to start the builder
+    public static SeenNewsBuilder builder() {
+        return new SeenNewsBuilder();
+    }
+
     @Override
     public String toString() {
         return "SeenNews{"
@@ -80,10 +85,5 @@ public class SeenNews {
             );
             return seenNews;
         }
-    }
-
-    // Factory method to start the builder
-    public static SeenNewsBuilder builder() {
-        return new SeenNewsBuilder();
     }
 }

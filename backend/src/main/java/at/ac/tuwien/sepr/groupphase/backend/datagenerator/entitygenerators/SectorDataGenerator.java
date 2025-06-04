@@ -2,13 +2,14 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Sector.
@@ -16,10 +17,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class SectorDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final SectorRepository sectorRepository;
-
     private static final int NUMBER_OF_SECTORS_TO_GENERATE = 10;
     private static final String TEST_SECTOR_NAME = "Sector";
+    private final SectorRepository sectorRepository;
 
 
     @Autowired

@@ -7,13 +7,14 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Reservation.
@@ -21,13 +22,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReservationDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1539;
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
-
-    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1539;
 
     @Autowired
     public ReservationDataGenerator(ReservationRepository reservationRepository, SeatRepository seatRepository, PerformanceRepository performanceRepository, UserRepository userRepository, OrderRepository orderRepository) {
