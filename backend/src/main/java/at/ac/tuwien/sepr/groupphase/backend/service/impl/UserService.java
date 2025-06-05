@@ -73,7 +73,7 @@ public class UserService implements IUserService {
             if (applicationUser.getBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.getBlocked(),
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), ! applicationUser.getBlocked(),
                 true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
@@ -115,7 +115,7 @@ public class UserService implements IUserService {
         if (user == null) {
             throw new NotFoundException("User does not exist");
         }
-        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.blockUser(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
@@ -237,11 +237,11 @@ public class UserService implements IUserService {
     @Transactional
     public void deleteUser(long id) throws NotFoundException {
         LOGGER.debug("Delete user with id {}", id);
-        if (!userRepository.existsById(id)) {
+        if (! userRepository.existsById(id)) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
         }
         User user = userRepository.findUserById(id);
-        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.deleteById(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");

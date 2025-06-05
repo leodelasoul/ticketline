@@ -84,7 +84,6 @@ public class DataGenerator {
             venueDataGenerator.generateData();
             //Loading Entities with Foreign Keys (First layer)
             stageDataGenerator.generateData();
-            invoiceDataGenerator.generateData();
             eventDataGenerator.generateData();
             //Loading Entities with Foreign Keys (Second layer)
             newsDataGenerator.generateData();
@@ -94,7 +93,8 @@ public class DataGenerator {
             seenNewsDataGenerator.generateData();
             priceDataGenerator.generateData();
             reservationDataGenerator.generateData();
-
+            //Loading Invoices with cancellation Invoices based on orders and reservations
+            invoiceDataGenerator.generateData();
             dataGenerated = true;
         }
     }

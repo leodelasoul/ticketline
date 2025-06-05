@@ -64,7 +64,7 @@ public class NewsEndpoint {
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
         Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
         return newsDtoList.stream()
-            .filter(news -> !seenIds.contains(news.getId()))
+            .filter(news -> ! seenIds.contains(news.getId()))
             .limit(10)
             .collect(Collectors.toList());
     }

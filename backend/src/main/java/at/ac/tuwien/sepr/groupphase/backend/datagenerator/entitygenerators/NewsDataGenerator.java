@@ -109,7 +109,7 @@ public class NewsDataGenerator {
                 Event event = eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1);
                 List<Performance> performance = performanceRepository.getPerformanceByEvent(event);
                 LocalDateTime expirationDate;
-                if (!performance.isEmpty()) {
+                if (! performance.isEmpty()) {
                     expirationDate = performance.getFirst().getStartTime();
                     for (int j = 1; j < performance.size(); j++) {
                         Performance performance1 = performance.get(j);

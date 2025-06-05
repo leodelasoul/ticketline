@@ -29,7 +29,7 @@ public class UserLoginDto {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof UserLoginDto userLoginDto)) {
+        if (! (o instanceof UserLoginDto userLoginDto)) {
             return false;
         }
         return Objects.equals(email, userLoginDto.email)

@@ -43,8 +43,6 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @Autowired
     private MockMvc mockMvc;
     @Autowired
-    private ObjectMapper objectMapper;
-    @Autowired
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
