@@ -34,18 +34,18 @@ import java.util.List;
 @Service
 public class NewsService implements INewsService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final NewsRepository newsRepository;
     private final NewsMapper newsMapper;
     private final SeenNewsRepository seenNewsRepository;
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    @Autowired
-    private EventRepository eventRepository;
+    private final EventRepository eventRepository;
 
     @Autowired
-    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, SeenNewsRepository seenNewsRepository) {
+    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, SeenNewsRepository seenNewsRepository, EventRepository eventRepository) {
         this.newsRepository = newsRepository;
         this.newsMapper = newsMapper;
         this.seenNewsRepository = seenNewsRepository;
+        this.eventRepository = eventRepository;
     }
 
 
@@ -94,7 +94,6 @@ public class NewsService implements INewsService {
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
         }
-        seenNewsRepository.deleteAllByNews(news);
         newsRepository.delete(news);
     }
 
@@ -110,7 +109,7 @@ public class NewsService implements INewsService {
             news.setEvent(event);
         }
 
-        if (picture != null && !picture.isEmpty()) {
+        if (picture != null && ! picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {

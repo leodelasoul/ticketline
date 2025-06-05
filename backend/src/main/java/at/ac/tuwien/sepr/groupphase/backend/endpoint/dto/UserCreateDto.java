@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -24,6 +25,7 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_PASSWORD
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class UserCreateDto {
 
     @NotBlank(message = "Email cannot be blank")
@@ -64,7 +66,6 @@ public class UserCreateDto {
             throw new RuntimeException("Failed to deserialize UserCreateDto", e);
         }
     }
-
 
     @Override
     public String toString() {

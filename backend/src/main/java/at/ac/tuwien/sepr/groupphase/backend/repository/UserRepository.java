@@ -71,14 +71,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
                     @Param("blocked") Boolean blocked);
 
     /**
-     * blocks a user for given email, so that no more logins can be made or any other interaction.
+     * blocks a user for given id, so that no more logins can be made or any other interaction.
      *
-     * @param email the users mail
+     * @param id the users id
      */
     @Modifying
     @Transactional
-    @Query("UPDATE User u Set u.blocked = true WHERE u.email = :email")
-    void blockUser(@Param("email") String email);
+    @Query("UPDATE User u Set u.blocked = true WHERE u.id = :id")
+    void blockUser(@Param("id") Long id);
 
 
     @Query("""

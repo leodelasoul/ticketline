@@ -1,9 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ public class StageEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IStageService stageService;
 
+    @Autowired
     public StageEndpoint(IStageService stageService) {
         this.stageService = stageService;
     }
@@ -33,9 +35,9 @@ public class StageEndpoint {
      */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
-    public ResponseEntity<List<StageDto>> getAllStages() {
+    public ResponseEntity<List<StageDetailDto>> getAllStages() {
         LOGGER.info("GET /api/v1/stage");
-        List<StageDto> stages = stageService.getAllStages();
+        List<StageDetailDto> stages = stageService.getAllStages();
         return ResponseEntity.ok(stages);
     }
 
@@ -48,9 +50,9 @@ public class StageEndpoint {
      */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
-    public ResponseEntity<StageDto> getStageById(@PathVariable("id") Long id) {
+    public ResponseEntity<StageDetailDto> getStageById(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/stage/{}", id);
-        StageDto stageDto = stageService.getStageById(id);
-        return ResponseEntity.ok(stageDto);
+        StageDetailDto stageDetailDto = stageService.getStageById(id);
+        return ResponseEntity.ok(stageDetailDto);
     }
 }

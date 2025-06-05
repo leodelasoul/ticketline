@@ -17,10 +17,9 @@ import java.util.List;
 @Component
 public class SectorDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final SectorRepository sectorRepository;
-
     private static final int NUMBER_OF_SECTORS_TO_GENERATE = 10;
     private static final String TEST_SECTOR_NAME = "Sector";
+    private final SectorRepository sectorRepository;
 
 
     @Autowired

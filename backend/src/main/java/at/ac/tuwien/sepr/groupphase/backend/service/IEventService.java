@@ -51,4 +51,3 @@ public interface IEventService {
      */
     EventDetailDto getEventById(Long id);
 }
-   

@@ -23,17 +23,15 @@ import java.util.List;
 @Component
 public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
+    private static final String TEST_PERFORMANCE_GENRE = "Genre";
+    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
+    private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
     private final PerformanceRepository performanceRepository;
     private final StageRepository stageRepository;
     private final EventRepository eventRepository;
     private final ArtistRepository artistRepository;
-
-
-    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
-    private static final String TEST_PERFORMANCE_GENRE = "Genre";
-    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
     private byte[] image;
-    private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
 
 
     @Autowired

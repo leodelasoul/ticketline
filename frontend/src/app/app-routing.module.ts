@@ -19,7 +19,7 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
 
 const routes: Routes = [
-  { path: '', component: HomeComponent },
+  { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
   { path: 'login', component: LoginComponent, canActivate: [PreventLoginAccessGuard] },
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
   { path: 'news/create', canActivate: mapToCanActivate([AdminGuard]), component: CreateNewsComponent },

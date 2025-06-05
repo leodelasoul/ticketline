@@ -12,8 +12,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.Cryptography;
@@ -44,8 +42,6 @@ public class UserService implements IUserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final UserRepository userRepository;
-    private final ReservationRepository reservationRepository;
-    private final SeenNewsRepository seenNewsRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
@@ -53,12 +49,9 @@ public class UserService implements IUserService {
     private int loginAttempts = 0;
 
     @Autowired
-    public UserService(UserRepository userRepository, ReservationRepository reservationRepository, SeenNewsRepository seenNewsRepository,
-                       PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
                        UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
         this.userRepository = userRepository;
-        this.reservationRepository = reservationRepository;
-        this.seenNewsRepository = seenNewsRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
@@ -72,15 +65,15 @@ public class UserService implements IUserService {
             User applicationUser = findApplicationUserByEmail(email);
 
             List<GrantedAuthority> grantedAuthorities;
-            if (applicationUser.isAdmin()) {
+            if (applicationUser.getAdmin()) {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_ADMIN", "ROLE_USER");
             } else {
                 grantedAuthorities = AuthorityUtils.createAuthorityList("ROLE_USER");
             }
-            if (applicationUser.isBlocked()) {
+            if (applicationUser.getBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.isBlocked(),
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), ! applicationUser.getBlocked(),
                 true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
@@ -109,21 +102,23 @@ public class UserService implements IUserService {
         } else {
             loginAttempts++;
             if (loginAttempts >= 5) {
-                this.blockUser(userLoginDto.getEmail());
+                this.blockUser(this.userRepository.findUserByEmail(userLoginDto.getEmail()).getId());
             }
         }
         throw new BadCredentialsException("Username or password is incorrect");
     }
 
     @Override
-    public void blockUser(String email) {
-        LOGGER.debug("Block user with {}", email);
-        if (userRepository.countByAdminIsTrueAndBlockedIsFalse() > 1) {
-            userRepository.blockUser(email);
+    public void blockUser(Long id) {
+        LOGGER.debug("Block user with {}", id);
+        User user = userRepository.findUserById(id);
+        if (user == null) {
+            throw new NotFoundException("User does not exist");
+        }
+        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+            userRepository.blockUser(id);
         } else {
-            if (this.findApplicationUserByEmail(email).isAdmin()) {
-                throw new OnlyAdminException("Admin cannot be blocked if its the only one or no other admin is unblocked");
-            }
+            throw new OnlyAdminException("Can't delete the only unblocked admin");
         }
     }
 
@@ -138,7 +133,7 @@ public class UserService implements IUserService {
         if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
         }
-        return userRepository.findByEmail(email).isBlocked();
+        return userRepository.findByEmail(email).getBlocked();
     }
 
     @Override
@@ -241,13 +236,12 @@ public class UserService implements IUserService {
     @Override
     @Transactional
     public void deleteUser(long id) throws NotFoundException {
-        if (!userRepository.existsById(id)) {
+        LOGGER.debug("Delete user with id {}", id);
+        if (! userRepository.existsById(id)) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
         }
         User user = userRepository.findUserById(id);
-        if (!(user.isAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
-            seenNewsRepository.removeSeenNewsByUser(user);
-            reservationRepository.removeReservationByUser(user);
+        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.deleteById(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");

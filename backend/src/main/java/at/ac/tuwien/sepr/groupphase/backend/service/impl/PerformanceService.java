@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class PerformanceService implements IPerformanceService {
     private final PerformanceRepository performanceRepository;
     private final PerformanceMapper performanceMapper;
 
+    @Autowired
     public PerformanceService(PerformanceRepository performanceRepository, PerformanceMapper performanceMapper) {
         this.performanceRepository = performanceRepository;
         this.performanceMapper = performanceMapper;
@@ -66,12 +68,12 @@ public class PerformanceService implements IPerformanceService {
         List<Long> performanceIds = basicPerformances.stream()
             .map(Performance::getId)
             .collect(Collectors.toList());
-        
+
         // fetch performances with prices
-        if (!performanceIds.isEmpty()) {
-            List<Performance> performancesWithPrices = 
+        if (! performanceIds.isEmpty()) {
+            List<Performance> performancesWithPrices =
                 performanceRepository.fetchPerformancesWithPrices(performanceIds);
-            
+
             // map to DTOs
             return performancesWithPrices.stream()
                 .map(performanceMapper::toDetailDto)

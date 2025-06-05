@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
@@ -27,14 +27,14 @@ public class VenueService implements IVenueService {
     }
 
     @Override
-    public List<VenueDto> getAllVenues() {
+    public List<VenueDetailDto> getAllVenues() {
         LOGGER.debug("Get all venues");
         List<Venue> venues = venueRepository.findAll();
         return venueMapper.venueToVenueDto(venues);
     }
 
     @Override
-    public VenueDto getVenueById(Long id) {
+    public VenueDetailDto getVenueById(Long id) {
         LOGGER.debug("Get venue with id {}", id);
         if (id == null) {
             throw new IllegalArgumentException("Venue ID cannot be null");
@@ -48,14 +48,14 @@ public class VenueService implements IVenueService {
 
     @Override
     @Transactional
-    public VenueDto updateVenue(VenueDto venueDto) throws NotFoundException {
-        LOGGER.debug("Update venue {}", venueDto);
+    public VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException {
+        LOGGER.debug("Update venue {}", venueDetailDto);
 
-        if (!venueRepository.existsById(venueDto.getId())) {
-            throw new NotFoundException(String.format("Could not find venue with id %d", venueDto.getId()));
+        if (! venueRepository.existsById(venueDetailDto.getId())) {
+            throw new NotFoundException(String.format("Could not find venue with id %d", venueDetailDto.getId()));
         }
 
-        Venue venue = venueMapper.venueDtoToVenue(venueDto);
+        Venue venue = venueMapper.venueDtoToVenue(venueDetailDto);
         Venue updatedVenue = venueRepository.save(venue);
         return venueMapper.venueToVenueDto(updatedVenue);
     }

@@ -8,11 +8,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.Objects;
 
 /**
  * Represents Price entity in persistent data store.
@@ -22,6 +21,7 @@ import java.util.Objects;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
+@EqualsAndHashCode
 @Table(name = "prices")
 public class Price {
 
@@ -41,24 +41,9 @@ public class Price {
     @JoinColumn(name = "performance_id", referencedColumnName = "id", nullable = false)
     private Performance performance;
 
-
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Price price = (Price) o;
-        return Objects.equals(performance, price.performance) && Objects.equals(sector, price.sector)
-            && Objects.equals(this.price, price.price) && Objects.equals(id, price.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(performance, sector, price, id);
+    // Factory method to start the builder
+    public static PriceBuilder builder() {
+        return new PriceBuilder();
     }
 
     @Override
@@ -69,7 +54,7 @@ public class Price {
             + '}';
     }
 
-    // Builder definition — mimicking Lombok exactly
+    // Builder definition — mimicking Lombok exactly, but adds logic
     public static class PriceBuilder {
         private Float price;
         private Sector sector;
@@ -92,20 +77,15 @@ public class Price {
 
         public Price build() {
             Price priceObject = new Price();
-            priceObject.id = PriceId.PriceIdBuilder.aPriceId()
-                .withPerformanceId(performance.getId())
-                .withSectorId(sector.getId())
+            priceObject.id = PriceId.builder()
+                .performanceId(performance.getId())
+                .sectorId(sector.getId())
                 .build();
             priceObject.setPrice(price);
             priceObject.setSector(sector);
             priceObject.setPerformance(performance);
             return priceObject;
         }
-    }
-
-    // Factory method to start the builder
-    public static PriceBuilder builder() {
-        return new PriceBuilder();
     }
 
 }

@@ -4,7 +4,7 @@ import java.util.Set;
 
 public interface ISeenNewsService {
 
-    void markAsSeen(Long userId, Long newsId);
+    void markAsSeen(String email, Long newsId);
 
-    Set<Long> getSeenNewsIds(Long userId);
+    Set<Long> getSeenNewsIds(String email);
 }

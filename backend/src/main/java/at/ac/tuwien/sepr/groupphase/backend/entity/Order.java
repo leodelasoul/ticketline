@@ -1,19 +1,26 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
-import java.util.Objects;
 
 /**
  * Represents Order entity in persistent data store.
@@ -24,40 +31,42 @@ import java.util.Objects;
 @AllArgsConstructor
 @Entity
 @Builder
+@EqualsAndHashCode
 @Table(name = "orders")
 public class Order {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, name = "date_of_purchase")
-    private LocalDate dateOfPurchase;
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
+    private String street;
 
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Order order = (Order) o;
-        return Objects.equals(id, order.id) && Objects.equals(dateOfPurchase, order.dateOfPurchase);
-    }
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
+    private String city;
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, dateOfPurchase);
-    }
+    @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
+    private String country;
+
+    @Column(nullable = false, length = MAX_ZIP_CODE_LENGTH, name = "zip_code")
+    private String zipCode;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<Invoice> invoices;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<Reservation> reservations;
 
     @Override
     public String toString() {
         return "Order{"
             + "id=" + id
-            + ", dateOfPurchase=" + dateOfPurchase
+            + ", street='" + street + '\''
+            + ", city='" + city + '\''
+            + ", country='" + country + '\''
+            + ", zipCode='" + zipCode + '\''
             + '}';
     }
-
-
 }

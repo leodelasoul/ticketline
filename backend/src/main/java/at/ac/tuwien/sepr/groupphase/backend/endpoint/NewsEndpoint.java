@@ -6,7 +6,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import jakarta.validation.Valid;
@@ -21,12 +20,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -43,29 +43,28 @@ public class NewsEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final INewsService newsService;
     private final ISeenNewsService seenNewsService;
-    private final NewsMapper newsMapper;
 
     @Autowired
-    public NewsEndpoint(INewsService newsService, ISeenNewsService seenNewsService, NewsMapper newsMapper) {
+    public NewsEndpoint(INewsService newsService, ISeenNewsService seenNewsService) {
         this.newsService = newsService;
         this.seenNewsService = seenNewsService;
-        this.newsMapper = newsMapper;
     }
 
     /**
      * Retrieves the upcoming news for the user.
      *
-     * @param userId id of the user who wants to see the news. This is needed to filter out the news that the user has seen.
      * @return list of news that the user hasn't seen.
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping
-    public List<NewsListDto> getLatestNews(@RequestParam(value = "userId") Long userId) {
-        LOG.info("GET /news – returning 10 most recent items for user {}", userId);
+    public List<NewsListDto> getLatestNews() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        LOG.info("GET api/v1/news");
+        LOG.debug("For User: {}", auth.getName());
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
-        Set<Long> seenIds = seenNewsService.getSeenNewsIds(userId);
+        Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
         return newsDtoList.stream()
-            .filter(news -> !seenIds.contains(news.getId()))
+            .filter(news -> ! seenIds.contains(news.getId()))
             .limit(10)
             .collect(Collectors.toList());
     }
@@ -73,16 +72,17 @@ public class NewsEndpoint {
     /**
      * Retrieves and returns the details of a specific news entity.
      *
-     * @param id     id of the news to be retrieved
-     * @param userId id of the user who wants to see the news. This is needed to mark the news as seen.
+     * @param id id of the news to be retrieved
      * @return details of the news
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}")
-    public NewsDetailDto getNewsDetail(@PathVariable("id") Long id, @RequestParam(value = "userId") Long userId) {
-        LOG.info("GET /news – returning news with id {} for user {}", id, userId);
+    public NewsDetailDto getNewsDetail(@PathVariable("id") Long id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        LOG.info("GET api/v1/news/{}", id);
+        LOG.debug("For User: {}", auth.getName());
         NewsDetailDto newsDetailDto = newsService.getNewsDetailDtoById(id);
-        seenNewsService.markAsSeen(userId, id);
+        seenNewsService.markAsSeen(auth.getName(), id);
         return newsDetailDto;
     }
 
@@ -101,8 +101,8 @@ public class NewsEndpoint {
         @RequestPart("news") @Valid NewsCreateDto newsCreateDto,
         @RequestPart(value = "picture", required = false) MultipartFile picture) {
 
-        LOG.info("POST /api/v1/news with multipart body");
-        LOG.debug("News content:\n{}", newsCreateDto);
+        LOG.info("POST /api/v1/news");
+        LOG.debug("request parameters: {}", newsCreateDto);
 
         NewsCreateDto createdNews = newsService.create(newsCreateDto, picture);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdNews);
@@ -117,7 +117,7 @@ public class NewsEndpoint {
     @GetMapping(value = "/{id}/image", produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE})
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
-        LOG.info("GET /news - returning image for news with id {}", id);
+        LOG.info("GET api/v1/news/{}/image", id);
         byte[] image = newsService.getImageById(id);
         return ResponseEntity
             .ok()
@@ -132,7 +132,7 @@ public class NewsEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNews(@PathVariable("id") Long id) {
-        LOG.info("DELETE /news/{} – deleting news", id);
+        LOG.info("DELETE api/v1/news/{}", id);
         newsService.deleteNews(id);
         return ResponseEntity.noContent().build();
     }
@@ -148,7 +148,8 @@ public class NewsEndpoint {
     public ResponseEntity<Page<NewsListDto>> searchNews(
         @Valid NewsSearchDto searchParameters,
         @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        LOG.info("GET /news/search – params {}", searchParameters);
+        LOG.info("GET api/v1/news/search");
+        LOG.debug("request parameters: {}", searchParameters);
         Page<NewsListDto> result = newsService.searchNews(searchParameters, pageable);
         return ResponseEntity.ok(result);
     }

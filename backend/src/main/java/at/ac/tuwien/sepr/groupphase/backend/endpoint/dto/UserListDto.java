@@ -1,62 +1,24 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 
+@Getter
+@Setter
+@AllArgsConstructor
+@Builder
 public class UserListDto {
 
+    private final boolean blocked;
+    private final boolean admin;
     @NotNull(message = "user has to have a id")
-    private final long id;
+    private long id;
     private String fullName;
     private String email;
     private LocalDate dateOfBirth;
-    private final boolean blocked;
-    private final boolean admin;
-
-
-    public UserListDto(long id, String fullName, String email, LocalDate dateOfBirth, boolean blocked, boolean admin) {
-        this.id = id;
-        this.fullName = fullName;
-        this.email = email;
-        this.dateOfBirth = dateOfBirth;
-        this.blocked = blocked;
-        this.admin = admin;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
-    }
-
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }
-
-    public boolean isBlocked() {
-        return blocked;
-    }
-
-    public boolean isAdmin() {
-        return admin;
-    }
 }

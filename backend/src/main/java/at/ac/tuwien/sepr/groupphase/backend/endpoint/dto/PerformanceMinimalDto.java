@@ -1,37 +1,26 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentVenue;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistEventId;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistStageId;
 import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 @ConsistentVenue
 public class PerformanceMinimalDto {
     @NotNull(message = "stage cannot be null")
+    @ExistStageId
     private long stageId;
     @NotNull(message = "event cannot be null")
+    @ExistEventId
     private long eventId;
-
-    public PerformanceMinimalDto() {
-    }
-
-    public PerformanceMinimalDto(long stageId, long eventId) {
-        this.stageId = stageId;
-        this.eventId = eventId;
-    }
-
-    public long getStageId() {
-        return stageId;
-    }
-
-    public void setStageId(long stageId) {
-        this.stageId = stageId;
-    }
-
-    public long getEventId() {
-        return eventId;
-    }
-
-    public void setEventId(long eventId) {
-        this.eventId = eventId;
-    }
-
 }

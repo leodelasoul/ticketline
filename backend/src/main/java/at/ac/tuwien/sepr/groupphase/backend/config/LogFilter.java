@@ -34,7 +34,7 @@ public class LogFilter extends OncePerRequestFilter {
 
     @Override
     public void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) {
-        var runtime = -1L;
+        var runtime = - 1L;
         var shouldLog = shouldLog(request);
         if (shouldLog) {
             populateMdc(request);

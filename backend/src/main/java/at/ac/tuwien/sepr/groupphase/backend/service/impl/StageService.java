@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
@@ -22,6 +23,7 @@ public class StageService implements IStageService {
     private final VenueRepository venueRepository;
     private final StageMapper stageMapper;
 
+    @Autowired
     public StageService(StageRepository stageRepository, VenueRepository venueRepository, StageMapper stageMapper) {
         this.stageRepository = stageRepository;
         this.venueRepository = venueRepository;
@@ -29,9 +31,9 @@ public class StageService implements IStageService {
     }
 
     @Override
-    public List<StageDto> getStagesByVenueId(Long venueId) throws NotFoundException {
+    public List<StageDetailDto> getStagesByVenueId(Long venueId) throws NotFoundException {
         LOGGER.debug("Find stages for venue with id {}", venueId);
-        if (!venueRepository.existsById(venueId)) {
+        if (! venueRepository.existsById(venueId)) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueId));
         }
         List<Stage> stages = stageRepository.findAllByVenueId(venueId);
@@ -39,7 +41,7 @@ public class StageService implements IStageService {
     }
 
     @Override
-    public StageDto getStageById(Long id) throws NotFoundException {
+    public StageDetailDto getStageById(Long id) throws NotFoundException {
         LOGGER.debug("Find stage with id {}", id);
         Stage stage = stageRepository.findStageById(id);
         if (stage == null) {
@@ -49,7 +51,7 @@ public class StageService implements IStageService {
     }
 
     @Override
-    public List<StageDto> getAllStages() {
+    public List<StageDetailDto> getAllStages() {
         LOGGER.debug("Get all stages");
         List<Stage> stages = stageRepository.findAll();
         return stageMapper.stageToStageDto(stages);

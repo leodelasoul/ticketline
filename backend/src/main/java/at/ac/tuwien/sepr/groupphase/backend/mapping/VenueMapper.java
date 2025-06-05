@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import org.springframework.stereotype.Component;
 
@@ -16,20 +16,18 @@ public class VenueMapper {
      * @param venue the venue entity to convert
      * @return the converted venue DTO
      */
-    public VenueDto venueToVenueDto(Venue venue) {
+    public VenueDetailDto venueToVenueDto(Venue venue) {
         if (venue == null) {
             return null;
         }
-
-        VenueDto venueDto = new VenueDto();
-        venueDto.setId(venue.getId());
-        venueDto.setName(venue.getName());
-        venueDto.setStreet(venue.getStreet());
-        venueDto.setCity(venue.getCity());
-        venueDto.setCountry(venue.getCountry());
-        venueDto.setZipCode(venue.getZipCode());
-
-        return venueDto;
+        return VenueDetailDto.builder()
+            .id(venue.getId())
+            .name(venue.getName())
+            .street(venue.getStreet())
+            .city(venue.getCity())
+            .country(venue.getCountry())
+            .zipCode(venue.getZipCode())
+            .build();
     }
 
     /**
@@ -38,7 +36,7 @@ public class VenueMapper {
      * @param venues the list of venue entities to convert
      * @return the converted list of venue DTOs
      */
-    public List<VenueDto> venueToVenueDto(List<Venue> venues) {
+    public List<VenueDetailDto> venueToVenueDto(List<Venue> venues) {
         return venues.stream()
             .map(this::venueToVenueDto)
             .collect(Collectors.toList());
@@ -47,22 +45,20 @@ public class VenueMapper {
     /**
      * Converts a venue DTO to a venue entity.
      *
-     * @param venueDto the venue DTO to convert
+     * @param venueDetailDto the venue DTO to convert
      * @return the converted venue entity
      */
-    public Venue venueDtoToVenue(VenueDto venueDto) {
-        if (venueDto == null) {
+    public Venue venueDtoToVenue(VenueDetailDto venueDetailDto) {
+        if (venueDetailDto == null) {
             return null;
         }
-
-        Venue venue = new Venue();
-        venue.setId(venueDto.getId());
-        venue.setName(venueDto.getName());
-        venue.setStreet(venueDto.getStreet());
-        venue.setCity(venueDto.getCity());
-        venue.setCountry(venueDto.getCountry());
-        venue.setZipCode(venueDto.getZipCode());
-
-        return venue;
+        return Venue.builder()
+            .id(venueDetailDto.getId())
+            .name(venueDetailDto.getName())
+            .street(venueDetailDto.getStreet())
+            .city(venueDetailDto.getCity())
+            .country(venueDetailDto.getCountry())
+            .zipCode(venueDetailDto.getZipCode())
+            .build();
     }
 }

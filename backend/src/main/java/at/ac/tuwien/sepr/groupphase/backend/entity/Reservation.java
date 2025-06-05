@@ -14,11 +14,12 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Objects;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
 
 /**
  * Represents Reservation entity in persistent data store.
@@ -29,6 +30,7 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode
 @Table(name = "reservations", uniqueConstraints = {
     @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})
 })
@@ -39,7 +41,7 @@ public class Reservation {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = MAX_ENUM_LENGTH)
     private ReservationStatus status;
 
     @Column(nullable = false, name = "number")
@@ -61,28 +63,6 @@ public class Reservation {
     @JoinColumn(name = "order_number", referencedColumnName = "id")
     private Order order;
 
-
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Reservation reservation = (Reservation) o;
-        return Objects.equals(id, reservation.id) && Objects.equals(user, reservation.user)
-            && Objects.equals(seat, reservation.seat) && Objects.equals(performance, reservation.performance)
-            && Objects.equals(status, reservation.status) && Objects.equals(number, reservation.number);
-
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, user, seat, performance, status, number);
-    }
-
     @Override
     public String toString() {
         return "Reservation{"
@@ -95,5 +75,4 @@ public class Reservation {
             + ", user=" + user
             + '}';
     }
-
 }

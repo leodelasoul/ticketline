@@ -1,9 +1,15 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -49,4 +55,35 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @param user to remove Reservations by
      */
     void removeReservationByUser(@NotNull(message = "user can't be null") User user);
+
+    List<Reservation> findReservationsByOrder(Order order);
+
+    @Query("""
+        SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto(
+        r.seat.sector.id,
+        r.performance.id,
+        p.startTime,
+        a.name)
+        FROM Reservation r
+        JOIN r.performance p
+        JOIN p.artist a
+        WHERE r.id = :reservation
+        """)
+    InvoiceReservationDetailDto findReservationDetail(@Param("reservation") Long id);
+
+    @Query("""
+        SELECT o
+        FROM Reservation r
+        JOIN Order o On r.order = o
+        JOIN User u ON r.user = u
+        WHERE u.email = :email
+        """)
+    List<Order> findOrderByUserEmail(@Param("email") String email);
+
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Reservation r SET r.status = 'CANCELLED' WHERE r.order.id = :order_id
+        """)
+    void updateReservationStatusByOrderId(@Param("order_id") long orderId);
 }

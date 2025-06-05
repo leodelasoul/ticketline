@@ -17,12 +17,11 @@ import java.util.List;
 @Component
 public class ArtistDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final ArtistRepository artistRepository;
-
     private static final int NUMBER_OF_ARTISTS_TO_GENERATE = 50;
     private static final int NUMBER_OF_BANDS_TO_GENERATE = 10;
     private static final String TEST_BAND_NAME = "Band Name Test";
     private static final String TEST_ARTIST_NAME = "Artist Test";
+    private final ArtistRepository artistRepository;
 
     @Autowired
     public ArtistDataGenerator(ArtistRepository artistRepository) {

@@ -16,8 +16,7 @@ export class NewsService {
 
   constructor(
     private httpClient: HttpClient,
-    private globals: Globals,
-    private userService: UserService
+    private globals: Globals
   ) {}
 
   /**
@@ -25,14 +24,7 @@ export class NewsService {
    */
   getNews(): Observable<News[]> {
     console.log('Load all News');
-    return this.userService.currentUser.pipe(
-      filter(u => u !== null),
-      take(1),
-      switchMap(user => {
-        const params = new HttpParams().set('userId', user!.id.toString());
-        return this.httpClient.get<News[]>(`${this.NewsBaseUri}`, { params });
-      })
-    );
+    return this.httpClient.get<News[]>(`${this.NewsBaseUri}`);
   }
 
   /**
@@ -63,14 +55,7 @@ export class NewsService {
    */
   getNewsDetail(id: number): Observable<NewsDetail> {
     console.log('Load News details for ' + id);
-    return this.userService.currentUser.pipe(
-      filter(u => u !== null),
-      take(1),
-      switchMap(user => {
-        const params = new HttpParams().set('userId', user!.id.toString());
-        return this.httpClient.get<NewsDetail>(`${this.NewsBaseUri}/${id}`, { params });
-      })
-    );
+    return this.httpClient.get<NewsDetail>(`${this.NewsBaseUri}/${id}`);
   }
   /**
    * Loads the image of a News entity from the backend

@@ -22,13 +22,12 @@ import java.util.List;
 @Component
 public class ReservationDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1539;
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
-
-    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1539;
 
     @Autowired
     public ReservationDataGenerator(ReservationRepository reservationRepository, SeatRepository seatRepository, PerformanceRepository performanceRepository, UserRepository userRepository, OrderRepository orderRepository) {
@@ -79,8 +78,10 @@ public class ReservationDataGenerator {
                             index++;
                         }
                         reservationBuild.order(orderRepository.getReferenceById(index));
+                        reservationBuild.user(userRepository.getReferenceById(index));
                     } else {
                         reservationBuild.order(orderRepository.getReferenceById(counter % 200 + 200L));
+                        reservationBuild.user(userRepository.getReferenceById(counter % 200 + 200L));
                     }
 
                     Reservation reservation = reservationBuild.build();

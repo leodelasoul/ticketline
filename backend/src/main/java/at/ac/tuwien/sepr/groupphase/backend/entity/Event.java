@@ -24,6 +24,10 @@ import lombok.Setter;
 
 import java.util.List;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_DESCRIPTION_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_NAME_LENGTH;
+
 /**
  * Represents Event entity in persistent data store.
  */
@@ -36,22 +40,18 @@ import java.util.List;
 @Builder
 @EqualsAndHashCode
 public class Event {
-    //String Parameters
-    //TODO: set string length
-    private static final int MAXNAMELENGHT = 100;
-    private static final int MAXDESCRIPTIONLENGHT = 1000;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = MAXNAMELENGHT)
+    @Column(nullable = false, length = MAX_EVENT_NAME_LENGTH)
     private String name;
 
-    @Column(nullable = false, length = MAXDESCRIPTIONLENGHT)
+    @Column(nullable = false, length = MAX_EVENT_DESCRIPTION_LENGTH)
     private String description;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = MAX_ENUM_LENGTH)
     @Enumerated(EnumType.STRING)
     private EventType type;
 
@@ -60,7 +60,8 @@ public class Event {
     @EqualsAndHashCode.Exclude
     private byte[] image;
 
-    @Column(length = MAXNAMELENGHT)
+    @Column(length = MAX_EVENT_NAME_LENGTH)
+    @EqualsAndHashCode.Exclude
     private String mimeType;
 
     @ManyToOne
@@ -68,8 +69,12 @@ public class Event {
     private Venue venue;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
     private List<Performance> performances;
 
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<News> news;
 
     @Override
     public String toString() {
@@ -81,8 +86,6 @@ public class Event {
             + ", venue=" + venue
             + '}';
     }
-
-
 }
 
 

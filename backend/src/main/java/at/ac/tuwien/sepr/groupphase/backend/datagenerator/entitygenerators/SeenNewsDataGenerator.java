@@ -20,11 +20,10 @@ import java.util.List;
 @Component
 public class SeenNewsDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_SEEN_NEWS_TO_GENERATE = 10;
     private final SeenNewsRepository seenNewsRepository;
     private final NewsRepository newsRepository;
     private final UserRepository userRepository;
-
-    private static final int NUMBER_OF_SEEN_NEWS_TO_GENERATE = 10;
 
     @Autowired
     public SeenNewsDataGenerator(SeenNewsRepository seenNewsRepository, NewsRepository newsRepository, UserRepository userRepository) {

@@ -19,11 +19,10 @@ import java.util.List;
 @Component
 public class StageDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final StageRepository stageRepository;
-    private final VenueRepository venueRepository;
-
     private static final int NUMBER_OF_STAGES_TO_GENERATE = 60;
     private static final String TEST_STAGE_NAME = "Stage";
+    private final StageRepository stageRepository;
+    private final VenueRepository venueRepository;
 
 
     @Autowired

@@ -12,7 +12,6 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -22,6 +21,8 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_GENRE_LENGTH;
 
 /**
  * Represents Performance entity in persistent data store.
@@ -35,9 +36,6 @@ import java.util.List;
 @Builder
 @EqualsAndHashCode
 public class Performance {
-    //String Parameters
-    //TODO: set string length
-    private static final int MAX_GENRE_LENGTH = 100;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,7 +48,6 @@ public class Performance {
     private Integer duration;
 
     @Column(length = MAX_GENRE_LENGTH)
-    @Size(max = MAX_GENRE_LENGTH, message = "Genre cannot exceed " + MAX_GENRE_LENGTH + " characters")
     private String genre;
 
     @Lob
@@ -59,7 +56,6 @@ public class Performance {
     private byte[] image;
 
     @Column(length = MAX_GENRE_LENGTH)
-    @Size(max = MAX_GENRE_LENGTH, message = "File type cannot exceed " + MAX_GENRE_LENGTH + " characters")
     private String mimeType;
 
     @ManyToOne
@@ -75,9 +71,11 @@ public class Performance {
     private Artist artist;
 
     @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
     private List<Price> prices;
 
     @OneToMany(mappedBy = "performance", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
     private List<Reservation> reservations;
 
     @Override

@@ -7,11 +7,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.Objects;
 
 /**
  * Represents SeenNews entity in persistent data store.
@@ -21,8 +20,10 @@ import java.util.Objects;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode
 @Table(name = "seen_news")
 public class SeenNews {
+
     @EmbeddedId
     private SeenNewsId id;
 
@@ -36,32 +37,18 @@ public class SeenNews {
     @JoinColumn(name = "news_id", referencedColumnName = "id", nullable = false)
     private News news;
 
-
     public SeenNews(User user, News news) {
         this.user = user;
         this.news = news;
-        this.id = SeenNewsId.SeenNewsIdBuilder.aSeenNewsId()
-            .withUserId(user.getId())
-            .withNewsId(news.getId())
+        this.id = SeenNewsId.builder()
+            .userId(user.getId())
+            .newsId(news.getId())
             .build();
     }
 
-    //Mandatory funktion definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        SeenNews seenNews = (SeenNews) o;
-        return Objects.equals(id, seenNews.id);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
+    // Factory method to start the builder
+    public static SeenNewsBuilder builder() {
+        return new SeenNewsBuilder();
     }
 
     @Override
@@ -71,12 +58,7 @@ public class SeenNews {
             + '}';
     }
 
-    // Factory method (like Lombok)
-    public static SeenNewsBuilder builder() {
-        return new SeenNewsBuilder();
-    }
-
-    // Builder class (like Lombok)
+    // Builder definition — mimicking Lombok exactly, but adds logic
     public static class SeenNewsBuilder {
         private User user;
         private News news;
@@ -96,13 +78,12 @@ public class SeenNews {
             seenNews.setUser(user);
             seenNews.setNews(news);
             seenNews.setId(
-                SeenNewsId.SeenNewsIdBuilder.aSeenNewsId()
-                    .withUserId(user.getId())
-                    .withNewsId(news.getId())
+                SeenNewsId.builder()
+                    .newsId(news.getId())
+                    .userId(user.getId())
                     .build()
             );
             return seenNews;
         }
     }
-
 }

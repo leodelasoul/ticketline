@@ -66,8 +66,8 @@ public interface EventRepository extends JpaRepository<Event, Long> {
      * @param type            Optional filter by event type.
      * @param dateAfter       Optional filter to include only performances after this date.
      * @param dateBefore      Optional filter to include only performances before this date.
-     * @param priceLowerThan  Optional filter to include events with at least one price below this value.
-     * @param priceHigherThan Optional filter to include events with at least one price above this value.
+     * @param priceLowerThan  Optional filter to include events with at least one price below this price.
+     * @param priceHigherThan Optional filter to include events with at least one price above this price.
      * @param pageable        Pagination and sorting information.
      * @return A page of {@link EventListDto} representing the filtered events.
      */

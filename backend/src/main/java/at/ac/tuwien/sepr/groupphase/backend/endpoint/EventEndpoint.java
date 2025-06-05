@@ -4,12 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidMonth;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidMonth;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,7 +48,7 @@ public class EventEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/image")
     public ResponseEntity<byte[]> getEventImage(@PathVariable("id") Long id) {
-        LOG.info("GET /event – returning event image with id {}", id);
+        LOG.info("GET api/v1/event/{}/image", id);
 
         ImageDto imageDto = eventService.getImageById(id);
         MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
@@ -58,7 +58,7 @@ public class EventEndpoint {
             .body(imageDto.getImage());
     }
     /*
-
+    //TODO: Make this code active, or remove it
     /**
      * get a page of eventListDto for upcoming events.
      *
@@ -90,11 +90,13 @@ public class EventEndpoint {
         return ResponseEntity.ok(users);
     }
 
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/top-events")
     public List<TopEventDto> getTopEvents(
         @RequestParam(value = "eventType", required = false) EventType eventType,
         @RequestParam("month") @ValidMonth String month) {
-        LOG.info("GET " + "/api/v1/event/top-events: eventType: {}, month: {}", eventType, month);
+        LOG.info("GET " + "/api/v1/event/top-events");
+        LOG.debug("request parameters: event type = {}, month = {}", eventType, month);
         return eventService.getTopTenEvents(month, eventType);
     }
 
@@ -102,7 +104,6 @@ public class EventEndpoint {
     @GetMapping("/{id}/performances")
     public ResponseEntity<List<PerformanceDetailDto>> getPerformancesOfEvent(@PathVariable("id") Long id) {
         LOG.info("GET /api/v1/event/{}/performances", id);
-
         List<PerformanceDetailDto> performances = performanceService.getPerformancesByEventId(id);
         return ResponseEntity.ok(performances);
     }
@@ -117,7 +118,7 @@ public class EventEndpoint {
     @GetMapping("/{id}")
     public ResponseEntity<EventDetailDto> getEventById(@PathVariable("id") Long id) {
         LOG.info("GET /api/v1/event/{}", id);
-        
+
         EventDetailDto event = eventService.getEventById(id);
         return ResponseEntity.ok(event);
     }

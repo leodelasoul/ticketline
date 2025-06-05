@@ -1,18 +1,26 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Objects;
+import java.util.List;
+
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
 
 /**
  * Represents Venue entity in persistent data store.
@@ -23,12 +31,9 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode
 @Table(name = "venues")
 public class Venue {
-    //String Parameters
-    private static final int MAX_NAME_LENGTH = 100;
-    private static final int MAX_ADDRESS_LENGTH = 100;
-    private static final int MAX_ZIP_CODE_LENGTH = 10;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,26 +54,13 @@ public class Venue {
     @Column(nullable = false, length = MAX_ZIP_CODE_LENGTH, name = "zip_code")
     private String zipCode;
 
+    @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<Event> events;
 
-    //Mandatory function definitions
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        Venue venue = (Venue) o;
-        return Objects.equals(id, venue.id) && Objects.equals(street, venue.street)
-            && Objects.equals(city, venue.city) && Objects.equals(country, venue.country)
-            && Objects.equals(zipCode, venue.zipCode) && Objects.equals(name, venue.name);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, street, city, country, zipCode, name);
-    }
+    @OneToMany(mappedBy = "venue", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @EqualsAndHashCode.Exclude
+    private List<Stage> stages;
 
     @Override
     public String toString() {

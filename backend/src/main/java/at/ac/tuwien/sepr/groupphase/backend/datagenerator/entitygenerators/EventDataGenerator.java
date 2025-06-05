@@ -22,20 +22,18 @@ import java.util.List;
 @Component
 public class EventDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final EventRepository eventRepository;
-    private final VenueRepository venueRepository;
-
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 60;
     private static final String TEST_EVENT_NAME = "Event";
     private static final String TEST_EVENT_DESCRIPTION = "Event Description";
-    private byte[] image;
     private static final String mimeType = "image/png"; //be careful when chanign testimage, type is hardcoded
-
     private static final String LOREMIPSUM = """
         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
         At vero eos et accusam et justo duo dolores et ea rebum. Stet
         """;
+    private final EventRepository eventRepository;
+    private final VenueRepository venueRepository;
+    private byte[] image;
 
 
     @Autowired
