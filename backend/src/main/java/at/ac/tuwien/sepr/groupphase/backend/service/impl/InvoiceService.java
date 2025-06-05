@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.InvoiceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.InvoiceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
@@ -49,14 +50,16 @@ public class InvoiceService implements IInvoiceService {
     private static final String COMPANY_UID = "ATU12345678";
     private static final int UST = 13;
     private final PriceRepository priceRepository;
+    private final InvoiceMapper invoiceMapper;
 
 
     @Autowired
-    public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository) {
+    public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository, InvoiceMapper invoiceMapper) {
         this.invoiceRepository = invoiceRepository;
         this.orderRepository = orderRepository;
         this.reservationRepository = reservationRepository;
         this.priceRepository = priceRepository;
+        this.invoiceMapper = invoiceMapper;
     }
 
     @Override
@@ -89,6 +92,9 @@ public class InvoiceService implements IInvoiceService {
     @Override
     public boolean verifyCaller(String email, Long orderId) {
         List<Order> orders = reservationRepository.findOrderByUserEmail(email);
+        if (orders.isEmpty()) {
+            return false;
+        }
         for (Order order : orders) {
             if (order.getId().equals(orderId)) {
                 return true;
@@ -105,25 +111,26 @@ public class InvoiceService implements IInvoiceService {
         }
     }
 
-    private Invoice getProperInvoice(Long orderId, boolean cancellation) {
+    @Override
+    public InvoiceDetailDto getProperInvoice(Long orderId, boolean cancellation) {
         List<Invoice> invoices = invoiceRepository.findInvoicesByOrderId(orderId);
         if (invoices.size() == 1 && ! cancellation) {
-            return invoices.getFirst();
+            return invoiceMapper.toInvoiceDetailDto(invoices.getFirst());
         }
         if (invoices.size() == 2) {
             Invoice invoice1 = invoices.get(0);
             Invoice invoice2 = invoices.get(1);
             if (cancellation) {
                 if (invoice1.getCreationDate().isBefore(invoice2.getCreationDate())) {
-                    return invoice2;
+                    return invoiceMapper.toInvoiceDetailDto(invoice2);
                 } else {
-                    return invoice1;
+                    return invoiceMapper.toInvoiceDetailDto(invoice1);
                 }
             } else {
                 if (invoice2.getCreationDate().isBefore(invoice1.getCreationDate())) {
-                    return invoice2;
+                    return invoiceMapper.toInvoiceDetailDto(invoice2);
                 } else {
-                    return invoice1;
+                    return invoiceMapper.toInvoiceDetailDto(invoice1);
                 }
             }
         }
@@ -146,7 +153,7 @@ public class InvoiceService implements IInvoiceService {
         }
         List<Reservation> reservations = reservationRepository.findReservationsByOrder(order);
         User user = reservations.getFirst().getUser();
-        Invoice invoice = getProperInvoice(orderId, cancellation);
+        InvoiceDetailDto invoice = getProperInvoice(orderId, cancellation);
 
         //PDF CREATION
         PDDocument document = new PDDocument();
