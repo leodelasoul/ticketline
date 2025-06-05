@@ -149,6 +149,19 @@ public class UserEndpointTest extends BaseIntegrationTest {
             .andExpect(content().string("false"));
     }
 
+    @Test
+    @WithMockUser(roles = "USER", username = "test@test.at")
+    void getOtherUserDetailsByIDReturnsForbidden() throws Exception {
+        mockMvc.perform(get(BASE_URL + "1")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test@test.at")
+    @Tag("needsSetupDb")
+    void getOtherUserDetailsByEmailReturnsForbidden() throws Exception {
+        mockMvc.perform(get(BASE_URL + "find").param("email","testmail@gmail.com")).andExpect(status().isForbidden());
+    }
+
 
     @Test
     @WithMockUser(roles = "ADMIN")

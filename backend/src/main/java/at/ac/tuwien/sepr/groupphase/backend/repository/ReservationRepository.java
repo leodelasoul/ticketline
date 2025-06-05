@@ -86,4 +86,28 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         UPDATE Reservation r SET r.status = 'CANCELLED' WHERE r.order.id = :order_id
         """)
     void updateReservationStatusByOrderId(@Param("order_id") long orderId);
+
+    @Query("""
+        SELECT CASE WHEN EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.id = :reservationId AND r.status = 'BOUGHT'
+        )
+        THEN CAST(1 AS boolean)
+        ELSE CAST(0 AS boolean ) END
+        """)
+    boolean existTicketBought(@Param("reservationId") Long reservationId);
+
+    @Query("""
+        SELECT CASE WHEN EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.order.id = :orderId AND r.status = 'BOUGHT'
+        )
+        THEN CAST(1 AS boolean)
+        ELSE CAST(0 AS boolean ) END
+        """)
+    boolean existTicketBoughtByOrderId(@Param("orderId")Long orderId);
+
+    List<Reservation> findReservationsByOrderId(Long orderId);
 }
