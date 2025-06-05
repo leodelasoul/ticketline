@@ -1,9 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueOrder;
 import jakarta.validation.constraints.NotNull;
 
-@UniqueOrder
 public class InvoiceMinimalDto {
 
     @NotNull(message = "Order can't be null")
