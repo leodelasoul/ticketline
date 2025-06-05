@@ -31,12 +31,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/health").permitAll()
-                .requestMatchers("/prepareShutdown").permitAll()
-                .requestMatchers("/api/v1/user/verificationCode").permitAll()
-                .requestMatchers("/api/v1/authentication").permitAll()
-                .anyRequest().authenticated())
+           .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/health").permitAll()
+            .requestMatchers("/prepareShutdown").permitAll()
+            .requestMatchers("/api/v1/user/verificationCode").permitAll()
+            .requestMatchers("/api/v1/authentication").permitAll()
+            // Add these lines to allow static resources
+            .requestMatchers("/", "/index.html").permitAll()
+            .requestMatchers("/static/**", "/assets/**", "/*.js", "/*.css", "/*.ico", "/*.png", "/*.jpg", "/*.svg").permitAll()
+            .requestMatchers("/favicon.ico").permitAll()
+            .anyRequest().authenticated())
             .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
