@@ -32,4 +32,5 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      * @return the saved price entity
      */
     Price save(Price price);
+
 }

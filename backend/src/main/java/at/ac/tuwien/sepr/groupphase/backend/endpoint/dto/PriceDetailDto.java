@@ -14,7 +14,7 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PriceMinimalDto {
+public class PriceDetailDto {
     private Long id;
     private Float price;
     private String sector;

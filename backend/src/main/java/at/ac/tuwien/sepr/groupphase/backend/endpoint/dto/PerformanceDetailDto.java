@@ -55,5 +55,5 @@ public class PerformanceDetailDto {
     /**
      * List of prices for different seating categories.
      */
-    private List<PriceMinimalDto> prices;
+    private List<PriceDetailDto> prices;
 }

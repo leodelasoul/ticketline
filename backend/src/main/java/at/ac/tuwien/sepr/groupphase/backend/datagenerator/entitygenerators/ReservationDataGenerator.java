@@ -78,8 +78,10 @@ public class ReservationDataGenerator {
                             index++;
                         }
                         reservationBuild.order(orderRepository.getReferenceById(index));
+                        reservationBuild.user(userRepository.getReferenceById(index));
                     } else {
                         reservationBuild.order(orderRepository.getReferenceById(counter % 200 + 200L));
+                        reservationBuild.user(userRepository.getReferenceById(counter % 200 + 200L));
                     }
 
                     Reservation reservation = reservationBuild.build();

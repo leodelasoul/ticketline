@@ -38,7 +38,7 @@ public class EventMapper {
         LocalDateTime lastPerformanceDate = null;
         Long numberOfPerformances = 0L;
 
-        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
+        if (event.getPerformances() != null && ! event.getPerformances().isEmpty()) {
             numberOfPerformances = (long) event.getPerformances().size();
 
             // Find first and last performance dates

@@ -3,7 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.unittest.mapping;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
@@ -143,7 +143,7 @@ class PerformanceMapperTest {
         assertEquals(2, result.getPrices().size());
 
         // prices sorted by id
-        List<PriceMinimalDto> sortedPrices = new ArrayList<>(result.getPrices());
+        List<PriceDetailDto> sortedPrices = new ArrayList<>(result.getPrices());
         sortedPrices.sort((p1, p2) -> p1.getId().compareTo(p2.getId()));
 
         assertEquals(4L, sortedPrices.get(0).getId());

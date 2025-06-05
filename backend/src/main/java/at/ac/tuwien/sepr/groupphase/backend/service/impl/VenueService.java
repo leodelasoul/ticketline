@@ -51,7 +51,7 @@ public class VenueService implements IVenueService {
     public VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException {
         LOGGER.debug("Update venue {}", venueDetailDto);
 
-        if (!venueRepository.existsById(venueDetailDto.getId())) {
+        if (! venueRepository.existsById(venueDetailDto.getId())) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueDetailDto.getId()));
         }
 
