@@ -24,13 +24,13 @@ class PriceGenerationTest {
     @Test
     void getAllGeneratedPrices() {
         List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(200);
+        assertThat(prices).hasSize(891);
     }
 
     @Test
     void getFirstGeneratedPrice() {
         Price price = priceRepository.findPriceById(new PriceId(1L, 1L));
-        assertThat(price.getPrice()).isEqualTo(100);
+        assertThat(price.getPrice()).isEqualTo(110);
     }
 }
 

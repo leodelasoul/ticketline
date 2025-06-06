@@ -70,7 +70,7 @@ public class PerformanceService implements IPerformanceService {
             .collect(Collectors.toList());
 
         // fetch performances with prices
-        if (!performanceIds.isEmpty()) {
+        if (! performanceIds.isEmpty()) {
             List<Performance> performancesWithPrices =
                 performanceRepository.fetchPerformancesWithPrices(performanceIds);
 

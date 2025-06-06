@@ -4,7 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.stereotype.Component;
@@ -66,8 +66,8 @@ public class PerformanceMapper {
             performance.getArtist().getName()
         );
 
-        List<PriceMinimalDto> priceDtos = performance.getPrices().stream()
-            .map(price -> new PriceMinimalDto(
+        List<PriceDetailDto> priceDtos = performance.getPrices().stream()
+            .map(price -> new PriceDetailDto(
                 price.getSector().getId(),
                 price.getPrice(),
                 price.getSector().getName()

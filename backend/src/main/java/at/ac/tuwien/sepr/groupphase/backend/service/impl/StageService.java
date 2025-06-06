@@ -33,7 +33,7 @@ public class StageService implements IStageService {
     @Override
     public List<StageDetailDto> getStagesByVenueId(Long venueId) throws NotFoundException {
         LOGGER.debug("Find stages for venue with id {}", venueId);
-        if (!venueRepository.existsById(venueId)) {
+        if (! venueRepository.existsById(venueId)) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueId));
         }
         List<Stage> stages = stageRepository.findAllByVenueId(venueId);

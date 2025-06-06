@@ -94,7 +94,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             return null;
         }
 
-        if (!token.startsWith(securityProperties.getAuthTokenPrefix())) {
+        if (! token.startsWith(securityProperties.getAuthTokenPrefix())) {
             throw new IllegalArgumentException("Authorization header is malformed or missing");
         }
 

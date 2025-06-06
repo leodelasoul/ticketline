@@ -109,7 +109,7 @@ public class NewsService implements INewsService {
             news.setEvent(event);
         }
 
-        if (picture != null && !picture.isEmpty()) {
+        if (picture != null && ! picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
             } catch (IOException e) {
