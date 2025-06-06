@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeat
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import org.springframework.stereotype.Component;
+
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
 import java.util.List;
 import java.util.stream.Collectors;

@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+
 import java.util.List;
 
 /**

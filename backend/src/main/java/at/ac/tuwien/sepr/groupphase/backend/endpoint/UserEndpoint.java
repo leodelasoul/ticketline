@@ -10,8 +10,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
-import java.lang.invoke.MethodHandles;
-import java.net.URI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -20,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -33,6 +32,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.lang.invoke.MethodHandles;
+import java.net.URI;
 
 
 @RestController
@@ -85,23 +87,13 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/find")
     public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
         LOGGER.info("GET /api/v1/user/find");
         LOGGER.debug("request parameters: {}", email);
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return ResponseEntity.ok(userService.getByEmail(email));
 
-        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            UserDetailDto user = userService.getByEmail(email);
-            return ResponseEntity.ok(user);
-        } else {
-            if (auth.getName().equals(email)) {
-                UserDetailDto user = userService.getByEmail(email);
-                return ResponseEntity.ok(user);
-            } else {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-            }
-        }
     }
 
 
@@ -153,21 +145,11 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/{id}")
     public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
         LOGGER.info("GET " + "/api/v1/user/{}", id);
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            UserDetailDto user = userService.getById(id);
-            return ResponseEntity.ok(user);
-        } else {
-            if (userService.getByEmail(auth.getName()).getId() == id) {
-                UserDetailDto user = userService.getById(id);
-                return ResponseEntity.ok(user);
-            } else {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-            }
-        }
+        return ResponseEntity.ok(userService.getById(id));
     }
 
     /**

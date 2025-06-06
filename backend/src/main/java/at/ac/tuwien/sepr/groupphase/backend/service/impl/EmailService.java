@@ -17,9 +17,6 @@ public class EmailService implements IEmailService {
     @Value("${spring.mail.username}")
     private String senderEmail;
 
-    @Value("${spring.mail.username}")
-    private String recipientEmail;
-
     private void sendEmail(String toEmail, String subject, String body) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(senderEmail);

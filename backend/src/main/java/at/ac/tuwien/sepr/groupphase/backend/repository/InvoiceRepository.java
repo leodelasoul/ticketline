@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
 
 /**
  * Repository for Invoice entity.
@@ -38,6 +40,14 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
      * @param orderId to find Invoice
      * @return Invoice with a given orderId
      */
-    Invoice findInvoiceByOrderId(Long orderId);
+    List<Invoice> findInvoicesByOrderId(Long orderId);
+
+    /**
+     * Finds Invoice with highest InvoiceNumber.
+     *
+     * @return highest InvoiceNumber
+     */
+    @Query("SELECT MAX(invoiceNumber) FROM Invoice")
+    Long findMaxInvoiceNumber();
 
 }

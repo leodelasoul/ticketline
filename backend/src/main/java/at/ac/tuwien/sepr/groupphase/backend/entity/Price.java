@@ -41,6 +41,11 @@ public class Price {
     @JoinColumn(name = "performance_id", referencedColumnName = "id", nullable = false)
     private Performance performance;
 
+    // Factory method to start the builder
+    public static PriceBuilder builder() {
+        return new PriceBuilder();
+    }
+
     @Override
     public String toString() {
         return "Price{"
@@ -81,11 +86,6 @@ public class Price {
             priceObject.setPerformance(performance);
             return priceObject;
         }
-    }
-
-    // Factory method to start the builder
-    public static PriceBuilder builder() {
-        return new PriceBuilder();
     }
 
 }
