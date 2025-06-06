@@ -70,7 +70,7 @@ public class SeenNewsService implements ISeenNewsService {
             throw new NotFoundException("User not found");
         }
 
-        return seenNewsRepository.findAll()
+        return seenNewsRepository.findByUserOrderByNews_ExpirationDateDesc(user)
           .stream()
           .filter(s -> s.getUser().getId().equals(user.getId()))
           .map(SeenNews::getNews)

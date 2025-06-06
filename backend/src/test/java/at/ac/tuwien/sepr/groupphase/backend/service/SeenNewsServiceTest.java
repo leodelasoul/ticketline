@@ -113,7 +113,7 @@ class SeenNewsServiceTest {
     dto.setId(10L);
     dto.setTitle("News Title");
 
-    when(seenNewsRepository.findAll()).thenReturn(List.of(seenNews));
+    when(seenNewsRepository.findByUserOrderByNews_ExpirationDateDesc(user)).thenReturn(List.of(seenNews));
     when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
     when(userRepository.findUserByEmail("jane.doe@test.com")).thenReturn(user);
     List<NewsDetailDto> result = seenNewsService.getSeenNews("jane.doe@test.com");
@@ -136,7 +136,7 @@ class SeenNewsServiceTest {
     NewsDetailDto dto = new NewsDetailDto();
     dto.setId(20L);
 
-    when(seenNewsRepository.findAll()).thenReturn(List.of(seenNews));
+    when(seenNewsRepository.findByUserOrderByNews_ExpirationDateDesc(user)).thenReturn(List.of(seenNews));
     when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
     when(userRepository.findUserByEmail("test@test.com")).thenReturn(user);
 
