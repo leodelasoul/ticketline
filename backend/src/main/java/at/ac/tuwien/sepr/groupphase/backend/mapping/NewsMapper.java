@@ -3,7 +3,6 @@ package at.ac.tuwien.sepr.groupphase.backend.mapping;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -35,20 +34,6 @@ public class NewsMapper {
             .eventId(eventId)
             .image(buildImageUrl(news))
             .build();
-    }
-
-    public SeenNewsDetailDto toSeenNewsDetailDto(News news) {
-        Long eventId = news.getEvent() != null ? news.getEvent().getId() : null;
-        return SeenNewsDetailDto.builder()
-          .id(news.getId())
-          .title(news.getTitle())
-          .summary(news.getSummary())
-          .publishDate(news.getPublishDate())
-          .expirationDate(news.getExpirationDate())
-          .article(news.getArticle())
-          .eventId(eventId)
-          .imageUrl(news.getImage() != null ? "/api/v1/news/image/" + news.getId() : null)
-          .build();
     }
 
     public NewsCreateDto toNewsCreateDto(News news) {

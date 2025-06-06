@@ -3,7 +3,6 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { News, NewsCreateDto, NewsDetailDto, NewsListDto, NewsSearchDto } from '../dtos/news';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { NewsDetail } from '../dtos/news-detail';
 import { PaginatedResponse } from '../dtos/pagination';
 
 @Injectable({
@@ -51,9 +50,9 @@ export class NewsService {
    *
    * @param id of News to load
    */
-  getNewsDetail(id: number): Observable<NewsDetail> {
+  getNewsDetail(id: number): Observable<NewsDetailDto> {
     console.log('Load News details for ' + id);
-    return this.httpClient.get<NewsDetail>(`${this.NewsBaseUri}/${id}`);
+    return this.httpClient.get<NewsDetailDto>(`${this.NewsBaseUri}/${id}`);
   }
   /**
    * Loads the image of a News entity from the backend

@@ -1,7 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import java.util.List;
 import java.util.Set;
 
@@ -15,9 +15,9 @@ public interface ISeenNewsService {
     * Retrieves a list of news articles that have already been seen by the user.
     *
     * @param email the email address of the user
-    * @return a list of {@link SeenNewsDetailDto} representing the seen news articles
+    * @return a list of {@link NewsDetailDto} representing the seen news articles
     */
-    List<SeenNewsDetailDto> getSeenNews(String email);
+    List<NewsDetailDto> getSeenNews(String email);
 
     /**
     * Retrieves the image associated with a specific news item.

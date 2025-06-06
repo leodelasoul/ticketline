@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
@@ -65,7 +64,7 @@ public class SeenNewsService implements ISeenNewsService {
     }
 
     @Override
-    public List<SeenNewsDetailDto> getSeenNews(String email) {
+    public List<NewsDetailDto> getSeenNews(String email) {
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
             throw new NotFoundException("User not found");
@@ -76,9 +75,9 @@ public class SeenNewsService implements ISeenNewsService {
           .filter(s -> s.getUser().getId().equals(user.getId()))
           .map(SeenNews::getNews)
           .map(news -> {
-              SeenNewsDetailDto dto = newsMapper.toSeenNewsDetailDto(news);
+              NewsDetailDto dto = newsMapper.toNewsDetailDto(news);
               if (news.getImage() != null) {
-                  dto.setImageUrl("/api/v1/news/image/" + news.getId());
+                  dto.setImage("/api/v1/news/image/" + news.getId());
               }
               return dto;
           })

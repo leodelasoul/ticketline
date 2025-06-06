@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
@@ -108,19 +108,19 @@ class SeenNewsServiceTest {
     SeenNews seenNews = new SeenNews();
     seenNews.setUser(user);
     seenNews.setNews(news);
-    SeenNewsDetailDto dto = new SeenNewsDetailDto();
+    NewsDetailDto dto = new NewsDetailDto();
 
     dto.setId(10L);
     dto.setTitle("News Title");
 
     when(seenNewsRepository.findAll()).thenReturn(List.of(seenNews));
-    when(newsMapper.toSeenNewsDetailDto(news)).thenReturn(dto);
+    when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
     when(userRepository.findUserByEmail("jane.doe@test.com")).thenReturn(user);
-    List<SeenNewsDetailDto> result = seenNewsService.getSeenNews("jane.doe@test.com");
+    List<NewsDetailDto> result = seenNewsService.getSeenNews("jane.doe@test.com");
 
     assertEquals(1, result.size());
     assertEquals("News Title", result.getFirst().getTitle());
-    assertEquals("/api/v1/news/image/10", result.getFirst().getImageUrl());
+    assertEquals("/api/v1/news/image/10", result.getFirst().getImage());
   }
 
   @Test
@@ -133,18 +133,18 @@ class SeenNewsServiceTest {
     seenNews.setUser(user);
     seenNews.setNews(news);
 
-    SeenNewsDetailDto dto = new SeenNewsDetailDto();
+    NewsDetailDto dto = new NewsDetailDto();
     dto.setId(20L);
 
     when(seenNewsRepository.findAll()).thenReturn(List.of(seenNews));
-    when(newsMapper.toSeenNewsDetailDto(news)).thenReturn(dto);
+    when(newsMapper.toNewsDetailDto(news)).thenReturn(dto);
     when(userRepository.findUserByEmail("test@test.com")).thenReturn(user);
 
-    List<SeenNewsDetailDto> result = seenNewsService.getSeenNews("test@test.com");
+    List<NewsDetailDto> result = seenNewsService.getSeenNews("test@test.com");
 
     assertEquals(1, result.size());
     assertEquals(20L, result.getFirst().getId());
-    assertNull(result.getFirst().getImageUrl());
+    assertNull(result.getFirst().getImage());
   }
 
   @Test

@@ -30,8 +30,8 @@
           <div
             class="card"
             [ngClass]="{
-              'long-card': news.imageUrl,
-              'short-card': !news.imageUrl,
+              'long-card': news.image,
+              'short-card': !news.image,
             }"
           >
             <img *ngIf="imageUrls.has(news.id)" [src]="imageUrls.get(news.id)" class="card-img-top" />

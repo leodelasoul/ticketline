@@ -16,7 +16,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -364,7 +363,7 @@ public class NewsEndpointTest {
   @DisplayName("GET /api/v1/news/seen as USER → 200 OK with list")
   @WithMockUser(roles = "USER", username = "jane.doe@test.com")
   void getSeenNews_AsUser_ShouldReturn200AndList() throws Exception {
-    SeenNewsDetailDto dto = new SeenNewsDetailDto();
+    NewsDetailDto dto = new NewsDetailDto();
     dto.setId(1L);
     dto.setTitle("Seen News");
     dto.setSummary("Seen summary");

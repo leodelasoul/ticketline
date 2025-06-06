@@ -1,10 +1,9 @@
 import { ChangeDetectorRef, Component, OnInit, TemplateRef } from '@angular/core';
 import { NewsService } from '../../services/news.service';
-import { convertFromNewsToCreateDto, News, NewsCreateDto } from '../../dtos/news';
+import { convertFromNewsToCreateDto, News, NewsCreateDto, NewsDetailDto } from '../../dtos/news';
 import { NgbModal, NgbPaginationConfig } from '@ng-bootstrap/ng-bootstrap';
 import { UntypedFormBuilder } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { NewsDetail } from '../../dtos/news-detail';
 import { AfterViewInit } from '@angular/core';
 
 @Component({
@@ -20,7 +19,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
   submitted = false;
   currentNews: News;
   protected news: News[] = [];
-  expandedNews: NewsDetail | null = null;
+  expandedNews: NewsDetailDto | null = null;
   imageUrls: Map<number, string> = new Map();
   isAdminView = false;
   allNews: News[] = [];
@@ -177,13 +176,13 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /**
    * Returns an array of “rows” where each row is either:
-   *   • { expanded: NewsDetail } → a full-width expanded card
+   *   • { expanded: NewsDetailDto } → a full-width expanded card
    *   • { items: News[] } → up to three normal cards
    *
    * The expanded card is injected at floor(originalIndex/3).
    * @return 3 element per row grid view
    */
-  get layoutRows(): Array<{ expanded?: NewsDetail; items?: News[] }> {
+  get layoutRows(): Array<{ expanded?: NewsDetailDto; items?: News[] }> {
     const all = this.news;
     if (!this.expandedNews) {
       return this.chunk(all, 3).map(items => ({ items }));
@@ -193,7 +192,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
     const plain = all.filter(n => n.id !== expId);
     const chunks = this.chunk(plain, 3);
     const expRow = Math.floor(originalIndex / 3);
-    const layout: Array<{ expanded?: NewsDetail; items?: News[] }> = [];
+    const layout: Array<{ expanded?: NewsDetailDto; items?: News[] }> = [];
     if (chunks.length === 0) {
       layout.push({ expanded: this.expandedNews });
       return layout;

@@ -5,7 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeenNewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
@@ -163,13 +162,13 @@ public class NewsEndpoint {
    */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/seen")
-    public ResponseEntity<List<SeenNewsDetailDto>> getSeenNews() {
+    public ResponseEntity<List<NewsDetailDto>> getSeenNews() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
         LOG.info("GET api/v1/news/seen");
         LOG.debug("For User: {}", auth.getName());
 
-        List<SeenNewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
+        List<NewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
         return ResponseEntity.ok(seenNews);
     }
 

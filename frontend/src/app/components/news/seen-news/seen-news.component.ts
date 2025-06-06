@@ -24,7 +24,7 @@ export class SeenNewsComponent implements OnInit {
         this.seenNews = data;
 
         for (const news of this.seenNews) {
-          if (news.imageUrl && !this.imageUrls.has(news.id)) {
+          if (news.image && !this.imageUrls.has(news.id)) {
             this.loadImageUrls(news.id);
           }
         }
