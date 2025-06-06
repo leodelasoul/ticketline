@@ -1,0 +1,60 @@
+<div class="seating-plan-container">
+  <div *ngIf="loading" class="loading-indicator">
+    <p>Loading stage data...</p>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="stage && !loading && !error">
+    <h2>{{ stage.name }} - {{ stage.venueName }}</h2>
+
+    <div class="stage-indicator">
+      <div class="stage-label">STAGE</div>
+    </div>
+
+    <div class="sectors-container">
+      <!-- display sectors vertically one below another -->
+      <div class="sector" *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId">
+        <h3>{{ findSector(sectorEntry.key)?.name }}</h3>
+
+        <!-- standing only sector card -->
+        <div *ngIf="isStandingOnlySector(sectorEntry.key)" class="standing-only-sector">
+          <div class="standing-info-card">
+            <i class="bi bi-person-standing"></i>
+            <p>Standing Only Area</p>
+            <p class="standing-count">{{ getStandingSpotCount(sectorEntry.key) }} standing spots available</p>
+          </div>
+        </div>
+
+        <div *ngIf="!isStandingOnlySector(sectorEntry.key)" class="sector-grid">
+          <!-- for each row in the sector, only if it has seats -->
+          <div
+            class="row"
+            *ngFor="let row of sectorEntry.value.grid; let rowIndex = index; trackBy: trackByRowIndex"
+            [hidden]="!hasSeatsInRow(row)"
+          >
+            <div class="row-number">{{ rowIndex }}</div>
+
+            <!-- for each seat or empty space in the row -->
+            <div class="seat-container" *ngFor="let seat of row; let colIndex = index">
+              <div *ngIf="seat" [ngClass]="getSeatClass(seat)" class="seat-with-tooltip">
+                <span *ngIf="seat.type === SeatType.SEATING">
+                  <!-- TODO change to fontawesome -->
+                  <i class="bi bi-thunderbolt"></i>
+                </span>
+                <span *ngIf="seat.type === SeatType.STANDING">
+                  <!-- TODO change to fontawesome -->
+                  <i class="bi bi-person"></i>
+                </span>
+                <div class="tooltip-text">Seat: {{ seat.columnNumber }}, Row: {{ seat.rowNumber }}</div>
+              </div>
+              <div *ngIf="!seat" class="empty-space"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

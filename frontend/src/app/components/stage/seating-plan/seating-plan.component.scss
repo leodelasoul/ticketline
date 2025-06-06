@@ -1,0 +1,166 @@
+.seating-plan-container {
+  margin: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.loading-indicator,
+.error-message {
+  text-align: center;
+  padding: 20px;
+}
+
+.error-message {
+  color: #d9534f;
+}
+
+.stage-indicator {
+  background-color: #343a40;
+  color: white;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 30px;
+  border-radius: 5px;
+}
+
+.stage-label {
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.sectors-container {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.sector {
+  margin-bottom: 30px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 15px;
+  background-color: #f9f9f9;
+}
+
+.sector h3 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #495057;
+}
+
+.sector-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.row-number {
+  width: 30px;
+  text-align: center;
+  font-weight: bold;
+  color: #495057;
+}
+
+.seat-container {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 2px;
+}
+
+.seat {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.seat.seating {
+  background-color: #28a745;
+  color: white;
+}
+
+.seat.standing {
+  background-color: #007bff;
+  color: white;
+}
+
+.seat:hover {
+  opacity: 0.8;
+}
+
+.empty-space {
+  width: 36px;
+  height: 36px;
+}
+
+.column-numbers {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.row-number-placeholder {
+  width: 24px;
+  margin-right: 8px;
+}
+
+.column-number {
+  width: 36px;
+  text-align: center;
+  font-size: 0.9em;
+  color: #666;
+}
+
+.seat-with-tooltip {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.seat-with-tooltip .tooltip-text {
+  visibility: hidden;
+  width: 120px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  text-align: center;
+  border-radius: 6px;
+  padding: 5px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -60px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 12px;
+}
+
+.seat-with-tooltip .tooltip-text::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(0, 0, 0, 0.8) transparent transparent transparent;
+}
+
+.seat-with-tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}

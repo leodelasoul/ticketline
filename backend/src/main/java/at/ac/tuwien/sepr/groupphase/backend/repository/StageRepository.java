@@ -2,7 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 
 /**
@@ -44,4 +47,15 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
     @Override
     @NonNull
     <S extends Stage> S save(@NonNull S stage);
+    
+    /**
+     * Finds a stage by ID with all its seats eagerly loaded.
+     * This is useful for retrieving a complete stage with all its related data
+     * for detailed views.
+     *
+     * @param id the stage ID to search for
+     * @return an Optional containing the stage with seats if found, or empty if not found
+     */
+    @Query("SELECT DISTINCT s FROM Stage s LEFT JOIN FETCH s.seats WHERE s.id = :id")
+    Optional<Stage> findStageWithSectorsAndSeatsById(@Param("id") Long id);
 }

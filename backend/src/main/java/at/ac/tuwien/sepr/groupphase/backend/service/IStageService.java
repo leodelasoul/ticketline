@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import java.util.List;
 
@@ -33,4 +34,13 @@ public interface IStageService {
      * @return list of all stages
      */
     List<StageDetailDto> getAllStages();
+
+    /**
+     * Get a stage by ID with all its sectors and seats.
+     *
+     * @param id the ID of the stage to get
+     * @return the stage with all sectors and seats
+     * @throws NotFoundException if the stage with the given ID does not exist
+     */
+    StageWithSectorsAndSeatsDto getStageWithSectorsAndSeats(Long id);
 }

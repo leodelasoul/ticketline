@@ -1,12 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,6 @@ public class StageEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IStageService stageService;
 
-    @Autowired
     public StageEndpoint(IStageService stageService) {
         this.stageService = stageService;
     }
@@ -53,5 +52,22 @@ public class StageEndpoint {
         LOGGER.info("GET /api/v1/stage/{}", id);
         StageDetailDto stageDetailDto = stageService.getStageById(id);
         return ResponseEntity.ok(stageDetailDto);
+    }
+    
+    /**
+     * Get a specific stage by ID with all its sectors and seats if authorized as admin.
+     *
+     * @param id the ID of the stage to get
+     * @return the stage DTO with all sectors and seats
+     * @throws ResponseStatusException with HTTP status 404 if stage is not found
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/{id}/with-sectors-and-seats")
+    public ResponseEntity<StageWithSectorsAndSeatsDto> getStageWithSectorsAndSeats(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/stage/{}/with-sectors-and-seats", id);
+        LOGGER.debug("Attempting to retrieve stage with ID {} including sectors and seats", id);
+        StageWithSectorsAndSeatsDto stageWithSectorsAndSeats = stageService.getStageWithSectorsAndSeats(id);
+        LOGGER.debug("Successfully retrieved stage with ID {}: {}", id, stageWithSectorsAndSeats);
+        return ResponseEntity.ok(stageWithSectorsAndSeats);
     }
 }

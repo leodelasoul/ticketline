@@ -17,6 +17,7 @@ import { CreateNewsComponent } from './components/news/create/create-news.compon
 import { EventComponent } from './components/event/event.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
+import { SeatingPlanComponent } from './components/stage/seating-plan/seating-plan.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -66,6 +67,7 @@ const routes: Routes = [
     component: VenueEditComponent,
     canActivate: [AuthGuard, AdminGuard],
   },
+  { path: 'stage/:id', component: SeatingPlanComponent },
 ];
 
 @NgModule({
