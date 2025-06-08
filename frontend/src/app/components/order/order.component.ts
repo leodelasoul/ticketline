@@ -7,7 +7,9 @@ import { ReservationService } from '../../services/reservation.service';
 import { PaginatedResponse, Pagination } from '../../dtos/pagination';
 import { EventTypeEnum } from '../../enums/event-type.enum';
 import { EventService } from '../../services/event.service';
-
+import { TicketService } from '../../services/ticket.service';
+import { InvoiceService } from '../../services/invoice.service';
+import { OrderService } from '../../services/order.service';
 
 @Component({
   selector: 'app-order',
@@ -15,9 +17,11 @@ import { EventService } from '../../services/event.service';
   styleUrl: './order.component.scss',
   standalone: false,
 })
-
 export class OrderComponent implements OnInit {
   reservationGroups: ReservationGroupDto[];
+
+  selectedReservationGroup: ReservationGroupDto | undefined;
+  confirmMethod: string = 'Refund this order:  TODO write more here';
 
   pagination: Pagination = {
     page: 1,
@@ -38,6 +42,9 @@ export class OrderComponent implements OnInit {
   constructor(
     private reservationService: ReservationService,
     private eventService: EventService,
+    private ticketService: TicketService,
+    private invoiceService: InvoiceService,
+    private orderService: OrderService,
     private authService: AuthService,
     private toastr: ToastrService,
     private errorFormatter: ErrorFormatterService
@@ -130,4 +137,35 @@ export class OrderComponent implements OnInit {
     }
   }
 
+  public getSingleTicket(reservationId: number): void {
+    this.ticketService.getSingleTicket(reservationId);
+  }
+  public getAllTickets(orderId: number): void {
+    this.ticketService.getAllTickets(orderId);
+  }
+  public getInvoice(orderId: number): void {
+    this.invoiceService.getInvoice(orderId);
+  }
+  public getCanceledInvoice(orderId: number): void {
+    this.invoiceService.getCancelledInvoice(orderId);
+  }
+  public cancelOrder(): void {
+    console.log('Cancel order');
+    this.orderService.cancelOrder(this.selectedReservationGroup.orderNumber).subscribe({
+      next: data => {
+        this.toastr.success('Order cancelled', 'Success');
+        this.loadReservationGroups(1);
+        const url = window.URL.createObjectURL(data);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cancellationInvoice.pdf';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      },
+
+      error: error => {
+        this.toastr.error(this.errorFormatter.format(error), 'Error Refunding Order');
+      },
+    });
+  }
 }
