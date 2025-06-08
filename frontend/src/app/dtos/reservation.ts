@@ -1,0 +1,18 @@
+import { Venue } from './venue';
+import { SeatWithReservationIdDto } from './seat';
+
+export interface ReservationGroupDto {
+  reservationNumber: number;
+  orderNumber?: number;
+  reservationStatus: string;
+  artistName?: string;
+  venue: Venue;
+  eventId: number;
+  eventName: string;
+  hasImage: boolean;
+  eventType: string;
+  startTime: string;
+  seats: SeatWithReservationIdDto[];
+
+
+}

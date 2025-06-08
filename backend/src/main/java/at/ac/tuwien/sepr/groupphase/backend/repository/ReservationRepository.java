@@ -5,6 +5,8 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -107,7 +109,40 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         THEN CAST(1 AS boolean)
         ELSE CAST(0 AS boolean ) END
         """)
-    boolean existTicketBoughtByOrderId(@Param("orderId")Long orderId);
+    boolean existTicketBoughtByOrderId(@Param("orderId") Long orderId);
 
     List<Reservation> findReservationsByOrderId(Long orderId);
+
+    @Query("""
+          SELECT DISTINCT r.number
+          FROM Reservation r
+          WHERE r.user.email = :email
+          ORDER BY r.number
+        """)
+    Page<Long> findDistinctReservationNumbersByUserEmail(
+        @Param("email") String email,
+        Pageable pageable
+    );
+
+
+    @Query("""
+            SELECT r
+            FROM Reservation r
+              JOIN FETCH r.performance perf
+              JOIN FETCH perf.event evt
+              JOIN FETCH perf.artist art
+              JOIN FETCH evt.venue ven
+              JOIN FETCH r.seat seat
+              JOIN FETCH seat.sector sect
+            WHERE r.user.email = :email
+              AND r.number IN :numbers
+            ORDER BY r.number
+        """)
+    List<Reservation> findAllByUserEmailAndReservationNumber(
+        @Param("email") String email,
+        @Param("numbers") List<Long> numbers
+    );
+
+
+
 }
