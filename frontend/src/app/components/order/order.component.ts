@@ -87,4 +87,47 @@ export class OrderComponent implements OnInit {
     this.loadReservationGroups(page);
   }
 
+  getDateOnly(datetime: string): string {
+    if (!datetime) {
+      return '';
+    }
+
+    try {
+      //format DD/MM/YYYY
+      const [datePart] = datetime.split('T');
+      const [day, month, year] = datePart.split('/');
+
+      const date = new Date(+year, +month - 1, +day);
+
+      return date.toLocaleDateString('en-GB', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+    } catch (error) {
+      console.error('Error parsing date:', datetime, error);
+      return datetime;
+    }
+  }
+
+  formatTime(timeString: string): string {
+    if (!timeString) {
+      return '';
+    }
+
+    try {
+      const timePart = timeString.split('T')[1];
+      if (!timePart) {
+        return '';
+      }
+
+      const [hours, minutes] = timePart.split(':');
+
+      return `${hours}:${minutes}`;
+    } catch (error) {
+      console.error('Error parsing time:', timeString, error);
+      return timeString;
+    }
+  }
+
 }
