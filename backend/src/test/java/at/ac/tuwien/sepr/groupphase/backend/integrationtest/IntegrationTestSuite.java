@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.NewsEndpoin
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.OrderEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.PerformanceEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.StageEndpointTest;
+import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.TicketEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.UserEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.VenueEndpointTest;
 import org.junit.platform.suite.api.SelectClasses;
@@ -31,7 +32,8 @@ import org.junit.platform.suite.api.Suite;
     VenueEndpointTest.class,
     StageEndpointTest.class,
     InvoiceEndpointTest.class,
-    OrderEndpointTest.class
+    OrderEndpointTest.class,
+    TicketEndpointTest.class
 })
 
 public class IntegrationTestSuite {

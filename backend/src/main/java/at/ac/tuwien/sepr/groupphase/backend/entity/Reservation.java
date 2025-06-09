@@ -44,6 +44,8 @@ public class Reservation {
     @Column(nullable = false, length = MAX_ENUM_LENGTH)
     private ReservationStatus status;
 
+    //Links all reservation reserved together in one "flow"
+    //@Floo will say more about it.
     @Column(nullable = false, name = "number")
     private Long number;
 
