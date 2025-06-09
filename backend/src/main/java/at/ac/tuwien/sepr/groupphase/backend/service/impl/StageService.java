@@ -2,21 +2,28 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -80,5 +87,26 @@ public class StageService implements IStageService {
         StageWithSectorsAndSeatsDto result = stageMapper.stageToStageWithSectorsAndSeatsDto(stage);
         LOGGER.debug("Mapped stage to DTO: {}", result);
         return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StageWithSectorsAndSeatsStatusDto getStageWithSeatsStatusByPerformance(Long performanceId) {
+        LOGGER.debug("Getting stage with seats status for performance with ID {}", performanceId);
+        
+        // First, fetch the stage with basic information
+        Stage stage = stageRepository.findStageByPerformanceId(performanceId)
+            .orElseThrow(() -> new NotFoundException("Could not find stage for performance with ID " + performanceId));
+        
+        // Then, separately fetch seats with their sectors
+        List<Seat> seats = seatRepository.findSeatsByStageIdWithSectors(stage.getId());
+        
+        // Finally, fetch reservations for the specific performance
+        List<Reservation> reservations = reservationRepository.findByPerformanceId(performanceId);
+        
+        // Now map the data to DTOs and associate reservations with seats
+        // ... mapping logic here
+        
+        return stageWithSectorsAndSeatsStatusDto;
     }
 }

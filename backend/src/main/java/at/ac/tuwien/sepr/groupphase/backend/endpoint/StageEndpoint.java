@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -70,5 +72,24 @@ public class StageEndpoint {
         StageWithSectorsAndSeatsDto stageWithSectorsAndSeats = stageService.getStageWithSectorsAndSeats(id);
         LOGGER.debug("Successfully retrieved stage with ID {}: {}", id, stageWithSectorsAndSeats);
         return ResponseEntity.ok(stageWithSectorsAndSeats);
+    }
+
+    /**
+     * Get the stage with all its sectors and seats including reservation status for a specific performance.
+     *
+     * @param performanceId the ID of the performance to check seat reservations for
+     * @return the stage DTO with all sectors and seats including reservation status
+     * @throws ResponseStatusException with HTTP status 404 if performance is not found
+     */
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @GetMapping("/with-seats-status")
+    public ResponseEntity<StageWithSectorsAndSeatsStatusDto> getStageWithSeatsStatusByPerformance(
+            @RequestParam("performanceId") Long performanceId) {
+        LOGGER.info("GET /api/v1/stage/with-seats-status?performanceId={}", performanceId);
+        LOGGER.debug("Attempting to retrieve stage including sectors, seats and reservation status for performance {}", 
+                performanceId);
+        StageWithSectorsAndSeatsStatusDto stageWithSeatsStatus = stageService.getStageWithSeatsStatusByPerformance(performanceId);
+        LOGGER.debug("Successfully retrieved stage with seat status for performance {}", performanceId);
+        return ResponseEntity.ok(stageWithSeatsStatus);
     }
 }

@@ -16,11 +16,19 @@
 
     <div class="sectors-container">
       <!-- display sectors vertically one below another -->
-      <div class="sector" *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId" [style.width.px]="getMaxSectorWidth()">
+      <div
+        class="sector"
+        *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId"
+        [style.width.px]="getMaxSectorWidth()"
+      >
         <h3>{{ findSector(sectorEntry.key)?.name }}</h3>
 
         <!-- standing only sector card -->
-        <div *ngIf="isStandingOnlySector(sectorEntry.key)" class="standing-only-sector" [style.width.px]="getMaxSectorWidth() - 30">
+        <div
+          *ngIf="isStandingOnlySector(sectorEntry.key)"
+          class="standing-only-sector"
+          [style.width.px]="getMaxSectorWidth() - 30"
+        >
           <div class="card standing-info-card">
             <div class="card-body d-flex flex-column align-items-center">
               <i class="bi bi-person-standing"></i>
@@ -37,12 +45,18 @@
           <div
             class="row"
             *ngFor="let row of sectorEntry.value.grid; let rowIndex = index; trackBy: trackByRowIndex"
-            [hidden]="!hasSeatsInRow(row)">
+            [hidden]="!hasSeatsInRow(row)"
+          >
             <div class="row-number">{{ rowIndex }}</div>
 
             <!-- for each seat or empty space in the row -->
             <div class="seat-container" *ngFor="let seat of getCompactRow(row); let colIndex = index">
-              <div *ngIf="seat" [ngClass]="getSeatClass(seat)" class="seat-with-tooltip">
+              <div 
+                *ngIf="seat" 
+                [ngClass]="getSeatClass(seat)" 
+                class="seat-with-tooltip"
+                (click)="toggleSeatSelection(seat)"
+              >
                 <span *ngIf="seat.type === SeatType.SEATING">
                   <!-- TODO change to fontawesome -->
                   <i class="bi bi-thunderbolt"></i>
@@ -55,6 +69,19 @@
               </div>
               <div *ngIf="!seat" class="empty-space"></div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action buttons for selected seats -->
+    <div *ngIf="hasSelectedSeats()" class="selected-seats-actions mt-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Selected Seats: {{ selectedSeats.length }}</h5>
+          <div class="d-flex justify-content-center mt-3">
+            <button class="btn btn-primary me-3" (click)="reserveSeats()">Reserve Seats</button>
+            <button class="btn btn-success" (click)="purchaseSeats()">Purchase Seats</button>
           </div>
         </div>
       </div>

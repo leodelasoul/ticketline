@@ -18,6 +18,9 @@ export class SeatingPlanComponent implements OnInit {
   error: string | null = null;
   sectorGrids = new Map<number, { rows: number; cols: number; grid: (Seat | null)[][] }>();
   SeatType = SeatType;
+  
+  // Add properties for seat selection
+  selectedSeats: Seat[] = [];
 
   constructor(
     private route: ActivatedRoute,
@@ -112,6 +115,7 @@ export class SeatingPlanComponent implements OnInit {
       seat: true,
       seating: seat.type === SeatType.SEATING,
       standing: seat.type === SeatType.STANDING,
+      selected: this.isSeatSelected(seat),
     };
   }
 
@@ -199,5 +203,38 @@ export class SeatingPlanComponent implements OnInit {
 
     // Return only the portion of the row from the first seat to the last seat
     return row.slice(firstSeatIndex, lastSeatIndex + 1);
+  }
+
+  // New methods for seat selection
+  toggleSeatSelection(seat: Seat): void {
+    if (!seat) return;
+    
+    const index = this.selectedSeats.findIndex(s => s.id === seat.id);
+    if (index !== -1) {
+      // Seat is already selected, remove it
+      this.selectedSeats.splice(index, 1);
+    } else {
+      // Seat is not selected, add it
+      this.selectedSeats.push(seat);
+    }
+    console.log('Selected seats:', this.selectedSeats);
+  }
+
+  isSeatSelected(seat: Seat): boolean {
+    return this.selectedSeats.some(s => s.id === seat.id);
+  }
+
+  hasSelectedSeats(): boolean {
+    return this.selectedSeats.length > 0;
+  }
+
+  reserveSeats(): void {
+    console.log('Reserving seats:', this.selectedSeats);
+    // Here you would implement the actual reservation logic
+  }
+
+  purchaseSeats(): void {
+    console.log('Purchasing seats:', this.selectedSeats);
+    // Here you would implement the actual purchase logic
   }
 }

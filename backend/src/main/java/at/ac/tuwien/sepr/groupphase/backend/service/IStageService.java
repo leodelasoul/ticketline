@@ -2,13 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 
 import java.util.List;
 
-/**
- * Service for managing stage entities.
- */
 public interface IStageService {
 
     /**
@@ -44,4 +42,13 @@ public interface IStageService {
      * @throws NotFoundException if the stage with the given ID does not exist
      */
     StageWithSectorsAndSeatsDto getStageWithSectorsAndSeats(Long id);
+    
+    /**
+     * Get the stage associated with a performance, including all sectors and seats with their reservation status.
+     *
+     * @param performanceId the ID of the performance to get the stage and seat reservations for
+     * @return the stage DTO with all sectors and seats including reservation status
+     * @throws org.springframework.web.server.ResponseStatusException with HTTP status 404 if performance is not found
+     */
+    StageWithSectorsAndSeatsStatusDto getStageWithSeatsStatusByPerformance(Long performanceId);
 }

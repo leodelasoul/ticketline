@@ -8,8 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 
-import java.util.List;
-
 /**
  * Repository for Stage entity.
  */
@@ -60,4 +58,24 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
      */
     @Query("SELECT DISTINCT s FROM Stage s LEFT JOIN FETCH s.seats WHERE s.id = :id")
     Optional<Stage> findStageWithSectorsAndSeatsById(@Param("id") Long id);
+
+    /**
+     * Finds the stage associated with a performance, including all its sectors, seats, and related reservations.
+     * This query fetches all the necessary data in a single database call.
+     *
+     * @param performanceId the performance ID to get the stage and reservations for
+     * @return an Optional containing the stage with all related data if found, or empty if not found
+     */
+    @Query(
+        "SELECT DISTINCT s FROM Stage s "
+        + "JOIN Performance p ON p.stage.id = s.id "
+        + "LEFT JOIN FETCH s.seats seat " 
+        + "LEFT JOIN FETCH seat.sector sector " 
+        + "LEFT JOIN FETCH sector.prices price " 
+        + "LEFT JOIN FETCH seat.reservations res " 
+        + "LEFT JOIN FETCH price.performance perf " 
+        + "WHERE p.id = :performanceId " 
+        + "AND (res.performance.id = :performanceId OR res.performance.id IS NULL) " 
+        + "AND (price.performance.id = :performanceId OR price.performance.id IS NULL)")
+    Optional<Stage> findStageWithSeatsAndReservationsByPerformanceId(@Param("performanceId") Long performanceId);
 }
