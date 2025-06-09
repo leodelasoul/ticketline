@@ -29,9 +29,17 @@ public class ReservationEndpoint {
         this.reservationService = reservationService;
     }
 
+    /**
+     * Retrieves a paginated list of reservation groups for the currently authenticated user.
+     * This endpoint is accessible to users with roles {@code ADMIN} or {@code USER}.
+     * The user's identity is determined from the security context.
+     *
+     * @param pageable pagination information, including page number and size (default page size is 10)
+     * @return {@link ResponseEntity} containing a page of {@link ReservationGroupDto} objects associated with the user
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/getUsersReservationGroups")
-    public ResponseEntity<Page<ReservationGroupDto>> getUsersReservationGroups(@PageableDefault(20) Pageable pageable) {
+    public ResponseEntity<Page<ReservationGroupDto>> getUsersReservationGroups(@PageableDefault(10) Pageable pageable) {
         LOG.info("GET /api/v1/reservation/getUsersReservationGroups");
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

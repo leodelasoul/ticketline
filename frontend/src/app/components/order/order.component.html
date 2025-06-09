@@ -60,11 +60,8 @@
                     class="d-flex align-items-center text-muted mb-1"
                   >
                     <i class="bi bi-hash me-2"></i>
-                    <span class="font-italic">
-                      OrderNr: {{ reservation.orderNumber }}
-                    </span>
+                    <span class="font-italic">OrderNr: {{ reservation.orderNumber }}</span>
                   </div>
-
                 </div>
               </div>
 
@@ -75,10 +72,7 @@
                       <i class="bi bi-receipt me-1"></i>
                       Invoice
                     </button>
-                    <button
-                      (click)="getAllTickets(reservation.orderNumber)"
-                      class="btn btn-outline-primary mb-2 w-100"
-                    >
+                    <button (click)="getAllTickets(reservation.orderNumber)" class="btn btn-outline-primary mb-2 w-100">
                       <i class="bi bi-download me-1"></i>
                       Download all tickets
                     </button>
@@ -116,10 +110,7 @@
                       <i class="bi bi-receipt me-1"></i>
                       Cancellation invoice
                     </button>
-                    <button
-                      (click)="getInvoice(reservation.orderNumber)"
-                      class="btn btn-outline-primary mb-2 w-100"
-                    >
+                    <button (click)="getInvoice(reservation.orderNumber)" class="btn btn-outline-primary mb-2 w-100">
                       <i class="bi bi-receipt me-1"></i>
                       Invoice
                     </button>
@@ -165,7 +156,6 @@
             </button>
 
             <ng-container *ngIf="reservation.reservationStatus === 'PICKUP'">
-
               <div class="d-flex align-items-space-between">
                 <button class="btn btn-primary me-3">
                   <i class="bi bi-cart me-1"></i>
@@ -177,8 +167,6 @@
                 </button>
               </div>
             </ng-container>
-
-
           </li>
         </ul>
       </div>

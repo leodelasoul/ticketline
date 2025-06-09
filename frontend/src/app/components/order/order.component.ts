@@ -23,7 +23,6 @@ export class OrderComponent implements OnInit {
 
   selectedReservationGroup: ReservationGroupDto = null;
 
-
   pagination: Pagination = {
     page: 1,
     size: 10,
@@ -143,8 +142,11 @@ export class OrderComponent implements OnInit {
       return 'No reservation selected.';
     }
     let message: string =
-      'this order for: \n' + this.selectedReservationGroup?.eventName
-      + ' | ' + this.selectedReservationGroup?.artistName + ' with tickets:';
+      'this order for: \n' +
+      this.selectedReservationGroup?.eventName +
+      ' | ' +
+      this.selectedReservationGroup?.artistName +
+      ' with tickets:';
 
     for (const seat of this.selectedReservationGroup.seats) {
       message += '\n \t- ' + seat.seatType + ' - ' + seat.sectorName + ' ';
@@ -165,7 +167,6 @@ export class OrderComponent implements OnInit {
 
     return `Showing ${from}–${to} of ${this.pagination.totalItems} orders`;
   }
-
 
   public getSingleTicket(reservationId: number): void {
     this.ticketService.getSingleTicket(reservationId);
