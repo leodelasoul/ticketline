@@ -44,8 +44,9 @@ public class ReservationService implements IReservationService {
 
         List<ReservationGroupDto> reservationGroupDtos = reservations.stream()
             .collect(Collectors.groupingBy(
-                Reservation::getNumber,
-                Collectors.toList()))
+                r -> r.getOrder() != null ? r.getOrder().getId() : r.getNumber(),
+                Collectors.toList()
+            ))
             .values().stream()
             .map(reservationMapper::toReservationGroupDto)
             .sorted(Comparator.comparing(ReservationGroupDto::getReservationNumber))

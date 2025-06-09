@@ -10,6 +10,7 @@ import { EventService } from '../../services/event.service';
 import { TicketService } from '../../services/ticket.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { OrderService } from '../../services/order.service';
+import { forEach } from 'lodash';
 
 @Component({
   selector: 'app-order',
@@ -20,8 +21,8 @@ import { OrderService } from '../../services/order.service';
 export class OrderComponent implements OnInit {
   reservationGroups: ReservationGroupDto[];
 
-  selectedReservationGroup: ReservationGroupDto | undefined;
-  confirmMethod: string = 'Refund this order:  TODO write more here';
+  selectedReservationGroup: ReservationGroupDto = null;
+
 
   pagination: Pagination = {
     page: 1,
@@ -137,10 +138,40 @@ export class OrderComponent implements OnInit {
     }
   }
 
+  get confirmationMessage(): string {
+    if (!this.selectedReservationGroup || !this.selectedReservationGroup.seats) {
+      return 'No reservation selected.';
+    }
+    let message: string =
+      'this order for: \n' + this.selectedReservationGroup?.eventName
+      + ' | ' + this.selectedReservationGroup?.artistName + ' with tickets:';
+
+    for (const seat of this.selectedReservationGroup.seats) {
+      message += '\n \t- ' + seat.seatType + ' - ' + seat.sectorName + ' ';
+      if (seat.seatType === 'SEATING - ') {
+        message += 'Row ' + seat.rowNumber + ' - Seat ' + seat.columnNumber;
+      }
+    }
+    return message;
+  }
+
+  get reservationGroupCount(): string {
+    if (this.pagination.totalItems === 0) {
+      return 'No orders to show';
+    }
+
+    const from = (this.pagination.page - 1) * this.pagination.size + 1;
+    const to = Math.min(this.pagination.page * this.pagination.size, this.pagination.totalItems);
+
+    return `Showing ${from}–${to} of ${this.pagination.totalItems} orders`;
+  }
+
+
   public getSingleTicket(reservationId: number): void {
     this.ticketService.getSingleTicket(reservationId);
   }
   public getAllTickets(orderId: number): void {
+    console.log('Get all tickets for order', orderId);
     this.ticketService.getAllTickets(orderId);
   }
   public getInvoice(orderId: number): void {

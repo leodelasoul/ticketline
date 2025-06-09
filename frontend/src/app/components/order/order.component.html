@@ -54,6 +54,17 @@
                       Don’t forget to buy or pick up your tickets until 30 min. before the event starts.
                     </span>
                   </div>
+
+                  <div
+                    *ngIf="reservation.reservationStatus === 'BOUGHT'"
+                    class="d-flex align-items-center text-muted mb-1"
+                  >
+                    <i class="bi bi-hash me-2"></i>
+                    <span class="font-italic">
+                      OrderNr: {{ reservation.orderNumber }}
+                    </span>
+                  </div>
+
                 </div>
               </div>
 
@@ -65,7 +76,7 @@
                       Invoice
                     </button>
                     <button
-                      (click)="getAllTickets(reservation.reservationNumber)"
+                      (click)="getAllTickets(reservation.orderNumber)"
                       class="btn btn-outline-primary mb-2 w-100"
                     >
                       <i class="bi bi-download me-1"></i>
@@ -103,6 +114,13 @@
                       class="btn btn-outline-primary mb-2 w-100"
                     >
                       <i class="bi bi-receipt me-1"></i>
+                      Cancellation invoice
+                    </button>
+                    <button
+                      (click)="getInvoice(reservation.orderNumber)"
+                      class="btn btn-outline-primary mb-2 w-100"
+                    >
+                      <i class="bi bi-receipt me-1"></i>
                       Invoice
                     </button>
                   </ng-container>
@@ -126,12 +144,12 @@
             style="background-color: #f8f9fa"
           >
             <div class="d-flex flex-wrap align-items-center">
-              <h5 class="mb-0 me-3 text-primary">{{ seat.seatType }}</h5>
+              <h5 class="mb-0 me-3 text-primary" style="width: 100px">{{ seat.seatType }}</h5>
               <div class="d-flex align-items-center">
                 <i class="bi bi-geo-alt-fill me-1"></i>
                 <span>{{ seat.sectorName }}</span>
               </div>
-              <div class="d-flex align-items-center ms-3">
+              <div *ngIf="seat.seatType === 'SEATING'" class="d-flex align-items-center ms-3">
                 <i class="bi bi-grid-fill me-1"></i>
                 <span>Row {{ seat.rowNumber }} - Seat {{ seat.columnNumber }}</span>
               </div>
@@ -140,16 +158,38 @@
             <button
               *ngIf="reservation.reservationStatus === 'BOUGHT'"
               class="btn btn-primary"
-              (click)="getSingleTicket(reservation.reservationNumber)"
+              (click)="getSingleTicket(seat.reservationId)"
             >
               <i class="bi bi-download me-1"></i>
               Download
             </button>
+
+            <ng-container *ngIf="reservation.reservationStatus === 'PICKUP'">
+
+              <div class="d-flex align-items-space-between">
+                <button class="btn btn-primary me-3">
+                  <i class="bi bi-cart me-1"></i>
+                  Purchase
+                </button>
+                <button class="btn btn-primary">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Unreserve
+                </button>
+              </div>
+            </ng-container>
+
+
           </li>
         </ul>
       </div>
     </div>
   }
+
+  <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
+    <div>
+      <span class="me-3">{{ reservationGroupCount }}</span>
+    </div>
+  </div>
 
   <app-pagination
     [currentPage]="pagination.page"
@@ -162,7 +202,7 @@
 <app-confirm-delete-dialog
   id="confirm-dialog"
   [hidden]="!selectedReservationGroup"
-  [deleteWhat]="selectedReservationGroup?.orderNumber + ' order'"
-  [method]="confirmMethod"
+  [deleteWhat]="confirmationMessage"
+  [method]="'refund'"
   (confirm)="cancelOrder()"
 ></app-confirm-delete-dialog>
