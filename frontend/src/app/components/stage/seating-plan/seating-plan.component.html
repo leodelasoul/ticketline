@@ -16,15 +16,19 @@
 
     <div class="sectors-container">
       <!-- display sectors vertically one below another -->
-      <div class="sector" *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId">
+      <div class="sector" *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId" [style.width.px]="getMaxSectorWidth()">
         <h3>{{ findSector(sectorEntry.key)?.name }}</h3>
 
         <!-- standing only sector card -->
-        <div *ngIf="isStandingOnlySector(sectorEntry.key)" class="standing-only-sector">
-          <div class="standing-info-card">
-            <i class="bi bi-person-standing"></i>
-            <p>Standing Only Area</p>
-            <p class="standing-count">{{ getStandingSpotCount(sectorEntry.key) }} standing spots available</p>
+        <div *ngIf="isStandingOnlySector(sectorEntry.key)" class="standing-only-sector" [style.width.px]="getMaxSectorWidth() - 30">
+          <div class="card standing-info-card">
+            <div class="card-body d-flex flex-column align-items-center">
+              <i class="bi bi-person-standing"></i>
+              <h5 class="card-title">Standing Area</h5>
+              <p class="card-text standing-count">
+                {{ getStandingSpotCount(sectorEntry.key) }} standing spots available
+              </p>
+            </div>
           </div>
         </div>
 
@@ -33,12 +37,11 @@
           <div
             class="row"
             *ngFor="let row of sectorEntry.value.grid; let rowIndex = index; trackBy: trackByRowIndex"
-            [hidden]="!hasSeatsInRow(row)"
-          >
+            [hidden]="!hasSeatsInRow(row)">
             <div class="row-number">{{ rowIndex }}</div>
 
             <!-- for each seat or empty space in the row -->
-            <div class="seat-container" *ngFor="let seat of row; let colIndex = index">
+            <div class="seat-container" *ngFor="let seat of getCompactRow(row); let colIndex = index">
               <div *ngIf="seat" [ngClass]="getSeatClass(seat)" class="seat-with-tooltip">
                 <span *ngIf="seat.type === SeatType.SEATING">
                   <!-- TODO change to fontawesome -->

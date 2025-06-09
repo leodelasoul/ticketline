@@ -137,7 +137,7 @@ export class SeatingPlanComponent implements OnInit {
     if (!sector || !sector.seats || sector.seats.length === 0) {
       return false;
     }
-    
+
     // Check if all seats in the sector are of type STANDING
     return sector.seats.every(seat => seat.type === this.SeatType.STANDING);
   }
@@ -147,7 +147,57 @@ export class SeatingPlanComponent implements OnInit {
     if (!sector || !sector.seats) {
       return 0;
     }
-    
+
     return sector.seats.filter(seat => seat.type === this.SeatType.STANDING).length;
+  }
+
+  getMaxSectorWidth(): number {
+    let maxCols = 0;
+
+    this.sectorGrids.forEach(sectorGrid => {
+      maxCols = Math.max(maxCols, sectorGrid.cols - 1);
+    });
+
+    // Calculate width based on the number of columns, seat width, and margins
+    // 40px seat width + 4px margin (2px on each side) + 30px for row number
+    const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300; // Default width if no columns
+
+    // Add some padding to ensure there's enough space
+    return calculatedWidth + 30;
+  }
+
+  shouldRenderSeatContainer(row: (Seat | null)[], colIndex: number): boolean {
+    // If this column has a seat, we should render it
+    if (row[colIndex] !== null) {
+      return true;
+    }
+
+    // If this is column 0 and there's no seat, check if there are any seats in higher columns
+    if (colIndex === 0) {
+      return row.some((seat, idx) => idx > 0 && seat !== null);
+    }
+
+    // For other columns, check if there are any seats before and after this column
+    const hasSeatBefore = row.some((seat, idx) => idx < colIndex && seat !== null);
+    const hasSeatAfter = row.some((seat, idx) => idx > colIndex && seat !== null);
+
+    // Only render empty spaces between actual seats
+    return hasSeatBefore && hasSeatAfter;
+  }
+
+  getCompactRow(row: (Seat | null)[]): (Seat | null)[] {
+    // Find the first non-null seat in the row
+    const firstSeatIndex = row.findIndex(seat => seat !== null);
+
+    // If there are no seats in the row, return an empty array
+    if (firstSeatIndex === -1) {
+      return [];
+    }
+
+    // Find the last non-null seat in the row
+    const lastSeatIndex = row.lastIndexOf(row.filter(seat => seat !== null).pop());
+
+    // Return only the portion of the row from the first seat to the last seat
+    return row.slice(firstSeatIndex, lastSeatIndex + 1);
   }
 }

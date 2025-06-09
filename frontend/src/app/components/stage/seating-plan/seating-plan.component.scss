@@ -17,9 +17,13 @@
   background-color: #343a40;
   color: white;
   text-align: center;
-  padding: 10px;
+  padding: 20px; /* Increased from 10px to 20px */
   margin-bottom: 30px;
   border-radius: 5px;
+  height: 80px; /* Added explicit height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .stage-label {
@@ -31,6 +35,7 @@
   display: flex;
   flex-direction: column;
   gap: 40px;
+  align-items: center;
 }
 
 .sector {
@@ -39,6 +44,11 @@
   border-radius: 5px;
   padding: 15px;
   background-color: #f9f9f9;
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: center;
 }
 
 .sector h3 {
@@ -56,6 +66,7 @@
 .row {
   display: flex;
   align-items: center;
+  white-space: nowrap;
 }
 
 .row-number {
@@ -128,13 +139,14 @@
   justify-content: center;
   align-items: center;
   border-radius: 4px;
+  opacity: 1;
   cursor: pointer;
 }
 
 .seat-with-tooltip .tooltip-text {
   visibility: hidden;
   width: 120px;
-  background-color: rgba(0, 0, 0, 0.8);
+  background-color: #000;
   color: #fff;
   text-align: center;
   border-radius: 6px;
@@ -144,7 +156,7 @@
   bottom: 125%;
   left: 50%;
   margin-left: -60px;
-  opacity: 0;
+  opacity: 1;
   transition: opacity 0.3s;
   font-size: 12px;
 }
@@ -157,10 +169,35 @@
   margin-left: -5px;
   border-width: 5px;
   border-style: solid;
-  border-color: rgba(0, 0, 0, 0.8) transparent transparent transparent;
+  border-color: #000 transparent transparent transparent;
+  opacity: 1;
 }
 
 .seat-with-tooltip:hover .tooltip-text {
   visibility: visible;
   opacity: 1;
+}
+
+.standing-only-sector {
+  margin: 0 auto;
+}
+
+.standing-info-card {
+  transition: transform 0.2s;
+  margin-top: 1rem;
+  width: 100%;
+}
+
+.standing-info-card:hover {
+  transform: translateY(-5px);
+}
+
+.standing-info-card .bi-person-standing {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.standing-info-card .standing-count {
+  font-weight: 500;
+  color: #6c757d;
 }
