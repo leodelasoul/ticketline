@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;

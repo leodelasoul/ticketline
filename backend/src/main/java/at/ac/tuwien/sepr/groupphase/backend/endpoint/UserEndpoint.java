@@ -224,9 +224,9 @@ public class UserEndpoint {
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "{}", id);
+        LOGGER.info("DELETE " + "/api/v1/user/" + "{}", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {

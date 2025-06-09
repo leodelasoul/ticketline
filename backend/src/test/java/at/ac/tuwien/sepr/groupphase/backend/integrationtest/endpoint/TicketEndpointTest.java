@@ -60,7 +60,7 @@ public class TicketEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     @Test
     void userGetsNonExistingOrderTicketReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/ticekt/order/-1" ))
+        mockMvc.perform(get("/api/v1/ticket/order/-1" ))
             .andExpect(status().isNotFound());
     }
 
