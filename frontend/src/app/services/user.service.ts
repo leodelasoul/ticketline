@@ -88,6 +88,6 @@ export class UserService {
   }
 
   delete(id: number): Observable<UserDetailDto> {
-    return this.httpClient.delete<UserDetailDto>(`${this.userBaseUri}/delete/${id}`, {});
+    return this.httpClient.delete<UserDetailDto>(`${this.userBaseUri}/${id}`, {});
   }
 }
