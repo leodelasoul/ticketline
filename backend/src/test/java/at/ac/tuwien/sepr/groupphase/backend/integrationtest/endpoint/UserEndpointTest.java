@@ -88,14 +88,14 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @Tag("needsSetupDb")
     void userDeleteTheirAccount_returns200() throws Exception {
         long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/user/" + id)).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
     @Tag("needsSetupDb")
     void userDeleteNotTheirAccount_returns403() throws Exception {
-        mockMvc.perform(delete("/api/v1/user/delete/-1")).andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/user/-1")).andExpect(status().isForbidden());
     }
 
     @Test
@@ -103,7 +103,7 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @Tag("needsSetupDb")
     void adminDeleteAnotherUser_returns200() throws Exception {
         long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/user/" + id)).andExpect(status().isNoContent());
     }
 
 

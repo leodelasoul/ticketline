@@ -14,6 +14,6 @@ export class OrderService {
   ) {}
 
   cancelOrder(id: number) {
-    return this.http.delete(`${this.orderBaseUri}/${id}/cancel`);
+    return this.http.delete(`${this.orderBaseUri}/${id}`);
   }
 }
