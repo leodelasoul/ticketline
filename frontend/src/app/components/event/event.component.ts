@@ -1,13 +1,21 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { EventService } from '../../services/event.service';
+import { NgIf, NgFor, DecimalPipe } from '@angular/common';
 import { EventTypeEnum } from '../../enums/event-type.enum';
 import { AuthService } from '../../services/auth.service';
+import { FormsModule } from '@angular/forms';
+import { ConfirmativeMethod } from '../../enums/user.enum';
+import { NgbPagination } from '@ng-bootstrap/ng-bootstrap';
 import { PaginatedResponse, Pagination } from '../../dtos/pagination';
+import { UserListDto } from '../../dtos/user';
 import { EventListDto, EventSearchDto } from '../../dtos/event';
 import { debounceTime, from, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
+import { error } from '@angular/compiler-cli/src/transformers/util';
+import { end, start } from '@popperjs/core';
 import { Performance } from '../../dtos/performance';
+import { PaginationComponent } from '../../components/shared/pagination/pagination.component';
 
 @Component({
   selector: 'app-event',

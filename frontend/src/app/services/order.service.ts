@@ -14,8 +14,6 @@ export class OrderService {
   ) {}
 
   cancelOrder(id: number) {
-    return this.http.delete(`${this.orderBaseUri}/${id}/cancel`, {
-      responseType: 'blob' as const,
-    });
+    return this.http.delete(`${this.orderBaseUri}/${id}/cancel`);
   }
 }

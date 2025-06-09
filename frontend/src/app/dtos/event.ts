@@ -1,5 +1,7 @@
 import { EventTypeEnum } from '../enums/event-type.enum';
+import { Venue } from './venue';
 
+//TODO Venue?
 export interface Event {
   id?: number;
   name: string;

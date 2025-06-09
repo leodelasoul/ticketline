@@ -35,7 +35,7 @@ public class OrderEndpoint {
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("{id}")
+    @DeleteMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelOrder(@PathVariable("id") long id) {
         LOG.info("DELETE /api/v1/order/{}/cancel", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

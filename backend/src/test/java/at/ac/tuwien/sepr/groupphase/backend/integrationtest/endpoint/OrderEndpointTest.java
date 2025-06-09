@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.IOrderService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -25,14 +26,14 @@ public class OrderEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     void userCancelsOwnOrderReturnsNoContent() throws Exception {
         long id = userRepository.findUserByEmail("AdminLastname1@test.com").getId();
-        mockMvc.perform(delete("/api/v1/order/" + id ))
+        mockMvc.perform(delete("/api/v1/order/" + id + "/cancel"))
             .andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     void userCancelsSomeoneElseOrderReturnsForbidden() throws Exception {
-        mockMvc.perform(delete("/api/v1/order/10"))
+        mockMvc.perform(delete("/api/v1/order/10/cancel"))
             .andExpect(status().isForbidden());
     }
 }

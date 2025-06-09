@@ -47,6 +47,7 @@ public interface IEventService {
      *
      * @param id the ID of the event to retrieve
      * @return detailed event information as EventDetailDto
+     * @throws NotFoundException if no event with the given ID exists
      */
     EventDetailDto getEventById(Long id);
 }

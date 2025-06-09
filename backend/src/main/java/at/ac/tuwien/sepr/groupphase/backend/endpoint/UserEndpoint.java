@@ -18,7 +18,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -87,13 +86,23 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/find")
     public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
         LOGGER.info("GET /api/v1/user/find");
         LOGGER.debug("request parameters: {}", email);
-        return ResponseEntity.ok(userService.getByEmail(email));
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            UserDetailDto user = userService.getByEmail(email);
+            return ResponseEntity.ok(user);
+        } else {
+            if (auth.getName().equals(email)) {
+                UserDetailDto user = userService.getByEmail(email);
+                return ResponseEntity.ok(user);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
     }
 
 
@@ -145,11 +154,21 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/{id}")
     public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
         LOGGER.info("GET " + "/api/v1/user/{}", id);
-        return ResponseEntity.ok(userService.getById(id));
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
+            UserDetailDto user = userService.getById(id);
+            return ResponseEntity.ok(user);
+        } else {
+            if (userService.getByEmail(auth.getName()).getId() == id) {
+                UserDetailDto user = userService.getById(id);
+                return ResponseEntity.ok(user);
+            } else {
+                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+            }
+        }
     }
 
     /**
@@ -224,9 +243,9 @@ public class UserEndpoint {
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-        LOGGER.info("DELETE " + "/api/v1/user/" + "{}", id);
+        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "{}", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
