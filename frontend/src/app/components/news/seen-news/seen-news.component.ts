@@ -62,7 +62,7 @@ export class SeenNewsComponent implements OnInit {
   loadImageUrls(id: number): void {
     this.newsService.getImageById(id).subscribe(blob => {
       if (blob.size === 0) {
-        console.warn(`Leerer Blob für News-ID: ${id}`);
+        console.warn(`Empty Blob for News ID: ${id}`);
         return;
       }
       const objectURL = URL.createObjectURL(blob);
