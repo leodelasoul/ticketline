@@ -28,7 +28,6 @@ import { EventAutocompleteComponent } from './components/autocomplete/event/even
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
-import { OrderComponent } from './components/order/order.component';
 
 @NgModule({
   declarations: [
@@ -49,7 +48,6 @@ import { OrderComponent } from './components/order/order.component';
     VenueEditComponent,
     EventAutocompleteComponent,
     AdminNewsComponent,
-    OrderComponent,
   ],
 
   bootstrap: [AppComponent],

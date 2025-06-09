@@ -33,7 +33,6 @@ public class InvoiceEndpoint {
     /**
      * Calls backend to generate Invoice and returns it.
      *
-     * @param orderId id of order for which Invoice should be generated
      * @return generated Invoice
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
@@ -55,7 +54,6 @@ public class InvoiceEndpoint {
     /**
      * Calls backend to generate Cancellation Invoice and returns it.
      *
-     * @param orderId id of order for which Invoice should be generated
      * @return generated Cancellation Invoice
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
