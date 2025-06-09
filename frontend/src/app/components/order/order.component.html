@@ -1,0 +1,196 @@
+<h1 class="fw-bold">My Orders and Tickets</h1>
+<div class="container mt-4">
+  @for (reservation of reservationGroups; track reservation.reservationNumber) {
+    <div class="card mb-3 mt-3 rounded-3 shadow border-0">
+      <div class="row g-0">
+        <div class="col-md-2 d-flex flex-column align-items-center justify-content-start rounded">
+          <img
+            [src]="imageUrls.get(reservation.eventId) || fallbackImages.get(toEventTypeEnum(reservation.eventType))"
+            class="img-fluid rounded-3"
+            alt="image"
+            style="height: 130px; width: 100%"
+          />
+          <h2
+            [ngClass]="{
+              'bg-primary': reservation.reservationStatus === 'BOUGHT',
+              'bg-warning text-dark': reservation.reservationStatus === 'PICKUP',
+              'bg-danger': reservation.reservationStatus === 'CANCELLED',
+            }"
+            class="badge rounded-pill mt-2 w-75"
+          >
+            {{ reservation.reservationStatus | lowercase | titlecase }}
+          </h2>
+        </div>
+        <div class="col-md-10 p-1">
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-9">
+                <h5 class="card-title fs-4 fw-semibold mb-1">
+                  {{ reservation.eventName }} | {{ reservation.artistName }}
+                </h5>
+                <div class="mt-auto">
+                  <div class="d-flex align-items-center text-muted mb-1">
+                    <i class="bi bi-geo-alt-fill me-2"></i>
+                    <span>{{ reservation.venue.name }}, {{ reservation.venue.city }}</span>
+                  </div>
+                  <div class="d-flex align-items-center text-muted mb-1">
+                    <i class="bi bi-calendar-event me-2"></i>
+                    <span>{{ getDateOnly(reservation.startTime) }} at {{ formatTime(reservation.startTime) }}</span>
+                  </div>
+
+                  <div class="d-flex align-items-center text-muted mb-1">
+                    <i class="bi bi-ticket-perforated me-2"></i>
+                    <span>
+                      {{ reservation.seats.length }} {{ reservation.seats.length === 1 ? 'Ticket' : 'Tickets' }}
+                    </span>
+                  </div>
+
+                  <div
+                    *ngIf="reservation.reservationStatus === 'PICKUP'"
+                    class="d-flex align-items-center text-muted mb-1"
+                  >
+                    <i class="bi bi-info-circle me-2"></i>
+                    <span class="font-italic">
+                      Don’t forget to buy or pick up your tickets until 30 min. before the event starts.
+                    </span>
+                  </div>
+
+                  <div
+                    *ngIf="reservation.reservationStatus === 'BOUGHT'"
+                    class="d-flex align-items-center text-muted mb-1"
+                  >
+                    <i class="bi bi-hash me-2"></i>
+                    <span class="font-italic">OrderNr: {{ reservation.orderNumber }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-3 text-end d-flex flex-column justify-content-start align-items-center">
+                <ng-container [ngSwitch]="reservation.reservationStatus">
+                  <ng-container *ngSwitchCase="'BOUGHT'">
+                    <button (click)="getInvoice(reservation.orderNumber)" class="btn btn-outline-primary mb-2 w-100">
+                      <i class="bi bi-receipt me-1"></i>
+                      Invoice
+                    </button>
+                    <button (click)="getAllTickets(reservation.orderNumber)" class="btn btn-outline-primary mb-2 w-100">
+                      <i class="bi bi-download me-1"></i>
+                      Download all tickets
+                    </button>
+                    <button
+                      class="btn btn-danger w-100"
+                      data-bs-toggle="modal"
+                      data-bs-target="#confirm-dialog"
+                      (click)="selectedReservationGroup = reservation"
+                    >
+                      <i class="bi bi-x-circle me-1"></i>
+                      Refund
+                    </button>
+                  </ng-container>
+
+                  <ng-container *ngSwitchCase="'PICKUP'">
+                    <button class="btn btn-outline-primary mb-2 w-100">
+                      <i class="bi bi-cart me-1"></i>
+                      Buy tickets
+                    </button>
+                    <button class="btn btn-outline-primary mb-2 w-100">
+                      <i class="bi bi-arrow-left-right me-1"></i>
+                      Change seats
+                    </button>
+                    <button class="btn btn-danger mb-2 w-100">
+                      <i class="bi bi-x-circle me-1"></i>
+                      Unreserve
+                    </button>
+                  </ng-container>
+
+                  <ng-container *ngSwitchCase="'CANCELLED'">
+                    <button
+                      (click)="getCanceledInvoice(reservation.orderNumber)"
+                      class="btn btn-outline-primary mb-2 w-100"
+                    >
+                      <i class="bi bi-receipt me-1"></i>
+                      Cancellation invoice
+                    </button>
+                    <button (click)="getInvoice(reservation.orderNumber)" class="btn btn-outline-primary mb-2 w-100">
+                      <i class="bi bi-receipt me-1"></i>
+                      Invoice
+                    </button>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-2 mx-3 border-top border-2 opacity-50" />
+
+      <div class="px-2">
+        <h5 class="ms-1 mb-3 fw-semibold fs-4">
+          {{ reservation.reservationStatus === 'PICKUP' ? 'Reserved Seats:' : 'Tickets:' }}
+        </h5>
+        <ul class="list-group list-group-flush">
+          <li
+            *ngFor="let seat of reservation.seats"
+            class="list-group-item d-flex justify-content-between align-items-center rounded-3 shadow-sm mb-2 border"
+            style="background-color: #f8f9fa"
+          >
+            <div class="d-flex flex-wrap align-items-center">
+              <h5 class="mb-0 me-3 text-primary" style="width: 100px">{{ seat.seatType }}</h5>
+              <div class="d-flex align-items-center">
+                <i class="bi bi-geo-alt-fill me-1"></i>
+                <span>{{ seat.sectorName }}</span>
+              </div>
+              <div *ngIf="seat.seatType === 'SEATING'" class="d-flex align-items-center ms-3">
+                <i class="bi bi-grid-fill me-1"></i>
+                <span>Row {{ seat.rowNumber }} - Seat {{ seat.columnNumber }}</span>
+              </div>
+            </div>
+
+            <button
+              *ngIf="reservation.reservationStatus === 'BOUGHT'"
+              class="btn btn-primary"
+              (click)="getSingleTicket(seat.reservationId)"
+            >
+              <i class="bi bi-download me-1"></i>
+              Download
+            </button>
+
+            <ng-container *ngIf="reservation.reservationStatus === 'PICKUP'">
+              <div class="d-flex align-items-space-between">
+                <button class="btn btn-primary me-3">
+                  <i class="bi bi-cart me-1"></i>
+                  Purchase
+                </button>
+                <button class="btn btn-primary">
+                  <i class="bi bi-x-circle me-1"></i>
+                  Unreserve
+                </button>
+              </div>
+            </ng-container>
+          </li>
+        </ul>
+      </div>
+    </div>
+  }
+
+  <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
+    <div>
+      <span class="me-3">{{ reservationGroupCount }}</span>
+    </div>
+  </div>
+
+  <app-pagination
+    [currentPage]="pagination.page"
+    [totalPages]="pagination.totalPages"
+    [totalItems]="pagination.totalItems"
+    (pageChange)="goToPage($event)"
+  ></app-pagination>
+</div>
+
+<app-confirm-delete-dialog
+  id="confirm-dialog"
+  [hidden]="!selectedReservationGroup"
+  [deleteWhat]="confirmationMessage"
+  [method]="'refund'"
+  (confirm)="cancelOrder()"
+></app-confirm-delete-dialog>
