@@ -96,7 +96,13 @@ export class NewsService {
     return this.httpClient.get<NewsDetailDto[]>(url);
   }
 
-  getImageById(newsId: number): Observable<Blob> {
+  /**
+   * Fetches the image associated with a specific news entry that has been marked as seen.
+   *
+   * @param newsId - The ID of the news item whose image should be retrieved.
+   * @returns An Observable containing the image Blob.
+   */
+  getSeenNewsImage(newsId: number): Observable<Blob> {
     const url = `${this.NewsBaseUri}/image/${newsId}`;
     return this.httpClient.get(url, { responseType: 'blob' });
   }

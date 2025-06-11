@@ -60,7 +60,7 @@ export class SeenNewsComponent implements OnInit {
   }
 
   loadImageUrls(id: number): void {
-    this.newsService.getImageById(id).subscribe(blob => {
+    this.newsService.getSeenNewsImage(id).subscribe(blob => {
       if (blob.size === 0) {
         console.warn(`Empty Blob for News ID: ${id}`);
         return;

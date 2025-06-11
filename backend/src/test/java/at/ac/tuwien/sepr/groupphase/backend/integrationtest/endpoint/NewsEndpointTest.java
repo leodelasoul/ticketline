@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.NewsEndpoint;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
@@ -392,7 +393,7 @@ public class NewsEndpointTest {
   @Test
   @DisplayName("GET /api/v1/news/image/1 as USER → 200 OK with image content")
   @WithMockUser(roles = "USER")
-  void getNewsImage_AsUser_ShouldReturn200WithImage() throws Exception {
+  void getSeenNewsImage_AsUser_ShouldReturn200WithImage() throws Exception {
     ImageDto imageDto = new ImageDto(testImage, "image/png");
 
     when(seenNewsService.getImageByNewsId(1L)).thenReturn(imageDto);
@@ -406,7 +407,7 @@ public class NewsEndpointTest {
   @Test
   @DisplayName("GET /api/v1/news/image/99 with null image → 404 Not Found")
   @WithMockUser(roles = "USER")
-  void getNewsImage_EmptyImage_ShouldReturn404() throws Exception {
+  void getSeenNewsImage_EmptyImage_ShouldReturn404() throws Exception {
     when(seenNewsService.getImageByNewsId(99L)).thenReturn(new ImageDto(null, "image/png"));
 
     mockMvc.perform(get("/api/v1/news/image/99"))
@@ -415,7 +416,7 @@ public class NewsEndpointTest {
 
   @Test
   @DisplayName("GET /api/v1/news/image/{id} unauthenticated → 403 Forbidden")
-  void getNewsImage_Unauthenticated_ShouldReturn403() throws Exception {
+  void getSeenNewsImage_Unauthenticated_ShouldReturn403() throws Exception {
     mockMvc.perform(get("/api/v1/news/image/1"))
       .andExpect(status().isForbidden());
   }

@@ -17,7 +17,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -181,7 +180,7 @@ public class NewsEndpoint {
     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/image/{newsId}")
-    public ResponseEntity<byte[]> getNewsImage(@PathVariable("newsId") Long newsId) {
+    public ResponseEntity<byte[]> getSeenNewsImage(@PathVariable("newsId") Long newsId) {
         LOG.info("GET api/v1/news/image/{}", newsId);
 
         ImageDto imageDto = seenNewsService.getImageByNewsId(newsId);
