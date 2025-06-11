@@ -25,6 +25,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
   allNews: News[] = [];
   searchTerm = '';
   seenNews = false;
+  previousSeenNews = false;
 
   selectedNews: News | null = null;
   deleteNewsMethod = 'DELETE';
@@ -291,16 +292,18 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /** toggle between user (cards) and admin (table) */
   toggleAdminView(): void {
-    if (this.isAdminView) {
+    if (!this.isAdminView) {
+      this.previousSeenNews = this.seenNews;
+      this.seenNews = false;
       this.loadAdminNews();
     } else {
+      this.seenNews = this.previousSeenNews;
       if (this.seenNews) {
         this.loadSeenNews();
       } else {
         this.loadHotNews();
       }
     }
-    this.seenNews = false;
     this.isAdminView = !this.isAdminView;
   }
   /** load the full list for Admin mode */
@@ -344,12 +347,11 @@ export class NewsComponent implements OnInit, AfterViewInit {
     this.applyAdminFilter();
   }
 
-  toggleSeenNews(): void {
+  onSeenNewsToggle(): void {
     if (this.seenNews) {
-      this.seenNews = false;
+      this.loadSeenNews();
     } else {
-      this.seenNews = true;
+      this.loadHotNews();
     }
-    this.isAdminView = false;
   }
 }

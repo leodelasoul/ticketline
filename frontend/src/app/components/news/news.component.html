@@ -14,11 +14,20 @@
 </div>
 <div class="container buttonLayout">
   <button class="btn btn-primary" (click)="toggleAdminView()" *ngIf="isAdmin()">
-    {{ isAdminView ? 'Hot News' : 'Switch to Admin View' }}
+    Switch to {{ isAdminView ? 'User' : 'Admin' }} View
   </button>
-  <button class="btn btn-primary" (click)="toggleSeenNews()" *ngIf="!isAdminView || !seenNews">
-    {{ seenNews ? 'Hot News' : 'Seen News' }}
-  </button>
+  <div class="form-check form-switch" *ngIf="!isAdminView">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      id="newsToggleSwitch"
+      [(ngModel)]="seenNews"
+      (change)="onSeenNewsToggle()"
+    />
+    <label class="form-check-label" for="newsToggleSwitch">
+      {{ !seenNews ? 'Seen News' : 'Hot News' }}
+    </label>
+  </div>
 </div>
 <div *ngIf="!isAdminView && !seenNews" class="mt-4 container">
   <div class="row p-2 mb-4">
