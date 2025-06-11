@@ -291,7 +291,6 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /** toggle between user (cards) and admin (table) */
   toggleAdminView(): void {
-    console.log(this.isAdminView);
     if (this.isAdminView) {
       this.loadAdminNews();
     } else {
