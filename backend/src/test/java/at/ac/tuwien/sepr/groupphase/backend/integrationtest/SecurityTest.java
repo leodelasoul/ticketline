@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-
 import at.ac.tuwien.sepr.groupphase.backend.BackendApplication;
-import at.ac.tuwien.sepr.groupphase.backend.basetest.TestData;
 import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
@@ -12,9 +9,6 @@ import jakarta.annotation.security.DeclareRoles;
 import jakarta.annotation.security.DenyAll;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
-import java.lang.reflect.Method;
-import java.util.Arrays;
-import java.util.List;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,14 +31,20 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+
 /**
  * Security is a cross-cutting concern, however for the sake of simplicity it is tested against the message endpoint
  */
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@ActiveProfiles({"test", "generateData"})
+@ActiveProfiles({"test"})
 @AutoConfigureMockMvc
-public class SecurityTest implements TestData {
+public class SecurityTest {
 
     private static final List<Class<?>> mappingAnnotations = Lists.list(
         RequestMapping.class,

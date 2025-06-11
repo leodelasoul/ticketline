@@ -6,15 +6,16 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /**
  * Represents Invoice entity in persistent data store.
@@ -33,12 +34,16 @@ public class Invoice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true, name = "invoice_number", nullable = false)
+    private Long invoiceNumber;
+
     @Column(nullable = false, name = "creation_date")
     private LocalDateTime creationDate;
 
-    @OneToOne
-    @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false, unique = true)
+    @ManyToOne
+    @JoinColumn(name = "order_number", referencedColumnName = "id", nullable = false)
     private Order order;
+
 
     @Override
     public String toString() {

@@ -5,13 +5,14 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for SeenNews.
@@ -19,11 +20,10 @@ import org.springframework.stereotype.Component;
 @Component
 public class SeenNewsDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int NUMBER_OF_SEEN_NEWS_TO_GENERATE = 10;
     private final SeenNewsRepository seenNewsRepository;
     private final NewsRepository newsRepository;
     private final UserRepository userRepository;
-
-    private static final int NUMBER_OF_SEEN_NEWS_TO_GENERATE = 10;
 
     @Autowired
     public SeenNewsDataGenerator(SeenNewsRepository seenNewsRepository, NewsRepository newsRepository, UserRepository userRepository) {

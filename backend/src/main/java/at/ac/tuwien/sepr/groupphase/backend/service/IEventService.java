@@ -6,9 +6,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
-import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 public interface IEventService {
 
@@ -46,8 +47,6 @@ public interface IEventService {
      *
      * @param id the ID of the event to retrieve
      * @return detailed event information as EventDetailDto
-     * @throws NotFoundException if no event with the given ID exists
      */
     EventDetailDto getEventById(Long id);
 }
-   

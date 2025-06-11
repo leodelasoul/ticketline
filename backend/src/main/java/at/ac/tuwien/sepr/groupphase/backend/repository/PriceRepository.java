@@ -2,8 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
 
 /**
  * Repository for Price entity.
@@ -31,4 +32,5 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      * @return the saved price entity
      */
     Price save(Price price);
+
 }

@@ -1,11 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import java.time.LocalDateTime;
-import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO for detailed performance information.
@@ -54,5 +55,5 @@ public class PerformanceDetailDto {
     /**
      * List of prices for different seating categories.
      */
-    private List<PriceMinimalDto> prices;
+    private List<PriceDetailDto> prices;
 }

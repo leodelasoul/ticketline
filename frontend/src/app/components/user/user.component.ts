@@ -6,6 +6,8 @@ import { PaginatedResponse, Pagination } from 'src/app/dtos/pagination';
 import { UserListDto } from 'src/app/dtos/user';
 import { ConfirmativeMethod } from 'src/app/enums/user.enum';
 import { UserService } from 'src/app/services/user.service';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-user',
@@ -35,7 +37,9 @@ export class UserComponent implements OnInit {
 
   constructor(
     private userService: UserService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private authService: AuthService,
+    private router: Router
   ) {}
 
   get userCount(): string {
@@ -133,14 +137,19 @@ export class UserComponent implements OnInit {
   }
 
   deleteUser(user: UserListDto) {
-    console.log('delete user', user);
+    const email = this.authService.getUserEmail();
     this.userService.delete(user.id).subscribe({
       next: () => {
         this.toastr.success(`User ${user.fullName} successfully deleted.`, 'Success', {
           enableHtml: true,
           timeOut: 10000,
         });
-        this.loadUsers();
+        if (user.email == email) {
+          this.authService.logoutUser();
+          this.router.navigate(['/']);
+        } else {
+          this.loadUsers();
+        }
       },
       error: error => {
         if (error.status == 403) {

@@ -2,13 +2,14 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Artist.
@@ -16,12 +17,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class ArtistDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final ArtistRepository artistRepository;
-
     private static final int NUMBER_OF_ARTISTS_TO_GENERATE = 50;
     private static final int NUMBER_OF_BANDS_TO_GENERATE = 10;
     private static final String TEST_BAND_NAME = "Band Name Test";
     private static final String TEST_ARTIST_NAME = "Artist Test";
+    private final ArtistRepository artistRepository;
 
     @Autowired
     public ArtistDataGenerator(ArtistRepository artistRepository) {

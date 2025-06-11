@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Observable } from 'rxjs';
 import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterDto } from 'src/app/dtos/user';
-import { UserCreateEditMode } from 'src/app/enums/user.enum';
+import { ConfirmativeMethod, UserCreateEditMode } from 'src/app/enums/user.enum';
 import { AuthService } from 'src/app/services/auth.service';
 import { UserService } from 'src/app/services/user.service';
 import { ErrorFormatterService } from '../../../services/error-formatter.service';
@@ -38,7 +38,7 @@ export class UserCreateEditComponent implements OnInit {
 
   constructor(
     private datePipe: DatePipe,
-    public authService: AuthService,
+    private authService: AuthService,
     private userService: UserService,
     private router: Router,
     private route: ActivatedRoute,
@@ -226,14 +226,19 @@ export class UserCreateEditComponent implements OnInit {
   }
 
   deleteUser(user: User) {
+    const email = this.authService.getUserEmail();
     this.userService.delete(user.id).subscribe({
       next: () => {
         this.toastr.success(`User ${user.email} successfully deleted.`, 'Success', {
           enableHtml: true,
           timeOut: 10000,
         });
-        this.authService.logoutUser();
-        this.router.navigate(['/']);
+        if (user.email == email) {
+          this.authService.logoutUser();
+          this.router.navigate(['/']);
+        } else {
+          this.router.navigate(['/user']);
+        }
       },
       error: error => {
         if (error.status == 403) {
@@ -246,4 +251,6 @@ export class UserCreateEditComponent implements OnInit {
       },
     });
   }
+
+  protected readonly ConfirmativeMethod = ConfirmativeMethod;
 }

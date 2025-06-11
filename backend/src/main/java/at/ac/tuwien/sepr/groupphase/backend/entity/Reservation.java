@@ -1,7 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
-
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,6 +18,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
 
 /**
  * Represents Reservation entity in persistent data store.
@@ -44,6 +44,8 @@ public class Reservation {
     @Column(nullable = false, length = MAX_ENUM_LENGTH)
     private ReservationStatus status;
 
+    //Links all reservation reserved together in one "flow"
+    //@Floo will say more about it.
     @Column(nullable = false, name = "number")
     private Long number;
 

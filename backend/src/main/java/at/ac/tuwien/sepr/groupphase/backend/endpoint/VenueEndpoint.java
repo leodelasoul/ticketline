@@ -5,8 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
 import jakarta.validation.Valid;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/venue")
@@ -65,7 +66,7 @@ public class VenueEndpoint {
     /**
      * Update a specific venue by ID if authorized as admin.
      *
-     * @param id       the ID of the venue to update
+     * @param id             the ID of the venue to update
      * @param venueDetailDto the DTO containing the updated venue information
      * @return the updated venue DTO
      * @throws ResponseStatusException with HTTP status 400 if validation fails, 404 if venue is not found

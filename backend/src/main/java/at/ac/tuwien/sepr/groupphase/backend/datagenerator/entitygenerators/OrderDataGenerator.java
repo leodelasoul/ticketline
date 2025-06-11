@@ -2,14 +2,15 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class for data generation for Order.
@@ -17,10 +18,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final OrderRepository orderRepository;
-
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 400;
-    private static final LocalDate TEST_ORDER_DATE = LocalDate.now();
+    private final OrderRepository orderRepository;
 
 
     @Autowired
@@ -46,7 +45,10 @@ public class OrderDataGenerator {
             LOGGER.info("generating {} order entries", NUMBER_OF_ORDERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ORDERS_TO_GENERATE; i++) {
                 Order order = Order.builder()
-                    .dateOfPurchase(TEST_ORDER_DATE.plusDays(i / 2))
+                    .city("city" + i)
+                    .street("street" + i)
+                    .country("country" + i)
+                    .zipCode("zip" + i)
                     .build();
                 LOGGER.debug("saving order {}", order);
                 orderRepository.save(order);
