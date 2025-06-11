@@ -12,15 +12,16 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
+
+import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.Set;
-import java.util.stream.Collectors;
-
 
 @Service
 public class SeenNewsService implements ISeenNewsService {
@@ -28,6 +29,7 @@ public class SeenNewsService implements ISeenNewsService {
     private final UserRepository userRepository;
     private final NewsRepository newsRepository;
     private final NewsMapper newsMapper;
+    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     @Autowired
     public SeenNewsService(SeenNewsRepository seenNewsRepository, UserRepository userRepository, NewsRepository newsRepository, NewsMapper newsMapper) {
@@ -68,6 +70,8 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public List<NewsDetailDto> getSeenNews(String email) {
+        LOG.debug("Fetching seen news for user with email: {}", email);
+
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
             throw new NotFoundException("User not found");
@@ -89,6 +93,7 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public ImageDto getImageByNewsId(Long newsId) {
+        LOG.debug("Retrieving image for news ID {}", newsId);
         News news = newsRepository.findById(newsId)
             .orElseThrow(() -> new NotFoundException("News not found"));
 

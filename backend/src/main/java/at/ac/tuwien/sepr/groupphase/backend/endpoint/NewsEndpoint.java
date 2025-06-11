@@ -182,6 +182,7 @@ public class NewsEndpoint {
     @GetMapping("/image/{newsId}")
     public ResponseEntity<byte[]> getSeenNewsImage(@PathVariable("newsId") Long newsId) {
         LOG.info("GET api/v1/news/image/{}", newsId);
+        LOG.debug("Attempting to get image for newsId={}", newsId);
 
         ImageDto imageDto = seenNewsService.getImageByNewsId(newsId);
         if (imageDto == null || imageDto.getImage() == null || imageDto.getImage().length == 0) {
