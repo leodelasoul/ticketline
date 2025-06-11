@@ -24,6 +24,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
   isAdminView = false;
   allNews: News[] = [];
   searchTerm = '';
+  seenNews = false;
 
   selectedNews: News | null = null;
   deleteNewsMethod = 'DELETE';
@@ -38,7 +39,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit() {
-    this.loadNews();
+    this.loadHotNews();
   }
 
   ngAfterViewInit() {
@@ -100,7 +101,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
    * Loads 10 News from the backend upon load
    * @return first 10 valid news to be shown
    */
-  private loadNews() {
+  private loadHotNews() {
     this.newsService.getNews().subscribe({
       next: (allNews: News[]) => {
         this.news = allNews
@@ -119,6 +120,19 @@ export class NewsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  private loadSeenNews(): void {
+    this.newsService.getSeenNews().subscribe({
+      next: seenNews => {
+        this.news = seenNews;
+        for (const n of seenNews) {
+          if (n.image) {
+            this.loadImageUrls(n.id);
+          }
+        }
+      },
+      error: err => this.defaultServiceErrorHandling(err),
+    });
+  }
   /** Refreshes the news list by loading more news from the backend.
    * The new news will be added to the existing news list.
    * The new news will be sorted by expiration date and publish date.
@@ -277,12 +291,18 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /** toggle between user (cards) and admin (table) */
   toggleAdminView(): void {
-    this.isAdminView = !this.isAdminView;
+    console.log(this.isAdminView);
     if (this.isAdminView) {
       this.loadAdminNews();
     } else {
-      this.loadNews();
+      if (this.seenNews) {
+        this.loadSeenNews();
+      } else {
+        this.loadHotNews();
+      }
     }
+    this.seenNews = false;
+    this.isAdminView = !this.isAdminView;
   }
   /** load the full list for Admin mode */
   private loadAdminNews(): void {
@@ -323,5 +343,14 @@ export class NewsComponent implements OnInit, AfterViewInit {
   clearAdminFilter(): void {
     this.searchTerm = '';
     this.applyAdminFilter();
+  }
+
+  toggleSeenNews(): void {
+    if (this.seenNews) {
+      this.seenNews = false;
+    } else {
+      this.seenNews = true;
+    }
+    this.isAdminView = false;
   }
 }
