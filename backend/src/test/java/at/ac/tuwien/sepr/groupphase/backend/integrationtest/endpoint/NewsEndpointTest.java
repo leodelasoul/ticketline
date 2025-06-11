@@ -233,7 +233,6 @@ public class NewsEndpointTest {
 
 
     @Test
-    @DisplayName("POST /api/v1/news as ADMIN with image → 201 Created")
     @WithMockUser(roles = "ADMIN")
     void createNews_AsAdminWithImage_ShouldReturn201() throws Exception {
         NewsCreateDto dto = new NewsCreateDto("Test Title", "Test Summary", "Test Article",
@@ -267,7 +266,6 @@ public class NewsEndpointTest {
 
 
     @Test
-    @DisplayName("POST /api/v1/news as ADMIN with invalid DTO → 400 Bad Request")
     @WithMockUser(roles = "ADMIN")
     void createNews_InvalidData_ShouldReturn400() throws Exception {
         NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, LocalDateTime.now().plusDays(10), null, null);
@@ -289,7 +287,6 @@ public class NewsEndpointTest {
 
 
     @Test
-    @DisplayName("POST /api/v1/news as USER → 403 Forbidden")
     @WithMockUser(roles = "USER")
     void createNews_AsUser_ShouldReturn403() throws Exception {
         NewsCreateDto dto = new NewsCreateDto(
@@ -355,7 +352,6 @@ public class NewsEndpointTest {
     }
 
   @Test
-  @DisplayName("GET /api/v1/news/seen as USER → 200 OK with list")
   @WithMockUser(roles = "USER", username = "jane.doe@test.com")
   void getSeenNews_AsUser_ShouldReturn200AndList() throws Exception {
     NewsDetailDto dto = new NewsDetailDto();
@@ -373,7 +369,6 @@ public class NewsEndpointTest {
   }
 
   @Test
-  @DisplayName("GET /api/v1/news/seen as ADMIN → 200 OK with list")
   @WithMockUser(roles = "ADMIN", username = "alice.admin@test.com")
   void getSeenNews_AsAdmin_ShouldReturn200AndList() throws Exception {
     when(seenNewsService.getSeenNews("alice.admin@test.com")).thenReturn(List.of());
@@ -384,14 +379,12 @@ public class NewsEndpointTest {
   }
 
   @Test
-  @DisplayName("GET /api/v1/news/seen unauthenticated → 403 Forbidden")
   void getSeenNews_Unauthenticated_ShouldReturn403() throws Exception {
     mockMvc.perform(get("/api/v1/news/seen"))
       .andExpect(status().isForbidden());
   }
 
   @Test
-  @DisplayName("GET /api/v1/news/image/1 as USER → 200 OK with image content")
   @WithMockUser(roles = "USER")
   void getSeenNewsImage_AsUser_ShouldReturn200WithImage() throws Exception {
     ImageDto imageDto = new ImageDto(testImage, "image/png");
@@ -405,7 +398,6 @@ public class NewsEndpointTest {
   }
 
   @Test
-  @DisplayName("GET /api/v1/news/image/99 with null image → 404 Not Found")
   @WithMockUser(roles = "USER")
   void getSeenNewsImage_EmptyImage_ShouldReturn404() throws Exception {
     when(seenNewsService.getImageByNewsId(99L)).thenReturn(new ImageDto(null, "image/png"));
@@ -415,7 +407,6 @@ public class NewsEndpointTest {
   }
 
   @Test
-  @DisplayName("GET /api/v1/news/image/{id} unauthenticated → 403 Forbidden")
   void getSeenNewsImage_Unauthenticated_ShouldReturn403() throws Exception {
     mockMvc.perform(get("/api/v1/news/image/1"))
       .andExpect(status().isForbidden());
