@@ -4,8 +4,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
@@ -60,6 +61,12 @@ public interface IUserService extends UserDetailsService {
     void blockUser(Long id) throws OnlyAdminException;
 
 
+    /**
+     * ublock a user by id.
+     *
+     * @param id the users id
+     * @throws NotFoundException if no user is found
+     */
     void unblockUser(Long id) throws NotFoundException;
 
     /**
@@ -78,6 +85,14 @@ public interface IUserService extends UserDetailsService {
      */
     UserDetailDto getByEmail(String email) throws NotFoundException;
 
+
+    /**
+     * updates a user by id.
+     *
+     * @param userDto user data
+     * @return the updated user data
+     */
+    UserDetailDto update(UserUpdateDto userDto) throws NotFoundException;
 
     /**
      * gets a user by id.
@@ -113,7 +128,7 @@ public interface IUserService extends UserDetailsService {
      * @param userCreateDto the user data
      * @return user register data with a verificationcode
      */
-    UserRegisterDto createVerificationCode(UserCreateDto userCreateDto);
+    UserRegisterResponseDto createVerificationCode(UserCreateDto userCreateDto);
 
     /**
      * verifies a code that contains all user data to create.

@@ -32,7 +32,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Set;
@@ -65,7 +64,7 @@ public class NewsEndpoint {
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
         Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
         return newsDtoList.stream()
-            .filter(news -> ! seenIds.contains(news.getId()))
+            .filter(news -> !seenIds.contains(news.getId()))
             .limit(10)
             .collect(Collectors.toList());
     }

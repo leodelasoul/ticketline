@@ -33,7 +33,9 @@ import org.junit.platform.suite.api.Suite;
     StageEndpointTest.class,
     InvoiceEndpointTest.class,
     OrderEndpointTest.class,
-    TicketEndpointTest.class
+    TicketEndpointTest.class,
+    HealthTest.class,
+    SecurityTest.class
 })
 
 public class IntegrationTestSuite {

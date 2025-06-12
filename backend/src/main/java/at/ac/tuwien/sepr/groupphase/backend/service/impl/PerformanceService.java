@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
-
 import java.lang.invoke.MethodHandles;
 import java.util.Collections;
 import java.util.List;
@@ -70,7 +69,7 @@ public class PerformanceService implements IPerformanceService {
             .collect(Collectors.toList());
 
         // fetch performances with prices
-        if (! performanceIds.isEmpty()) {
+        if (!performanceIds.isEmpty()) {
             List<Performance> performancesWithPrices =
                 performanceRepository.fetchPerformancesWithPrices(performanceIds);
 

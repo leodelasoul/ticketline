@@ -2,7 +2,12 @@
   <div class="text-center mb-4">
     <h1 class="fw-bold">{{ title }}</h1>
   </div>
-  <form #form="ngForm" autocomplete="off" (ngSubmit)="onSubmit(form)" [class.disabled]="isLoading">
+  <form
+    #form="ngForm"
+    autocomplete="off"
+    (ngSubmit)="onSubmit(form)"
+    [class.disabled]="isLoading || isAdminDetailsMode"
+  >
     <div class="card shadow-sm">
       <div class="card-body">
         <div class="row mb-3 gx-5">
@@ -92,7 +97,8 @@
               <input
                 type="date"
                 class="form-control"
-                [(ngModel)]="user.dateOfBirth"
+                [ngModel]="dateOfBirthInput"
+                (ngModelChange)="dateOfBirthInput = $event"
                 name="dateOfBirth"
                 placeholder="dd/MM/yyyy>"
                 [class]="dynamicCssClassesForInput(dateOfBirthModel)"
@@ -144,7 +150,7 @@
             </div>
           </div>
         }
-        @if (isRegisterMode) {
+        @if (isRegisterMode || isEditMode) {
           <div class="row mb-3 gx-5">
             <div class="col-md-6">
               <div class="form-group">
@@ -157,18 +163,20 @@
                   name="password"
                   [class]="dynamicCssClassesForInput(passwordModel)"
                   #passwordModel="ngModel"
-                  required
+                  [required]="!isEditMode"
                   minlength="8"
                 />
-                @if (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)) {
-                  <div class="invalid-feedback">
-                    @if (passwordModel.errors?.['required']) {
-                      <div>Password is required</div>
-                    }
-                    @if (passwordModel.errors?.['minlength']) {
-                      <div>Password must be at least 8 characters long</div>
-                    }
-                  </div>
+                @if (passwordModel.errors?.['minlength']) {
+                  <div class="invalid-feedback d-block">Password must be at least 8 characters long</div>
+                }
+                @if (!isEditMode) {
+                  @if (passwordModel.invalid && (passwordModel.dirty || passwordModel.touched)) {
+                    <div class="invalid-feedback">
+                      @if (passwordModel.errors?.['required']) {
+                        <div>Password is required</div>
+                      }
+                    </div>
+                  }
                 }
               </div>
             </div>
@@ -183,12 +191,14 @@
                   name="passwordRepeat"
                   [class]="dynamicCssClassesForInput(passwordRepeatModel)"
                   #passwordRepeatModel="ngModel"
-                  required
+                  [required]="!isEditMode"
                 />
                 @if (getPasswordMismatchError()) {
                   <div class="invalid-feedback d-block">Passwords do not match</div>
                 }
+
                 @if (
+                  !isEditMode &&
                   passwordRepeatModel.invalid &&
                   (passwordRepeatModel.dirty || passwordRepeatModel.touched) &&
                   !getPasswordMismatchError()
@@ -204,7 +214,7 @@
           </div>
         }
         <div class="text-center">
-          <button class="btn btn-primary w-25" [disabled]="!form.valid || isLoading" type="submit">
+          <button class="btn btn-primary w-25 me-2" [disabled]="!form.valid || isLoading" type="submit">
             <span *ngIf="!isLoading">Submit</span>
             <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
           </button>

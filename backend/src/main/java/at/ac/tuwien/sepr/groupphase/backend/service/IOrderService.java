@@ -12,7 +12,7 @@ public interface IOrderService {
     /**
      * Verifies that the person requesting order cancellation is the Owner of the Order.
      *
-     * @param email an authenticated Email, of person creating request.
+     * @param email   an authenticated Email, of person creating request.
      * @param orderId order id used to determine owner.
      * @return True when caller is owner of Order.
      */

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, tap } from 'rxjs';
 import { Globals } from '../global/globals';
 import { AuthService } from './auth.service';
-import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterDto } from '../dtos/user';
+import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterResponseDto, UserUpdateDto } from '../dtos/user';
 import { PaginatedResponse } from '../dtos/pagination';
 
 @Injectable({
@@ -69,22 +69,28 @@ export class UserService {
   unblockUser(id: number): Observable<void> {
     return this.httpClient.put<void>(`${this.userBaseUri}/unblock/${id}`, {});
   }
-  blockUser(email: string): Observable<void> {
-    return this.httpClient.put<void>(`${this.userBaseUri}/block/${email}`, {});
+  blockUser(id: number): Observable<void> {
+    return this.httpClient.put<void>(`${this.userBaseUri}/block/${id}`, {});
   }
 
-  createtUserVerificationCode(user: UserCreateDto): Observable<UserRegisterDto> {
-    return this.httpClient.post<UserRegisterDto>(this.userBaseUri + '/verificationCode', user);
+  createUserVerificationCode(user: UserCreateDto): Observable<UserRegisterResponseDto> {
+    return this.httpClient.post<UserRegisterResponseDto>(this.userBaseUri + '/verificationCode', user);
   }
 
-  createUser(user: UserCreateDto): Observable<UserRegisterDto> {
-    return this.httpClient.post<UserRegisterDto>(this.userBaseUri, user);
+  createUser(user: UserCreateDto): Observable<UserRegisterResponseDto> {
+    return this.httpClient.post<UserRegisterResponseDto>(this.userBaseUri, user);
   }
 
-  update(user: UserDetailDto): Observable<UserDetailDto> {
-    return this.httpClient.put<UserDetailDto>(`${this.userBaseUri}`, user, {
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
-    });
+  update(user: UserUpdateDto): Observable<UserDetailDto> {
+    const currentUser$ = this.currentUser.asObservable();
+
+    return this.httpClient
+      .put<UserUpdateDto>(`${this.userBaseUri}/${user.id}`, user, {
+        headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+      })
+      .pipe(
+        tap(updatedUser => this.currentUser.next({ ...updatedUser, dateOfBirth: new Date(updatedUser.dateOfBirth) }))
+      );
   }
 
   delete(id: number): Observable<UserDetailDto> {

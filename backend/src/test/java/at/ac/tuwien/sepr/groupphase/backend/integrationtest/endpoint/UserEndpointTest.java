@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.UserDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -211,5 +212,47 @@ public class UserEndpointTest extends BaseIntegrationTest {
     void setUserUnblocked() throws Exception {
         mockMvc.perform(put(BASE_URL + "unblock/" + 2))
             .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserInValid() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(1L);
+        userUpdateDto.setEmail("AdminLastname1@test.com");
+        mockMvc.perform(put(BASE_URL + "/1")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+        .andExpect(status().isBadRequest());
+
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserValid() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(1L);
+        userUpdateDto.setEmail("AdminLastnamexyz@test.com");
+        userUpdateDto.setFirstName("Leonardo");
+        userUpdateDto.setLastName("Di Caprio");
+        userUpdateDto.setDateOfBirth(LocalDate.of(1993, 11, 3));
+        mockMvc.perform(put(BASE_URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.email", is("AdminLastnamexyz@test.com")))
+            .andExpect(jsonPath("$.firstName", is("Leonardo")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserInvalidBecauseNotAllowed() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(2L);
+        userUpdateDto.setEmail("AdminLastnamexyz@test.com");
+        mockMvc.perform(put(BASE_URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isForbidden());
     }
 }
