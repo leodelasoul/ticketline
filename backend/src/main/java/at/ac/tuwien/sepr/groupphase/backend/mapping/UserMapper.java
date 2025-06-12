@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutExistingDataDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
@@ -64,6 +65,14 @@ public class UserMapper {
             verificationCodeEntity.getLastName(),
             verificationCodeEntity.getDateOfBirth(),
             verificationCodeEntity.getBlocked()
+        );
+    }
+
+    public CheckoutExistingDataDto toCheckoutExistingDataDto(User userEntity) {
+        return new CheckoutExistingDataDto(
+            userEntity.getFirstName(),
+            userEntity.getLastName(),
+            userEntity.getEmail()
         );
     }
 }

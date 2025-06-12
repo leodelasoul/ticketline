@@ -18,6 +18,7 @@ import { EventComponent } from './components/event/event.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
 import { OrderComponent } from './components/order/order.component';
+import { CheckoutComponent } from './components/checkout/checkout.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -26,6 +27,7 @@ const routes: Routes = [
   { path: 'news/create', canActivate: mapToCanActivate([AdminGuard]), component: CreateNewsComponent },
   { path: 'event', canActivate: mapToCanActivate([AuthGuard]), component: EventComponent },
   { path: 'order', canActivate: mapToCanActivate([AuthGuard]), component: OrderComponent },
+  { path: 'checkout', canActivate: mapToCanActivate([AuthGuard]), component: CheckoutComponent },
   { path: 'event/:id', canActivate: mapToCanActivate([AuthGuard]), component: EventDetailViewComponent },
   {
     path: 'user',
