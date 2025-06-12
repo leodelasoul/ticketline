@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
@@ -152,5 +153,44 @@ public class NewsEndpoint {
         LOG.debug("request parameters: {}", searchParameters);
         Page<NewsListDto> result = newsService.searchNews(searchParameters, pageable);
         return ResponseEntity.ok(result);
+    }
+
+    /**
+   * Retrieves the news that the user has already seen.
+   *
+   * @return list of news that the user has seen.
+   */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/seen")
+    public ResponseEntity<List<NewsDetailDto>> getSeenNews() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        LOG.info("GET api/v1/news/seen");
+
+        List<NewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
+        return ResponseEntity.ok(seenNews);
+    }
+
+    /**
+    * Retrieves the image associated with a specific news item.
+    *
+    * @param newsId the ID of the news item whose image should be retrieved
+    * @return a {@link ResponseEntity} containing the image bytes with the correct MIME type
+    */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/image/{newsId}")
+    public ResponseEntity<byte[]> getSeenNewsImage(@PathVariable("newsId") Long newsId) {
+        LOG.info("GET api/v1/news/image/{}", newsId);
+        LOG.debug("Attempting to get image for newsId={}", newsId);
+
+        ImageDto imageDto = seenNewsService.getImageByNewsId(newsId);
+        if (imageDto == null || imageDto.getImage() == null || imageDto.getImage().length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+
+        MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
+        return ResponseEntity.ok()
+          .contentType(mediaType)
+          .body(imageDto.getImage());
     }
 }

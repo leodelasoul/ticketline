@@ -127,7 +127,8 @@ public class NewsDataGenerator {
                     .publishDate(TEST_NEWS_DATE.plusDays(i))
                     .expirationDate(expirationDate).event(event);
                 if (i % 4 == 0) {
-                    newsBuild.image(image[variantIndex]);
+                    newsBuild.image(image[variantIndex])
+                        .mimeType("image/jpeg");
                 }
                 News news = newsBuild.build();
                 LOGGER.debug("saving news {}", news);

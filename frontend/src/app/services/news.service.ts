@@ -1,11 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { News, NewsCreateDto, NewsListDto, NewsSearchDto } from '../dtos/news';
+import { News, NewsCreateDto, NewsDetailDto, NewsListDto, NewsSearchDto } from '../dtos/news';
 import { Observable } from 'rxjs';
 import { Globals } from '../global/globals';
-import { NewsDetail } from '../dtos/news-detail';
-import { UserService } from './user.service';
-import { filter, take, switchMap } from 'rxjs/operators';
 import { PaginatedResponse } from '../dtos/pagination';
 
 @Injectable({
@@ -53,9 +50,9 @@ export class NewsService {
    *
    * @param id of News to load
    */
-  getNewsDetail(id: number): Observable<NewsDetail> {
+  getNewsDetail(id: number): Observable<NewsDetailDto> {
     console.log('Load News details for ' + id);
-    return this.httpClient.get<NewsDetail>(`${this.NewsBaseUri}/${id}`);
+    return this.httpClient.get<NewsDetailDto>(`${this.NewsBaseUri}/${id}`);
   }
   /**
    * Loads the image of a News entity from the backend
@@ -87,5 +84,26 @@ export class NewsService {
     if (params.expirationDateAfter) httpParams = httpParams.set('expirationDateAfter', params.expirationDateAfter);
 
     return this.httpClient.get<PaginatedResponse<NewsListDto>>(`${this.NewsBaseUri}/search`, { params: httpParams });
+  }
+
+  /**
+   * Retrieves the news that the currently logged-in user has already seen.
+   *
+   * @returns Observable list of NewsDetailDto
+   */
+  getSeenNews(): Observable<NewsDetailDto[]> {
+    const url = `${this.NewsBaseUri}/seen`;
+    return this.httpClient.get<NewsDetailDto[]>(url);
+  }
+
+  /**
+   * Fetches the image associated with a specific news entry that has been marked as seen.
+   *
+   * @param newsId - The ID of the news item whose image should be retrieved.
+   * @returns An Observable containing the image Blob.
+   */
+  getSeenNewsImage(newsId: number): Observable<Blob> {
+    const url = `${this.NewsBaseUri}/image/${newsId}`;
+    return this.httpClient.get(url, { responseType: 'blob' });
   }
 }

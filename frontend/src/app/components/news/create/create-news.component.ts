@@ -100,7 +100,13 @@ export class CreateNewsComponent implements OnInit {
       }
       const dto = convertFromNewsToCreateDto(news);
       this.newsService.createNews(dto, this.selectedFile).subscribe({
-        next: () => this.router.navigate(['/news']),
+        next: () => {
+          this.router.navigate(['/news']);
+          this.toastr.success(`News "${this.newsForm.value.title}" created successfully`, 'Created', {
+            enableHtml: true,
+            timeOut: 1000,
+          });
+        },
         error: error => this.handleError(error),
       });
     }

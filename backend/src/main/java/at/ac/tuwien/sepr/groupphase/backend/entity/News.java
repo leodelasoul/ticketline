@@ -61,6 +61,10 @@ public class News {
     @EqualsAndHashCode.Exclude
     private byte[] image;
 
+    @Column(length = MAX_NEWS_ARTICLE_LENGTH)
+    @EqualsAndHashCode.Exclude
+    private String mimeType;
+
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id")
     @EqualsAndHashCode.Exclude

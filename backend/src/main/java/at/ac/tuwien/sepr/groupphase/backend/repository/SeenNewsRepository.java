@@ -51,4 +51,6 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
     @Transactional
     @Modifying
     void deleteAllByNews(at.ac.tuwien.sepr.groupphase.backend.entity.News news);
+
+    List<SeenNews> findByUserOrderByNews_ExpirationDateDesc(User user);
 }

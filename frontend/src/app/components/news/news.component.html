@@ -7,16 +7,29 @@
 </div>
 <div class="row">
   <div class="col-12">
-    <h1 *ngIf="!isAdminView" class="fw-bold">Hot News</h1>
-    <h1 *ngIf="isAdminView" class="fw-bold">Admin News Management</h1>
+    <h1 *ngIf="!isAdminView && !seenNews" class="fw-bold">Hot News</h1>
+    <h1 *ngIf="seenNews" class="fw-bold">Seen News</h1>
+    <h1 *ngIf="isAdminView && !seenNews" class="fw-bold">Admin News Management</h1>
   </div>
 </div>
-<div class="container" *ngIf="isAdmin()">
-  <button class="btn btn-primary" (click)="toggleAdminView()">
+<div class="container buttonLayout">
+  <button class="btn btn-primary" (click)="toggleAdminView()" *ngIf="isAdmin()">
     Switch to {{ isAdminView ? 'User' : 'Admin' }} View
   </button>
+  <div class="form-check form-switch" *ngIf="!isAdminView">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      id="newsToggleSwitch"
+      [(ngModel)]="seenNews"
+      (change)="onSeenNewsToggle()"
+    />
+    <label class="form-check-label" for="newsToggleSwitch">
+      {{ !seenNews ? 'Seen News' : 'Hot News' }}
+    </label>
+  </div>
 </div>
-<div *ngIf="!isAdminView" class="mt-4 container">
+<div *ngIf="!isAdminView && !seenNews" class="mt-4 container">
   <div class="row p-2 mb-4">
     <div class="row mb-4">
       <div class="col-12">
@@ -63,5 +76,15 @@
   </div>
 </div>
 <div class="container">
-  <app-admin-news *ngIf="isAdmin() && isAdminView"></app-admin-news>
+  <app-admin-news *ngIf="isAdmin() && isAdminView && !seenNews"></app-admin-news>
+</div>
+<div *ngIf="seenNews && !isAdminView" class="mt-4 container">
+  <div class="row p-2 mb-4">
+    <div class="row mb-4">
+      <div class="col-12">
+        <h4 class="hot-news-subheading">Here's what you have already seen</h4>
+      </div>
+    </div>
+    <app-seen-news></app-seen-news>
+  </div>
 </div>
