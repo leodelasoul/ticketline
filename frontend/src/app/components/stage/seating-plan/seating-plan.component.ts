@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { StageService } from '../../../services/stage.service';
-import { StageWithSectorsAndSeats, SectorWithSeats, Seat } from '../../../dtos/stage';
+import { SeatWithStatus, StageWithSectorsAndSeatsStatus } from '../../../dtos/stage-with-seats-status';
 import { SeatType } from '../../../enums/seat-type';
 import { CommonModule } from '@angular/common';
 
@@ -13,14 +13,15 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
 })
 export class SeatingPlanComponent implements OnInit {
-  stage: StageWithSectorsAndSeats | null = null;
+  stage: StageWithSectorsAndSeatsStatus | null = null;
   loading = false;
   error: string | null = null;
-  sectorGrids = new Map<number, { rows: number; cols: number; grid: (Seat | null)[][] }>();
+  sectorGrids = new Map<number, { rows: number; cols: number; grid: (SeatWithStatus | null)[][] }>();
   SeatType = SeatType;
-  
+
   // Add properties for seat selection
-  selectedSeats: Seat[] = [];
+  selectedSeats: SeatWithStatus[] = [];
+  performanceId: number | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -30,23 +31,24 @@ export class SeatingPlanComponent implements OnInit {
   ngOnInit(): void {
     this.route.params.subscribe(params => {
       if (params['id']) {
-        this.loadStage(+params['id']);
+        this.performanceId = +params['id'];
+        this.loadStageWithStatus(this.performanceId);
       }
     });
   }
 
-  loadStage(id: number): void {
+  loadStageWithStatus(performanceId: number): void {
     this.loading = true;
     this.error = null;
 
-    this.stageService.getStageWithSectorsAndSeats(id).subscribe({
+    this.stageService.getStagesWithSeatsAndStatus(performanceId).subscribe({
       next: stageData => {
         this.stage = stageData;
         this.generateSectorGrids();
         this.loading = false;
       },
       error: err => {
-        console.error('Error loading stage data:', err);
+        console.error('Error loading stage data with status:', err);
         this.error = 'Failed to load stage data. Please try again later.';
         this.loading = false;
       },
@@ -69,12 +71,12 @@ export class SeatingPlanComponent implements OnInit {
       let maxRow = 0;
       let maxCol = 0;
       for (const seat of sector.seats) {
-        maxRow = Math.max(maxRow, seat.rowNumber);
-        maxCol = Math.max(maxCol, seat.columnNumber);
+        maxRow = Math.max(maxRow, seat.row);
+        maxCol = Math.max(maxCol, seat.number);
       }
 
       // Create empty grid
-      const grid: (Seat | null)[][] = [];
+      const grid: (SeatWithStatus | null)[][] = [];
       for (let i = 0; i <= maxRow; i++) {
         grid[i] = [];
         for (let j = 0; j <= maxCol; j++) {
@@ -84,7 +86,7 @@ export class SeatingPlanComponent implements OnInit {
 
       // Fill grid with seats
       for (const seat of sector.seats) {
-        grid[seat.rowNumber][seat.columnNumber] = seat;
+        grid[seat.row][seat.number] = seat;
       }
 
       this.sectorGrids.set(sector.id, {
@@ -95,8 +97,8 @@ export class SeatingPlanComponent implements OnInit {
     }
   }
 
-  getSectorEntries(): { key: number; value: { rows: number; cols: number; grid: (Seat | null)[][] } }[] {
-    const entries: { key: number; value: { rows: number; cols: number; grid: (Seat | null)[][] } }[] = [];
+  getSectorEntries(): { key: number; value: { rows: number; cols: number; grid: (SeatWithStatus | null)[][] } }[] {
+    const entries: { key: number; value: { rows: number; cols: number; grid: (SeatWithStatus | null)[][] } }[] = [];
 
     this.sectorGrids.forEach((value, key) => {
       entries.push({ key, value });
@@ -110,7 +112,7 @@ export class SeatingPlanComponent implements OnInit {
     return Array.from({ length }, (_, i) => i);
   }
 
-  getSeatClass(seat: Seat): { [key: string]: boolean } {
+  getSeatClass(seat: SeatWithStatus): { [key: string]: boolean } {
     return {
       seat: true,
       seating: seat.type === SeatType.SEATING,
@@ -132,7 +134,7 @@ export class SeatingPlanComponent implements OnInit {
     return this.stage.sectors.find(sector => sector.id === id);
   }
 
-  hasSeatsInRow(row: (Seat | null)[]): boolean {
+  hasSeatsInRow(row: (SeatWithStatus | null)[]): boolean {
     return row.some(seat => seat !== null);
   }
 
@@ -170,7 +172,7 @@ export class SeatingPlanComponent implements OnInit {
     return calculatedWidth + 30;
   }
 
-  shouldRenderSeatContainer(row: (Seat | null)[], colIndex: number): boolean {
+  shouldRenderSeatContainer(row: (SeatWithStatus | null)[], colIndex: number): boolean {
     // If this column has a seat, we should render it
     if (row[colIndex] !== null) {
       return true;
@@ -189,7 +191,7 @@ export class SeatingPlanComponent implements OnInit {
     return hasSeatBefore && hasSeatAfter;
   }
 
-  getCompactRow(row: (Seat | null)[]): (Seat | null)[] {
+  getCompactRow(row: (SeatWithStatus | null)[]): (SeatWithStatus | null)[] {
     // Find the first non-null seat in the row
     const firstSeatIndex = row.findIndex(seat => seat !== null);
 
@@ -206,9 +208,9 @@ export class SeatingPlanComponent implements OnInit {
   }
 
   // New methods for seat selection
-  toggleSeatSelection(seat: Seat): void {
+  toggleSeatSelection(seat: SeatWithStatus): void {
     if (!seat) return;
-    
+
     const index = this.selectedSeats.findIndex(s => s.id === seat.id);
     if (index !== -1) {
       // Seat is already selected, remove it
@@ -220,7 +222,7 @@ export class SeatingPlanComponent implements OnInit {
     console.log('Selected seats:', this.selectedSeats);
   }
 
-  isSeatSelected(seat: Seat): boolean {
+  isSeatSelected(seat: SeatWithStatus): boolean {
     return this.selectedSeats.some(s => s.id === seat.id);
   }
 

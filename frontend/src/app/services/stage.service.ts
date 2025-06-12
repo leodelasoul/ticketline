@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { StageWithSectorsAndSeats, Stage } from '../dtos/stage';
 import { Globals } from '../global/globals';
+import { StageWithSectorsAndSeatsStatus } from '../dtos/stage-with-seats-status';
 
 @Injectable({
   providedIn: 'root',
@@ -23,5 +24,17 @@ export class StageService {
    */
   getStageWithSectorsAndSeats(id: number): Observable<StageWithSectorsAndSeats> {
     return this.httpClient.get<StageWithSectorsAndSeats>(`${this.stageBaseUri}/${id}/with-sectors-and-seats`);
+  }
+
+  /**
+   * Retrieves a stage with all its sectors, seats, and their current status for a specific performance
+   *
+   * @param performanceId The ID of the performance to fetch seat status information for
+   * @returns Observable containing the stage with sectors, seats and their availability status
+   */
+  getStagesWithSeatsAndStatus(performanceId: number): Observable<StageWithSectorsAndSeatsStatus> {
+    return this.httpClient.get<StageWithSectorsAndSeatsStatus>(
+      `${this.stageBaseUri}/with-seats-status?performanceId=${performanceId}`
+    );
   }
 }

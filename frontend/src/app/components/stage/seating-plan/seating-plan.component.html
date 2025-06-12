@@ -8,7 +8,7 @@
   </div>
 
   <div *ngIf="stage && !loading && !error">
-    <h2>{{ stage.name }} - {{ stage.venueName }}</h2>
+    <h2>{{ stage.name }}</h2>
 
     <div class="stage-indicator">
       <div class="stage-label">STAGE</div>
@@ -51,21 +51,21 @@
 
             <!-- for each seat or empty space in the row -->
             <div class="seat-container" *ngFor="let seat of getCompactRow(row); let colIndex = index">
-              <div 
-                *ngIf="seat" 
-                [ngClass]="getSeatClass(seat)" 
+              <div
+                *ngIf="seat"
+                [ngClass]="getSeatClass(seat)"
                 class="seat-with-tooltip"
                 (click)="toggleSeatSelection(seat)"
               >
                 <span *ngIf="seat.type === SeatType.SEATING">
-                  <!-- TODO change to fontawesome -->
+                  <!-- TODO: change to fontawesome -->
                   <i class="bi bi-thunderbolt"></i>
                 </span>
                 <span *ngIf="seat.type === SeatType.STANDING">
-                  <!-- TODO change to fontawesome -->
+                  <!-- TODO: change to fontawesome -->
                   <i class="bi bi-person"></i>
                 </span>
-                <div class="tooltip-text">Seat: {{ seat.columnNumber }}, Row: {{ seat.rowNumber }}</div>
+                <div class="tooltip-text">Seat: {{ seat.number }}, Row: {{ seat.row }}</div>
               </div>
               <div *ngIf="!seat" class="empty-space"></div>
             </div>

@@ -125,7 +125,9 @@
             </div>
           </div>
           <div class="card-footer bg-white border-0 pt-0">
-            <button class="btn btn-primary w-100" [routerLink]="['/stage', performance.stage.id]">Book Tickets</button>
+            <button class="btn btn-primary w-100" [routerLink]="['/performance', performance.id, 'stage']">
+              Book Tickets
+            </button>
           </div>
         </div>
       </div>
