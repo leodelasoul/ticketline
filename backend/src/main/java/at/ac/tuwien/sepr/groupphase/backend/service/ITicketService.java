@@ -15,7 +15,7 @@ public interface ITicketService {
     /**
      * Generates and gets the Tickets for given order.
      *
-     * @param  orderId id of order for which tickets should be generated
+     * @param orderId id of order for which tickets should be generated
      * @return generated tickets as one pdf.
      */
     ImageDto generateTicketsFromEntireOrder(Long orderId);
@@ -23,7 +23,7 @@ public interface ITicketService {
     /**
      * Verifies that the person requesting Ticket generation is the Owner of the Reservation.
      *
-     * @param email an authenticated Email, of person creating request
+     * @param email         an authenticated Email, of person creating request
      * @param reservationId reservation id used to determine owner.
      * @return True when caller is owner of Reservation
      */
@@ -32,7 +32,7 @@ public interface ITicketService {
     /**
      * Verifies that the person requesting Ticket generation is the Owner of the Order.
      *
-     * @param email an authenticated Email, of person creating request
+     * @param email   an authenticated Email, of person creating request
      * @param orderId order id used to determine owner.
      * @return True when caller is owner of Order
      */

@@ -10,6 +10,8 @@ import { ChartConfiguration, ChartEvent, ChartType } from 'chart.js';
 import { ChangeDetectorRef } from '@angular/core';
 import { BaseChartDirective } from 'ng2-charts';
 import { Router } from '@angular/router';
+import { User } from 'src/app/dtos/user';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
   selector: 'app-home',

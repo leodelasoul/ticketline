@@ -53,6 +53,12 @@ const routes: Routes = [
         component: UserCreateEditComponent,
         data: { mode: UserCreateEditMode.EDIT },
       },
+      {
+        path: 'details/:id',
+        canActivate: mapToCanActivate([AdminGuard]),
+        component: UserCreateEditComponent,
+        data: { mode: UserCreateEditMode.DETAIL },
+      },
     ],
   },
   { path: 'register', component: UserCreateEditComponent, data: { mode: UserCreateEditMode.REGISTER } },

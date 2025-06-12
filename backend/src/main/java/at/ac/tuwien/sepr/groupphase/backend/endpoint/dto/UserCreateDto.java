@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueEmail;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -14,7 +15,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDate;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
@@ -26,13 +26,13 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_PASSWORD
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@UniqueEmail
 public class UserCreateDto {
 
     @NotBlank(message = "Email cannot be blank")
     @Email(message = "Email should be valid")
     @Size(max = MAX_EMAIL_LENGTH, message = "Email cannot exceed " + MAX_EMAIL_LENGTH + " characters")
     private String email;
-
 
     @NotBlank(message = "Password cannot be blank")
     @Size(min = 8, max = MAX_PASSWORD_LENGTH, message = "Password must be at least 8 characters long and less than "

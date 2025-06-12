@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
-
 import java.time.LocalDate;
 
 @Getter
@@ -14,12 +13,12 @@ import java.time.LocalDate;
 @Builder
 public class UserDetailDto {
 
-    private final String firstName;
-    private final String lastName;
-    private final String email;
-    private final LocalDate dateOfBirth;
-    private final boolean blocked;
-    private final boolean admin;
+    private String firstName;
+    private String lastName;
+    private String email;
+    private LocalDate dateOfBirth;
+    private boolean blocked;
+    private boolean admin;
     @NotNull(message = "user has to have a id")
     private Long id;
 

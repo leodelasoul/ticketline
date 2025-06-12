@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { ToastrService } from 'ngx-toastr';
 import { debounceTime, Subject } from 'rxjs';
 import { PaginatedResponse, Pagination } from 'src/app/dtos/pagination';
-import { UserListDto } from 'src/app/dtos/user';
+import { UserDetailDto, UserListDto } from 'src/app/dtos/user';
 import { ConfirmativeMethod } from 'src/app/enums/user.enum';
 import { UserService } from 'src/app/services/user.service';
 import { AuthService } from '../../services/auth.service';
@@ -34,6 +34,7 @@ export class UserComponent implements OnInit {
   searchChangedObservable = new Subject<void>();
   ConfirmativeMethod = ConfirmativeMethod;
   whichConfirmativeMethod: ConfirmativeMethod;
+  currentUser$ = this.userService.currentUser;
 
   constructor(
     private userService: UserService,
@@ -97,6 +98,16 @@ export class UserComponent implements OnInit {
     this.searchChangedObservable.next();
   }
 
+  isSameUser(user: UserListDto): boolean {
+    let isSame = false;
+    this.currentUser$
+      .subscribe(currentUser => {
+        isSame = currentUser?.id === user.id;
+      })
+      .unsubscribe();
+    return isSame;
+  }
+
   onPageChange(page: number): void {
     this.pagination.page = page;
     this.loadUsers();
@@ -122,9 +133,9 @@ export class UserComponent implements OnInit {
   }
 
   blockUser(user: UserListDto) {
-    this.userService.blockUser(user.email).subscribe({
+    this.userService.blockUser(user.id).subscribe({
       next: () => {
-        this.toastr.success(`User ${user.fullName} successfully unblocked.`, 'Success', {
+        this.toastr.success(`User ${user.fullName} successfully blocked.`, 'Success', {
           enableHtml: true,
           timeOut: 10000,
         });

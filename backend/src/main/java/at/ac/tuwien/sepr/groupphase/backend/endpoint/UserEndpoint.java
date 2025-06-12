@@ -4,8 +4,10 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OnlySelfUpdateException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
@@ -32,7 +34,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
 
@@ -106,11 +107,11 @@ public class UserEndpoint {
      * @return user register data for a email contains the verificationcode and a few personal data
      */
     @PostMapping(value = "/verificationCode")
-    public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
+    public ResponseEntity<UserRegisterResponseDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/verificationCode");
         LOGGER.debug("request body: {}", userDto);
 
-        UserRegisterDto userData = userService.createVerificationCode(userDto);
+        UserRegisterResponseDto userData = userService.createVerificationCode(userDto);
         String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
         emailService.sendVerificationCodeEmail(userDto, verificationLink);
         return ResponseEntity.status(HttpStatus.CREATED).body(userData);
@@ -211,7 +212,7 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/block/{id}")
     public ResponseEntity<Void> blockUser(@PathVariable("id") long id) {
-        LOGGER.info("GET " + "/api/v1/user/unblock/" + "{}", id);
+        LOGGER.info("GET " + "/api/v1/user/block/" + "{}", id);
         userService.blockUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
@@ -239,5 +240,24 @@ public class UserEndpoint {
             }
         }
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    /**
+     * updates a user or admin by id json body is validated, can only does it on themselves.
+     *
+     * @param id      the id that belongs to the updated user
+     * @param userDto json body of updated user
+     * @return a retruned dto of the updated fields
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PutMapping({"{id}"})
+    public ResponseEntity<UserDetailDto> update(@PathVariable("id") long id, @RequestBody @Valid UserUpdateDto userDto) {
+        LOGGER.info("UPDATE " + "/api/v1/user/" + "{}", id);
+        if (userDto.getId() == id) {
+            UserDetailDto user = userService.update(userDto);
+            return ResponseEntity.ok(user);
+        } else {
+            throw new OnlySelfUpdateException("You can only update your own account");
+        }
     }
 }

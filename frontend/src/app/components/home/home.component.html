@@ -1,8 +1,8 @@
 <ng-container *ngIf="events.length > 0; else noSales">
-  <h1 class="fw-bold" style="position: relative">
+  <h2 class="fw-bold" style="position: relative">
     Top {{ events.length }} {{ searchType ? (searchType | lowercase | titlecase) + ' -' : '' }} Events in
     {{ searchMonth | lowercase | titlecase }}
-  </h1>
+  </h2>
 </ng-container>
 
 <ng-template #noSales>
