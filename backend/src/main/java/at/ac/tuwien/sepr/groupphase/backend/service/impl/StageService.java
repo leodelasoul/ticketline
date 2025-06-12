@@ -99,10 +99,10 @@ public class StageService implements IStageService {
             .orElseThrow(() -> new NotFoundException(
                 String.format("Could not find stage for performance with ID %d", performanceId)));
         
-        // Create a map of seat ID to reservation status for quick lookup
+        // Create a map of seat ID to reservation status for lookup
         Map<Long, ReservationStatus> seatReservationMap = new HashMap<>();
         
-        // Process all seats to extract reservation information
+        // Process all seats to get reservation information
         if (stage.getSeats() != null) {
             for (Seat seat : stage.getSeats()) {
                 if (seat.getReservations() != null) {
@@ -111,14 +111,14 @@ public class StageService implements IStageService {
                         if (reservation.getPerformance().getId().equals(performanceId) 
                             && reservation.getStatus() != ReservationStatus.CANCELLED) {
                             seatReservationMap.put(seat.getId(), reservation.getStatus());
-                            break; // Found an active reservation for this seat
+                            break;
                         }
                     }
                 }
             }
         }
         
-        // Build the DTO with sectors and seats
+        // Build the DTO
         StageWithSectorsAndSeatsStatusDto stageDto = new StageWithSectorsAndSeatsStatusDto();
         stageDto.setId(stage.getId());
         stageDto.setName(stage.getName());

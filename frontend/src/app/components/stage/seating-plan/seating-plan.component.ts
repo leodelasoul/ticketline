@@ -4,6 +4,7 @@ import { StageService } from '../../../services/stage.service';
 import { SeatWithStatus, StageWithSectorsAndSeatsStatus } from '../../../dtos/stage-with-seats-status';
 import { SeatType } from '../../../enums/seat-type';
 import { CommonModule } from '@angular/common';
+import { ReservationStatus } from '../../../enums/reservation-status.enum';
 
 @Component({
   selector: 'app-seating-plan',
@@ -18,6 +19,7 @@ export class SeatingPlanComponent implements OnInit {
   error: string | null = null;
   sectorGrids = new Map<number, { rows: number; cols: number; grid: (SeatWithStatus | null)[][] }>();
   SeatType = SeatType;
+  ReservationStatus = ReservationStatus;
 
   // Add properties for seat selection
   selectedSeats: SeatWithStatus[] = [];
@@ -113,11 +115,15 @@ export class SeatingPlanComponent implements OnInit {
   }
 
   getSeatClass(seat: SeatWithStatus): { [key: string]: boolean } {
+    const isUnavailable = seat.reservationStatus !== null && seat.reservationStatus !== undefined;
+
     return {
-      seat: true,
+      'seat-with-tooltip': true,
       seating: seat.type === SeatType.SEATING,
       standing: seat.type === SeatType.STANDING,
       selected: this.isSeatSelected(seat),
+      available: !isUnavailable,
+      unavailable: isUnavailable,
     };
   }
 
@@ -166,14 +172,14 @@ export class SeatingPlanComponent implements OnInit {
 
     // Calculate width based on the number of columns, seat width, and margins
     // 40px seat width + 4px margin (2px on each side) + 30px for row number
-    const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300; // Default width if no columns
+    const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300;
 
     // Add some padding to ensure there's enough space
     return calculatedWidth + 30;
   }
 
   shouldRenderSeatContainer(row: (SeatWithStatus | null)[], colIndex: number): boolean {
-    // If this column has a seat, we should render it
+    // If this column has a seat, render it
     if (row[colIndex] !== null) {
       return true;
     }
@@ -207,16 +213,20 @@ export class SeatingPlanComponent implements OnInit {
     return row.slice(firstSeatIndex, lastSeatIndex + 1);
   }
 
-  // New methods for seat selection
   toggleSeatSelection(seat: SeatWithStatus): void {
     if (!seat) return;
 
+    // Don't allow selection of seats that are unavailable
+    if (seat.reservationStatus !== null && seat.reservationStatus !== undefined) {
+      return;
+    }
+
     const index = this.selectedSeats.findIndex(s => s.id === seat.id);
     if (index !== -1) {
-      // Seat is already selected, remove it
+      // Seat already selected, remove it
       this.selectedSeats.splice(index, 1);
     } else {
-      // Seat is not selected, add it
+      // Seat not selected, add it
       this.selectedSeats.push(seat);
     }
     console.log('Selected seats:', this.selectedSeats);
@@ -232,11 +242,11 @@ export class SeatingPlanComponent implements OnInit {
 
   reserveSeats(): void {
     console.log('Reserving seats:', this.selectedSeats);
-    // Here you would implement the actual reservation logic
+    //TODO: implement the actual reservation logic
   }
 
   purchaseSeats(): void {
     console.log('Purchasing seats:', this.selectedSeats);
-    // Here you would implement the actual purchase logic
+    //TODO: implement the actual purchase logic
   }
 }

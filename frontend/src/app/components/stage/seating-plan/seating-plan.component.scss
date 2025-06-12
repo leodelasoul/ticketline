@@ -22,10 +22,10 @@
   background-color: #343a40;
   color: white;
   text-align: center;
-  padding: 20px; /* Increased from 10px to 20px */
+  padding: 20px;
   margin-bottom: 30px;
   border-radius: 5px;
-  height: 80px; /* Added explicit height */
+  height: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -78,8 +78,9 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  overflow-x: auto;
+  overflow: visible;
   margin-top: 10px;
+  position: relative;
 }
 
 .row {
@@ -87,6 +88,12 @@
   align-items: center;
   white-space: nowrap;
   margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.row:hover {
+  z-index: 10;
 }
 
 .row-number {
@@ -110,14 +117,17 @@
 }
 
 .seat {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
+  margin: 2px;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   border-radius: 4px;
   cursor: pointer;
+  position: relative;
   transition: all 0.2s ease;
+  z-index: 1;
 }
 
 .seat.seating {
@@ -135,10 +145,37 @@
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
 }
 
+.seat.available {
+  background-color: #4caf50;
+  color: white;
+}
+
+.seat.reserved {
+  background-color: #dc3545;
+  color: white;
+  cursor: not-allowed;
+}
+
+.seat.purchased {
+  background-color: #dc3545;
+  color: white;
+  cursor: not-allowed;
+}
+
 .seat.selected {
-  background-color: #28a745;
-  border: 2px solid #1e7e34;
-  transform: scale(1.05);
+  background-color: #2196f3;
+  color: white;
+  transform: scale(1.1);
+  z-index: 10;
+}
+
+/* visual indicator for non-selectable seats */
+.seat.reserved::after,
+.seat.purchased::after {
+  content: '✕';
+  position: absolute;
+  font-size: 20px;
+  opacity: 0.7;
 }
 
 .empty-space {
@@ -173,25 +210,31 @@
   border-radius: 4px;
   opacity: 1;
   cursor: pointer;
-  transition: transform 0.2s, background-color 0.2s;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+  z-index: 1;
 }
 
 .seat-with-tooltip .tooltip-text {
   visibility: hidden;
   width: 120px;
-  background-color: #000;
+  background-color: rgba(0, 0, 0, 0.8);
   color: #fff;
   text-align: center;
   border-radius: 6px;
   padding: 5px;
   position: absolute;
-  z-index: 1;
+  z-index: 1000;
   bottom: 125%;
   left: 50%;
   margin-left: -60px;
-  opacity: 1;
-  transition: opacity 0.3s;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
   font-size: 12px;
+  pointer-events: none;
 }
 
 .seat-with-tooltip .tooltip-text::after {
@@ -202,23 +245,49 @@
   margin-left: -5px;
   border-width: 5px;
   border-style: solid;
-  border-color: #000 transparent transparent transparent;
-  opacity: 1;
+  border-color: rgba(0, 0, 0, 0.8) transparent transparent transparent;
+}
+
+.seat-with-tooltip:hover {
+  transform: scale(1.05);
+  z-index: 100 !important;
 }
 
 .seat-with-tooltip:hover .tooltip-text {
   visibility: visible;
   opacity: 1;
+  z-index: 1001;
 }
 
-.seat-with-tooltip:hover {
-  transform: scale(1.05);
+.seat-with-tooltip.seating {
+  background-color: #6c757d;
+  color: white;
+}
+
+.seat-with-tooltip.standing {
+  background-color: #17a2b8;
+  color: white;
+}
+
+.seat-with-tooltip.unavailable {
+  background-color: #dc3545;
+  color: white;
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.seat-with-tooltip.unavailable::after {
+  content: '✕';
+  position: absolute;
+  font-size: 20px;
+  opacity: 0.7;
 }
 
 .seat-with-tooltip.selected {
   background-color: #28a745 !important;
   border: 2px solid #1e7e34;
   transform: scale(1.05);
+  z-index: 20;
 }
 
 .standing-only-sector {
@@ -275,4 +344,45 @@
 .selected-seats-actions {
   max-width: 500px;
   margin: 0 auto;
+}
+
+/* seat legend */
+.seat-legend {
+  margin-bottom: 20px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  margin-right: 15px;
+}
+
+.seat-sample {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+
+.seat-sample.available {
+  background-color: #6c757d;
+}
+
+.seat-sample.unavailable {
+  background-color: #dc3545;
+  position: relative;
+}
+
+.seat-sample.unavailable::after {
+  content: '✕';
+  position: absolute;
+  font-size: 14px;
+  color: white;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.seat-sample.selected {
+  background-color: #28a745;
 }

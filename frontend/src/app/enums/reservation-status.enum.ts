@@ -1,5 +1,5 @@
 export enum ReservationStatus {
-  AVAILABLE = 'AVAILABLE',
-  RESERVED = 'RESERVED',
-  PURCHASED = 'PURCHASED',
+  PICKUP = 'PICKUP',
+  BOUGHT = 'BOUGHT',
+  CANCELLED = 'CANCELLED',
 }
