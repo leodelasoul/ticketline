@@ -69,7 +69,8 @@ const routes: Routes = [
     component: VenueEditComponent,
     canActivate: [AuthGuard, AdminGuard],
   },
-  { path: 'stage/:id', component: SeatingPlanComponent },
+  // id has to be performanceID
+  { path: 'performance/:id/stage', component: SeatingPlanComponent },
 ];
 
 @NgModule({
