@@ -8,7 +8,7 @@ import { NewsDetailDto } from '../../../dtos/news';
   standalone: false,
 })
 export class NewsDetailComponent {
-  @Input() newsDetail!: NewsDetailDto;
+  @Input() newsDetail: NewsDetailDto;
   @Input() imageUrl?: string;
   /**
    * Parses the datetime string to a date-only string

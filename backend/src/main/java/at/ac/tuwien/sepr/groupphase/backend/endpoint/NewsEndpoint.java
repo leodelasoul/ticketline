@@ -166,7 +166,6 @@ public class NewsEndpoint {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
         LOG.info("GET api/v1/news/seen");
-        LOG.debug("For User: {}", auth.getName());
 
         List<NewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
         return ResponseEntity.ok(seenNews);
