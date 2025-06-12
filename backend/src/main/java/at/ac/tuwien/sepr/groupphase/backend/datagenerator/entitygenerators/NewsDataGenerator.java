@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
@@ -109,7 +108,7 @@ public class NewsDataGenerator {
                 Event event = eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1);
                 List<Performance> performance = performanceRepository.getPerformanceByEvent(event);
                 LocalDateTime expirationDate;
-                if (! performance.isEmpty()) {
+                if (!performance.isEmpty()) {
                     expirationDate = performance.getFirst().getStartTime();
                     for (int j = 1; j < performance.size(); j++) {
                         Performance performance1 = performance.get(j);
@@ -127,7 +126,8 @@ public class NewsDataGenerator {
                     .publishDate(TEST_NEWS_DATE.plusDays(i))
                     .expirationDate(expirationDate).event(event);
                 if (i % 4 == 0) {
-                    newsBuild.image(image[variantIndex]);
+                    newsBuild.image(image[variantIndex])
+                        .mimeType("image/jpeg");
                 }
                 News news = newsBuild.build();
                 LOGGER.debug("saving news {}", news);

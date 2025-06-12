@@ -3,8 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.mapping;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -33,8 +34,8 @@ public class UserMapper {
             .build();
     }
 
-    public UserRegisterDto toUserRegisterDto(UserCreateDto userDto, String verificationCode) {
-        return new UserRegisterDto(
+    public UserRegisterResponseDto toUserRegisterDto(UserCreateDto userDto, String verificationCode) {
+        return new UserRegisterResponseDto(
             userDto.getFirstName(),
             userDto.getLastName(),
             userDto.getEmail(),
@@ -52,5 +53,17 @@ public class UserMapper {
             .lastName(userDto.getLastName())
             .dateOfBirth(userDto.getDateOfBirth())
             .build();
+    }
+
+    public UserCreateDto toUserCreateDto(VerificationCode verificationCodeEntity) {
+        return new UserCreateDto(
+            verificationCodeEntity.getEmail(),
+            verificationCodeEntity.getPassword(),
+            verificationCodeEntity.getAdmin(),
+            verificationCodeEntity.getFirstName(),
+            verificationCodeEntity.getLastName(),
+            verificationCodeEntity.getDateOfBirth(),
+            verificationCodeEntity.getBlocked()
+        );
     }
 }

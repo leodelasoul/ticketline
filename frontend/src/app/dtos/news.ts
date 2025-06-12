@@ -46,3 +46,14 @@ export interface NewsSearchDto {
   publishDateAfter?: string;
   expirationDateAfter?: string;
 }
+
+export interface NewsDetailDto {
+  id: number;
+  title: string;
+  summary: string;
+  article: string;
+  publishDate: string;
+  expirationDate: string;
+  eventId?: number;
+  image?: string;
+}

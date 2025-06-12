@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -61,7 +60,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Transactional
     @Query("UPDATE User u SET u.firstName = :firstName, u.lastName = :lastName, u.email = :email,"
         + " u.password = :password, u.admin = :admin, u.dateOfBirth = :dateOfBirth, u.blocked = :blocked WHERE u.id = :id")
-    void updateUser(@Param("id") Long id,
+    User updateUser(@Param("id") Long id,
                     @Param("firstName") String firstName,
                     @Param("lastName") String lastName,
                     @Param("email") String email,
@@ -149,5 +148,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
      */
     List<User> findByLastNameContainingIgnoreCase(String lastName);
 
+    @Modifying
+    @Transactional
+    @Query("UPDATE User u SET u.blocked = false WHERE u.admin = true")
+    int unblockAllAdmins();
+
+
+    /**
+     * selects a only user if the email matches a given one and is not the same user id.
+     *
+     * @return returns true if id is different, returns false if id is the same, if both cases have an existent email present.
+     */
+    @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END FROM User u WHERE u.email = :email AND u.id <> :id")
+    boolean existsByEmailAndIdNot(@Param("email") String email, @Param("id") Long id);
 
 }

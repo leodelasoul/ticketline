@@ -107,42 +107,47 @@
           <td>
             <div class="btn-group">
               <a
-                class="btn btn-sm responsive-info-button"
-                aria-label="Edit User"
-                [routerLink]="['/user/edit', user.id]"
+                class="btn btn-sm responsive-info-button d-flex flex-column align-items-center"
+                aria-label="User details"
+                [routerLink]="['/user/details', user.id]"
               >
-                <i class="bi bi-pencil">Edit</i>
+                <i class="bi bi-info-circle"></i>
+                <span>Details</span>
               </a>
-              @if (user.blocked === true) {
+              @if (user.blocked === true && !isSameUser(user)) {
                 <a
-                  class="btn btn-sm responsive-success-button"
+                  class="btn btn-sm responsive-success-button d-flex flex-column align-items-center"
                   aria-label="Unblock user"
                   data-bs-toggle="modal"
                   data-bs-target="#confirm-dialog"
                   (click)="selectedUser = user; whichConfirmativeMethod = ConfirmativeMethod.UNBLOCK"
                 >
-                  <i class="bi bi-check-lg">Unblock</i>
+                  <i class="bi bi-check-lg"></i>
+                  <span>Unblock</span>
                 </a>
               }
-              @if (user.blocked === false) {
+              @if (user.blocked === false && !isSameUser(user)) {
                 <a
-                  class="btn btn-sm responsive-warning-button"
+                  class="btn btn-sm responsive-warning-button d-flex flex-column align-items-center"
                   aria-label="Block user"
                   data-bs-toggle="modal"
                   data-bs-target="#confirm-dialog"
                   (click)="selectedUser = user; whichConfirmativeMethod = ConfirmativeMethod.BLOCK"
                 >
-                  <i class="bi bi-ban">Block</i>
+                  <i class="bi bi-ban"></i>
+                  <span>Block</span>
                 </a>
               }
+
               <button
-                class="btn btn-sm responsive-danger-button"
+                class="btn btn-sm responsive-danger-button d-flex flex-column align-items-center"
                 (click)="selectedUser = user; whichConfirmativeMethod = ConfirmativeMethod.DELETE"
                 data-bs-toggle="modal"
                 data-bs-target="#confirm-dialog"
                 aria-label="Delete User"
               >
-                <i class="bi bi-trash">Delete</i>
+                <i class="bi bi-trash"></i>
+                <span>Delete</span>
               </button>
             </div>
           </td>

@@ -3,7 +3,6 @@ package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
 import at.ac.tuwien.sepr.groupphase.backend.validators.UniqueStageRowColumnValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

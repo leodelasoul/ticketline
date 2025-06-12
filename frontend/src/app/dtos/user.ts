@@ -1,3 +1,5 @@
+import { E } from '@angular/animations/animation_player.d-D5d9jwCX';
+
 export interface User {
   id?: number;
   admin: boolean;
@@ -28,7 +30,7 @@ export interface UserCreateDto {
   dateOfBirth: string;
 }
 
-export interface UserRegisterDto {
+export interface UserRegisterResponseDto {
   email: string;
   firstName: string;
   lastName: string;
@@ -47,5 +49,5 @@ export interface UserDetailDto {
 }
 
 export interface UserUpdateDto extends UserDetailDto {
-  password: string;
+  password?: string;
 }

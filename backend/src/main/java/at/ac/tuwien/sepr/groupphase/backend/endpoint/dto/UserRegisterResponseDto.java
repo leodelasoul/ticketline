@@ -9,11 +9,10 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @Builder
-public class UserRegisterDto {
+public class UserRegisterResponseDto {
 
     private final String firstName;
     private final String lastName;
     private final String email;
     private final String verificationCode;
-
 }

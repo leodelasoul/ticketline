@@ -22,7 +22,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
@@ -35,12 +34,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private final SecurityProperties securityProperties;
     private final UserService userService;
 
-    private final List<String> excludeUrls = List.of(
-        "/api/v1/authentication",
-        "/api/v1/user/verificationCode",
-        "/health",
-        "/prepareShutdown"
-    );
+    private final List<String> excludeUrls = List.of("/api/v1/authentication", "/api/v1/user/verificationCode", "/health", "/prepareShutdown");
 
 
     public JwtAuthorizationFilter(SecurityProperties securityProperties, UserService userService) {
@@ -49,11 +43,10 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-        throws IOException, ServletException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws IOException, ServletException {
         String path = request.getRequestURI();
 
-        if (excludeUrls.contains(path)) {
+        if (shouldSkipFilter(path)) {
             chain.doFilter(request, response);
             return;
         }
@@ -77,6 +70,14 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
+    private boolean shouldSkipFilter(String path) {
+        if (excludeUrls.contains(path)) {
+            return true;
+        }
+
+        return path.equals("/") || path.equals("/index.html") || path.startsWith("/assets/") || path.startsWith("/static/") || path.matches(".*\\.(js|css|ico|png|jpg|jpeg|gif|svg|woff|woff2|ttf)$");
+    }
+
     private boolean isUserBlocked(String email) {
         try {
             User user = userService.findApplicationUserByEmail(email);
@@ -87,29 +88,23 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         }
     }
 
-    private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request)
-        throws JwtException, IllegalArgumentException {
+    private UsernamePasswordAuthenticationToken getAuthToken(HttpServletRequest request) throws JwtException, IllegalArgumentException {
         String token = request.getHeader(securityProperties.getAuthHeader());
         if (token == null || token.isEmpty()) {
             return null;
         }
 
-        if (! token.startsWith(securityProperties.getAuthTokenPrefix())) {
+        if (!token.startsWith(securityProperties.getAuthTokenPrefix())) {
             throw new IllegalArgumentException("Authorization header is malformed or missing");
         }
 
         byte[] signingKey = securityProperties.getJwtSecret().getBytes();
 
-        Claims claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(signingKey)).build()
-            .parseSignedClaims(token.replace(securityProperties.getAuthTokenPrefix(), ""))
-            .getPayload();
+        Claims claims = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(signingKey)).build().parseSignedClaims(token.replace(securityProperties.getAuthTokenPrefix(), "")).getPayload();
 
         String username = claims.getSubject();
 
-        List<SimpleGrantedAuthority> authorities = ((List<?>) claims
-            .get("rol")).stream()
-            .map(authority -> new SimpleGrantedAuthority((String) authority))
-            .toList();
+        List<SimpleGrantedAuthority> authorities = ((List<?>) claims.get("rol")).stream().map(authority -> new SimpleGrantedAuthority((String) authority)).toList();
 
         if (username == null || username.isEmpty()) {
             throw new IllegalArgumentException("Token contains no user");

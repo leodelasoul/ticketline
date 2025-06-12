@@ -17,7 +17,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -60,6 +59,10 @@ public class News {
     @Column(columnDefinition = "BLOB")
     @EqualsAndHashCode.Exclude
     private byte[] image;
+
+    @Column(length = MAX_NEWS_ARTICLE_LENGTH)
+    @EqualsAndHashCode.Exclude
+    private String mimeType;
 
     @ManyToOne
     @JoinColumn(name = "event_id", referencedColumnName = "id")
