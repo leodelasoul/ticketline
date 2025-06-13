@@ -19,6 +19,7 @@ import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.com
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
 import { OrderComponent } from './components/order/order.component';
 import { CheckoutComponent } from './components/checkout/checkout.component';
+import { SeatingPlanComponent } from './components/stage/seating-plan/seating-plan.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -76,6 +77,8 @@ const routes: Routes = [
     component: VenueEditComponent,
     canActivate: [AuthGuard, AdminGuard],
   },
+  // id has to be performanceID
+  { path: 'performance/:id/stage', component: SeatingPlanComponent },
 ];
 
 @NgModule({
