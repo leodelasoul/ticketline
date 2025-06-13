@@ -4,7 +4,6 @@
 //@import 'ngx-toastr/toastr';
 @import 'ngx-toastr/toastr-bs5-alert';
 
-
 .btn-success {
   background-color: $success !important;
   border-color: $success !important;
@@ -87,7 +86,8 @@
   opacity: 0.7;
 }
 
-.btn, .nav-link {
+.btn,
+.nav-link {
   transition: opacity 0.7s ease;
 }
 

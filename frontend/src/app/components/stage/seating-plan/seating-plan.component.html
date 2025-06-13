@@ -1,0 +1,115 @@
+<div class="seating-plan-container">
+  <div *ngIf="loading" class="loading-indicator">
+    <p>Loading stage data...</p>
+  </div>
+
+  <div *ngIf="error" class="error-message">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="stage && !loading && !error">
+    <h2>{{ stage.name }}</h2>
+
+    <div class="seat-legend mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Seat Legend</h5>
+          <div class="d-flex flex-wrap">
+            <div class="legend-item me-4">
+              <div class="seat-sample available"></div>
+              <span>Available</span>
+            </div>
+            <div class="legend-item me-4">
+              <div class="seat-sample unavailable"></div>
+              <span>Unavailable</span>
+            </div>
+            <div class="legend-item">
+              <div class="seat-sample selected"></div>
+              <span>Selected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-indicator">
+      <div class="stage-label">STAGE</div>
+    </div>
+
+    <div class="sectors-container">
+      <!-- display sectors vertically one below another -->
+      <div
+        class="sector"
+        *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId"
+        [style.width.px]="getMaxSectorWidth()"
+      >
+        <h3>{{ findSector(sectorEntry.key)?.name }}</h3>
+
+        <!-- standing only sector card -->
+        <div
+          *ngIf="isStandingOnlySector(sectorEntry.key)"
+          class="standing-only-sector"
+          [style.width.px]="getMaxSectorWidth() - 30"
+        >
+          <div class="card standing-info-card">
+            <div class="card-body d-flex flex-column align-items-center">
+              <i class="bi bi-person-standing"></i>
+              <h5 class="card-title">Standing Area</h5>
+              <p class="card-text standing-count">
+                {{ getStandingSpotCount(sectorEntry.key) }} standing spots available
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!isStandingOnlySector(sectorEntry.key)" class="sector-grid">
+          <!-- for each row in the sector, only if it has seats -->
+          <div
+            class="row"
+            *ngFor="let row of sectorEntry.value.grid; let rowIndex = index; trackBy: trackByRowIndex"
+            [hidden]="!hasSeatsInRow(row)"
+          >
+            <div class="row-number">{{ rowIndex }}</div>
+
+            <!-- for each seat or empty space in the row -->
+            <div class="seat-container" *ngFor="let seat of getCompactRow(row); let colIndex = index">
+              <div
+                *ngIf="seat"
+                [ngClass]="getSeatClass(seat)"
+                class="seat-with-tooltip"
+                (click)="toggleSeatSelection(seat)"
+              >
+                <span *ngIf="seat.type === SeatType.SEATING">
+                  <i class="bi bi-thunderbolt"></i>
+                </span>
+                <span *ngIf="seat.type === SeatType.STANDING">
+                  <i class="bi bi-person"></i>
+                </span>
+                <div class="tooltip-text">
+                  Seat: {{ seat.number }}, Row: {{ seat.row }}
+                  <span *ngIf="seat.reservationStatus !== null && seat.reservationStatus !== undefined">
+                    (Unavailable)
+                  </span>
+                </div>
+              </div>
+              <div *ngIf="!seat" class="empty-space"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- action buttons for selected seats -->
+    <div *ngIf="hasSelectedSeats()" class="selected-seats-actions mt-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Selected Seats: {{ selectedSeats.length }}</h5>
+          <div class="d-flex justify-content-center mt-3">
+            <button class="btn btn-primary me-3" (click)="reserveSeats()">Reserve Seats</button>
+            <button class="btn btn-success" (click)="purchaseSeats()">Purchase Seats</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
