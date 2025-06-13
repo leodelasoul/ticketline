@@ -29,6 +29,7 @@ public class ReservationGroupDto {
     private EventType eventType;
     private LocalDateTime startTime;
     private List<SeatWithReservationIdDto> seats;
+    private Long performanceId;
 
 
 

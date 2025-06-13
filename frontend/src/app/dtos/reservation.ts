@@ -13,4 +13,5 @@ export interface ReservationGroupDto {
   eventType: string;
   startTime: string;
   seats: SeatWithReservationIdDto[];
+  performanceId: number;
 }

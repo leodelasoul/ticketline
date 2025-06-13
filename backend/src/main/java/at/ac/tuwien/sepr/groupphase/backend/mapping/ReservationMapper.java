@@ -55,6 +55,7 @@ public class ReservationMapper {
             .venue(venueDto)
             .startTime(perf.getStartTime())
             .seats(seats)
+            .performanceId(perf.getId())
             .build();
     }
 }
