@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +62,8 @@ public class ReservationDataGenerator {
                         .number((long) counter)
                         .status(ReservationStatus.values()[j % selector])
                         .user(userRepository.getReferenceById((j / 2) + 1L))
-                        .performance(performanceRepository.getReferenceById(i + 1L));
+                        .performance(performanceRepository.getReferenceById(i + 1L))
+                        .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15).plusDays(j));
                     if (i < 30) {
                         reservationBuild.seat(seatRepository.getReferenceById((100 * i + j * 3 / 2) + 1L));
                     } else if (i < 45) {

@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -31,9 +32,7 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LEN
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode
-@Table(name = "reservations", uniqueConstraints = {
-    @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})
-})
+@Table(name = "reservations")
 public class Reservation {
 
     @Id
@@ -43,6 +42,9 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = MAX_ENUM_LENGTH)
     private ReservationStatus status;
+
+    @Column(nullable = false, name = "date")
+    private LocalDateTime date;
 
     //Links all reservation reserved together in one "flow"
     //@Floo will say more about it.
