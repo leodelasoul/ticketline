@@ -2,7 +2,10 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import java.util.List;
+
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 /**
@@ -46,6 +49,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
      *
      * @return highest InvoiceNumber
      */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT MAX(invoiceNumber) FROM Invoice")
     Long findMaxInvoiceNumber();
 

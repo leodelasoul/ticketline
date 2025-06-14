@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -37,9 +38,24 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
     Price save(Price price);
 
     @Query("""
-    SELECT p FROM Price p
-        WHERE p.sector.id in :sectorIds
-            AND p.performance.id in :performanceId
+        SELECT p FROM Price p
+            WHERE p.sector.id in :sectorIds
+                AND p.performance.id in :performanceId
         """)
     List<Price> findBySectorIdAndPerformanceID(@Param("sectorIds") List<Long> sectorId, @Param("performanceId") Long performanceID);
+
+    @Query("""
+            SELECT s.id, p.price
+            FROM Seat s
+            JOIN s.sector sec
+            JOIN Price p ON p.sector = sec
+            WHERE s.id IN :seatIds
+              AND p.performance.id = :performanceId
+        """)
+    List<Object[]> findSeatIdAndPriceBySeatIdsAndPerformance(
+        @Param("seatIds") List<Long> seatIds,
+        @Param("performanceId") Long performanceId
+    );
+
+
 }

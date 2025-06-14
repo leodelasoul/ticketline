@@ -5,4 +5,5 @@ export interface SeatWithReservationIdDto {
   seatType: string;
   sectorName: string;
   reservationId: number;
+  price: number;
 }

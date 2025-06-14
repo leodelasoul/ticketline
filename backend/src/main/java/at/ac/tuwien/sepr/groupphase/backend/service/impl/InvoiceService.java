@@ -29,6 +29,7 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 @Service
@@ -69,6 +70,7 @@ public class InvoiceService implements IInvoiceService {
         return generateInvoice(orderId, true);
     }
 
+    @Transactional
     @Override
     public InvoiceDetailDto createInvoice(Long orderId) {
         Invoice invoice = Invoice.builder()

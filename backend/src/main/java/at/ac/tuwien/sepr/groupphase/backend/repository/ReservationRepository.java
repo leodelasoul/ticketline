@@ -5,7 +5,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDateTime;
 import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -205,6 +208,18 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("email") String email,
         @Param("numbers") List<Long> numbers
     );
+
+    @Modifying
+    @Transactional
+    @Query("""
+            DELETE FROM Reservation r
+            WHERE r.status = 'PICKUP'
+              AND r.performance.id IN (
+                  SELECT p.id FROM Performance p
+                  WHERE p.startTime < :cutoff
+              )
+        """)
+    int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
 
 
 }

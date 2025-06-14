@@ -207,4 +207,12 @@ export class OrderComponent implements OnInit {
       state: { reservationGroup: reservation },
     });
   }
+
+  public calculateTotalPrice(reservation: ReservationGroupDto): number {
+    let total = 0.0;
+    for (const seat of reservation.seats) {
+      total += seat.price;
+    }
+    return total;
+  }
 }

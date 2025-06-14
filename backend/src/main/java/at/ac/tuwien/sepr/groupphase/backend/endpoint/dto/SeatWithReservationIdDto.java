@@ -36,5 +36,7 @@ public class SeatWithReservationIdDto {
     @NotNull(message = "Event id cant be null")
     private Long reservationId;
 
+    private Float price;
+
 
 }

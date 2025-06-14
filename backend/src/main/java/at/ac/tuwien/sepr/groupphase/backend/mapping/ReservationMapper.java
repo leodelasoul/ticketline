@@ -24,7 +24,7 @@ public class ReservationMapper {
      * Map a group of Reservation entities that all share the same reservation number
      * into one ReservationGroupDto, collecting all the seats.
      */
-    public ReservationGroupDto toReservationGroupDto(List<Reservation> group) {
+    public ReservationGroupDto toReservationGroupDto(List<Reservation> group, Map<Long, Float> priceMap) {
         if (group == null || group.isEmpty()) {
             return null;
         }
@@ -39,7 +39,8 @@ public class ReservationMapper {
         List<SeatWithReservationIdDto> seats = group.stream()
             .map(r -> seatMapper.seatWithReservationIdDto(
                 r.getSeat(),
-                r.getId()
+                r.getId(),
+                priceMap.get(r.getSeat().getId())
             ))
             .collect(Collectors.toList());
 
