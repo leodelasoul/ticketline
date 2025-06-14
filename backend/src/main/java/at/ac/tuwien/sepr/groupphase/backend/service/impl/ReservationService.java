@@ -53,14 +53,18 @@ public class ReservationService implements IReservationService {
 
         List<Reservation> reservations = reservationRepository.findAllByUserEmailAndReservationNumber(email, numbers);
 
+
         List<ReservationGroupDto> reservationGroupDtos = reservations.stream()
-            .collect(Collectors.groupingBy(
-                r -> r.getOrder() != null ? r.getOrder().getId() : r.getNumber(),
-                Collectors.toList()
+            .collect(Collectors.groupingBy(Reservation::getNumber, Collectors.toList()
             ))
             .values().stream()
+            .sorted(Comparator.comparing(
+                group -> group.stream()
+                    .map(Reservation::getDate)
+                    .max(Comparator.naturalOrder())
+                    .orElse(null)
+            ))
             .map(reservationMapper::toReservationGroupDto)
-            .sorted(Comparator.comparing(ReservationGroupDto::getReservationNumber))
             .toList();
 
         return new PageImpl<>(reservationGroupDtos, pageable, pageOfReservationNumbers.getTotalElements());

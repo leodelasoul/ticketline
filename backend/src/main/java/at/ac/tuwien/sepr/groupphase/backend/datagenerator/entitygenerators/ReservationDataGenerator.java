@@ -66,7 +66,7 @@ public class ReservationDataGenerator {
                             .status(ReservationStatus.values()[(j / multiplier)])
                             .user(userRepository.findUserById((i / 3L) + 1))
                             .performance(performanceRepository.findPerformanceById((long) (i + 1)))
-                            .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15).plusDays(j));
+                            .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15).minusHours(j).minusWeeks(i));
                         if (ReservationStatus.values()[j / multiplier] == ReservationStatus.PICKUP) {
                             reservationBuild.order(null);
                         } else if (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT) {

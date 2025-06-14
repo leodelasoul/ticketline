@@ -7,6 +7,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Component
@@ -29,10 +30,10 @@ public class ReservationMapper {
             return null;
         }
 
-
         Reservation first = group.get(0);
         var perf  = first.getPerformance();
         var event = perf.getEvent();
+
 
         VenueDetailDto venueDto = venueMapper.venueToVenueDto(event.getVenue());
 
@@ -55,6 +56,7 @@ public class ReservationMapper {
             .venue(venueDto)
             .startTime(perf.getStartTime())
             .seats(seats)
+            .reservationTimeStamp(first.getDate())
             .build();
     }
 }

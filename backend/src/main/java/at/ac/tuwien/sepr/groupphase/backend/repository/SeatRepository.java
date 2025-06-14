@@ -41,4 +41,7 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
      * @return Seat with given row, column numbers, and stage id
      */
     Seat findSeatByStageIdAndRowNumberAndColumnNumber(Long stageId, Integer rowNumber, Integer columnNumber);
+
+
+
 }
