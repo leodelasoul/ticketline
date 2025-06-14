@@ -22,10 +22,9 @@ public class OrderEndpointTest extends BaseIntegrationTest {
 
     @Test
     @Transactional
-    @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
+    @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname0@test.com")
     void userCancelsOwnOrderReturnsNoContent() throws Exception {
-        long id = userRepository.findUserByEmail("AdminLastname1@test.com").getId();
-        mockMvc.perform(delete("/api/v1/order/" + id ))
+        mockMvc.perform(delete("/api/v1/order/1"))
             .andExpect(status().isNoContent());
     }
 

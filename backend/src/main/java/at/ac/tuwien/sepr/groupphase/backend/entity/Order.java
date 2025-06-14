@@ -18,6 +18,9 @@ import lombok.Setter;
 import java.util.List;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_PASSWORD_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
 
 /**
@@ -36,6 +39,15 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = MAX_EMAIL_LENGTH)
+    private String email;
+
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
+    private String firstName;
+
+    @Column(nullable = false, length = MAX_NAME_LENGTH)
+    private String lastName;
 
     @Column(nullable = false, length = MAX_ADDRESS_LENGTH)
     private String street;
