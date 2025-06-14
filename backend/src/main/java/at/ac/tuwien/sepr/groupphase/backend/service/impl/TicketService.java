@@ -135,7 +135,7 @@ public class TicketService implements ITicketService {
             cs.beginText();
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
             cs.newLineAtOffset(margin, y - 45);
-            cs.showText(reservation.getUser().getFirstName() + " " + reservation.getUser().getLastName());
+            cs.showText(reservation.getOrder().getFirstName() + " " + reservation.getOrder().getLastName());
             cs.endText();
 
             InvoiceDetailDto invoice = invoiceService.getProperInvoice(reservation.getOrder().getId(), false);
@@ -152,7 +152,7 @@ public class TicketService implements ITicketService {
             cs.newLineAtOffset(0, - 15);
             cs.showText("Payment: Karte");
             cs.newLineAtOffset(0, - 15);
-            cs.showText("Email: " + reservation.getUser().getEmail());
+            cs.showText("Email: " + reservation.getOrder().getEmail());
             cs.endText();
 
             //QR Codes and BarCodes
@@ -327,7 +327,7 @@ public class TicketService implements ITicketService {
     }
 
     private byte[] generateQRCode(Reservation reservation) {
-        String qrCodeInfo = "Client: " + reservation.getUser().getFirstName() + " " + reservation.getUser().getLastName() + "\n"
+        String qrCodeInfo = "Client: " + reservation.getOrder().getFirstName() + " " + reservation.getOrder().getLastName() + "\n"
             + "Performance: " + reservation.getPerformance().getArtist().getName() + "\n"
             + "Date: " + reservation.getPerformance().getStartTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) + "\n"
             + "Stage: " + reservation.getPerformance().getStage().getName() + "\n"
