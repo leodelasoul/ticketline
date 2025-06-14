@@ -1,5 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -7,9 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 public class OrderEndpointTest extends BaseIntegrationTest {

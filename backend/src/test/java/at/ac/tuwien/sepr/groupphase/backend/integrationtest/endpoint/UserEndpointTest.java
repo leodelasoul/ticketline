@@ -1,28 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
-import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.UserDataGenerator;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
-import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.util.UUID;
-
 import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
@@ -34,6 +11,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.UserDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 @Order(6)
 @Transactional
@@ -160,7 +159,7 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = "USER", username = "test@test.at")
     @Tag("needsSetupDb")
     void getOtherUserDetailsByEmailReturnsForbidden() throws Exception {
-        mockMvc.perform(get(BASE_URL + "find").param("email","testmail@gmail.com")).andExpect(status().isForbidden());
+        mockMvc.perform(get(BASE_URL + "find").param("email", "testmail@gmail.com")).andExpect(status().isForbidden());
     }
 
 
@@ -221,9 +220,9 @@ public class UserEndpointTest extends BaseIntegrationTest {
         userUpdateDto.setId(1L);
         userUpdateDto.setEmail("AdminLastname1@test.com");
         mockMvc.perform(put(BASE_URL + "/1")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
-        .andExpect(status().isBadRequest());
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isBadRequest());
 
     }
 

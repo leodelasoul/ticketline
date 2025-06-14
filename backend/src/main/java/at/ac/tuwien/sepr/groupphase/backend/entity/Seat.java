@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
+
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -15,6 +17,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.HashSet;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -22,11 +26,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
-
-import java.util.HashSet;
-import java.util.Set;
-
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
 
 /**
  * Represents Seat entity in persistent data store.

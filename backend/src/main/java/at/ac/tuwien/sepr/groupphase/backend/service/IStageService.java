@@ -41,7 +41,7 @@ public interface IStageService {
      * @throws NotFoundException if the stage with the given ID does not exist
      */
     StageWithSectorsAndSeatsDto getStageWithSectorsAndSeats(Long id);
-    
+
     /**
      * Get the stage associated with a performance, including all sectors and seats with their reservation status.
      *

@@ -12,12 +12,10 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -78,17 +76,17 @@ public class SeenNewsService implements ISeenNewsService {
         }
 
         return seenNewsRepository.findByUserOrderByNews_ExpirationDateDesc(user)
-          .stream()
-          .filter(s -> s.getUser().getId().equals(user.getId()))
-          .map(SeenNews::getNews)
-          .map(news -> {
-              NewsDetailDto dto = newsMapper.toNewsDetailDto(news);
-              if (news.getImage() != null) {
-                  dto.setImage("/api/v1/news/image/" + news.getId());
-              }
-              return dto;
-          })
-        .collect(Collectors.toList());
+            .stream()
+            .filter(s -> s.getUser().getId().equals(user.getId()))
+            .map(SeenNews::getNews)
+            .map(news -> {
+                NewsDetailDto dto = newsMapper.toNewsDetailDto(news);
+                if (news.getImage() != null) {
+                    dto.setImage("/api/v1/news/image/" + news.getId());
+                }
+                return dto;
+            })
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -98,9 +96,9 @@ public class SeenNewsService implements ISeenNewsService {
             .orElseThrow(() -> new NotFoundException("News not found"));
 
         return ImageDto.builder()
-        .image(news.getImage())
-        .mimeType(news.getMimeType() != null ? news.getMimeType() : "image/jpeg")
-        .build();
+            .image(news.getImage())
+            .mimeType(news.getMimeType() != null ? news.getMimeType() : "image/jpeg")
+            .build();
     }
 }
 

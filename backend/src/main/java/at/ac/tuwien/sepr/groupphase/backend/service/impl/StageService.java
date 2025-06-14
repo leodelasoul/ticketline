@@ -23,7 +23,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -43,7 +42,7 @@ public class StageService implements IStageService {
     @Override
     public List<StageDetailDto> getStagesByVenueId(Long venueId) throws NotFoundException {
         LOGGER.debug("Find stages for venue with id {}", venueId);
-        if (!venueRepository.existsById(venueId)) {
+        if (! venueRepository.existsById(venueId)) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueId));
         }
         List<Stage> stages = stageRepository.findAllByVenueId(venueId);
@@ -74,16 +73,16 @@ public class StageService implements IStageService {
         LOGGER.debug("Querying repository for stage with ID {}", id);
         Optional<Stage> stageOptional = stageRepository.findStageWithSectorsAndSeatsById(id);
         LOGGER.debug("Repository query result for stage ID {}: {}", id, stageOptional.isPresent() ? "found" : "not found");
-        
+
         Stage stage = stageOptional
             .orElseThrow(() -> {
                 LOGGER.error("Stage with ID {} not found", id);
                 return new NotFoundException(String.format("Could not find stage with ID %d", id));
             });
-        
-        LOGGER.debug("Stage found with ID {}, name: {}, seats count: {}", 
+
+        LOGGER.debug("Stage found with ID {}, name: {}, seats count: {}",
             id, stage.getName(), stage.getSeats() != null ? stage.getSeats().size() : 0);
-        
+
         StageWithSectorsAndSeatsDto result = stageMapper.stageToStageWithSectorsAndSeatsDto(stage);
         LOGGER.debug("Mapped stage to DTO: {}", result);
         return result;
@@ -93,22 +92,22 @@ public class StageService implements IStageService {
     @Transactional(readOnly = true)
     public StageWithSectorsAndSeatsStatusDto getStageWithSeatsStatusByPerformance(Long performanceId) {
         LOGGER.debug("Getting stage including sectors, seats and reservation status for performance {}", performanceId);
-        
+
         // Fetch all data in a single query
         Stage stage = stageRepository.findStageWithSeatsAndReservationsByPerformanceId(performanceId)
             .orElseThrow(() -> new NotFoundException(
                 String.format("Could not find stage for performance with ID %d", performanceId)));
-        
+
         // Create a map of seat ID to reservation status for lookup
         Map<Long, ReservationStatus> seatReservationMap = new HashMap<>();
-        
+
         // Process all seats to get reservation information
         if (stage.getSeats() != null) {
             for (Seat seat : stage.getSeats()) {
                 if (seat.getReservations() != null) {
                     for (Reservation reservation : seat.getReservations()) {
                         // Only consider reservations for the requested performance and not cancelled
-                        if (reservation.getPerformance().getId().equals(performanceId) 
+                        if (reservation.getPerformance().getId().equals(performanceId)
                             && reservation.getStatus() != ReservationStatus.CANCELLED) {
                             seatReservationMap.put(seat.getId(), reservation.getStatus());
                             break;
@@ -117,23 +116,23 @@ public class StageService implements IStageService {
                 }
             }
         }
-        
+
         // Build the DTO
         StageWithSectorsAndSeatsStatusDto stageDto = new StageWithSectorsAndSeatsStatusDto();
         stageDto.setId(stage.getId());
         stageDto.setName(stage.getName());
-        
+
         // Group seats by sector
         Map<Long, List<Seat>> seatsBySector = new HashMap<>();
         Map<Long, String> sectorNames = new HashMap<>();
         Map<Long, Float> sectorPrices = new HashMap<>();
-        
+
         if (stage.getSeats() != null) {
             for (Seat seat : stage.getSeats()) {
                 Sector sector = seat.getSector();
                 seatsBySector.computeIfAbsent(sector.getId(), k -> new ArrayList<>()).add(seat);
                 sectorNames.putIfAbsent(sector.getId(), sector.getName());
-                
+
                 // Find price for this sector and performance
                 if (sector.getPrices() != null) {
                     for (Price price : sector.getPrices()) {
@@ -145,43 +144,43 @@ public class StageService implements IStageService {
                 }
             }
         }
-        
+
         // Create sector DTOs
         List<StageWithSectorsAndSeatsStatusDto.SectorWithSeatsStatusDto> sectorDtos = new ArrayList<>();
-        
+
         for (Map.Entry<Long, List<Seat>> entry : seatsBySector.entrySet()) {
             Long sectorId = entry.getKey();
             final List<Seat> seats = entry.getValue();
-            
-            StageWithSectorsAndSeatsStatusDto.SectorWithSeatsStatusDto sectorDto = 
+
+            StageWithSectorsAndSeatsStatusDto.SectorWithSeatsStatusDto sectorDto =
                 new StageWithSectorsAndSeatsStatusDto.SectorWithSeatsStatusDto();
             sectorDto.setId(sectorId);
             sectorDto.setName(sectorNames.get(sectorId));
             sectorDto.setPrice(sectorPrices.get(sectorId));
-            
+
             List<StageWithSectorsAndSeatsStatusDto.SeatWithStatusDto> seatDtos = new ArrayList<>();
-            
+
             for (Seat seat : seats) {
-                StageWithSectorsAndSeatsStatusDto.SeatWithStatusDto seatDto = 
+                StageWithSectorsAndSeatsStatusDto.SeatWithStatusDto seatDto =
                     new StageWithSectorsAndSeatsStatusDto.SeatWithStatusDto();
                 seatDto.setId(seat.getId());
                 seatDto.setRow(seat.getRowNumber());
                 seatDto.setNumber(seat.getColumnNumber());
                 seatDto.setType(seat.getType());
                 seatDto.setPerformanceId(performanceId);
-                
+
                 // Set reservation status if seat is reserved
                 seatDto.setReservationStatus(seatReservationMap.get(seat.getId()));
-                
+
                 seatDtos.add(seatDto);
             }
-            
+
             sectorDto.setSeats(seatDtos);
             sectorDtos.add(sectorDto);
         }
-        
+
         stageDto.setSectors(sectorDtos);
-        
+
         return stageDto;
     }
 }
