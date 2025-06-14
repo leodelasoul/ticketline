@@ -12,18 +12,18 @@ public interface ISeenNewsService {
     Set<Long> getSeenNewsIds(String email);
 
     /**
-    * Retrieves a list of news articles that have already been seen by the user.
-    *
-    * @param email the email address of the user
-    * @return a list of {@link NewsDetailDto} representing the seen news articles
-    */
+     * Retrieves a list of news articles that have already been seen by the user.
+     *
+     * @param email the email address of the user
+     * @return a list of {@link NewsDetailDto} representing the seen news articles
+     */
     List<NewsDetailDto> getSeenNews(String email);
 
     /**
-    * Retrieves the image associated with a specific news item.
-    *
-    * @param newsId the ID of the news item
-    * @return an {@link ImageDto} containing the image byte array and MIME type
-    */
+     * Retrieves the image associated with a specific news item.
+     *
+     * @param newsId the ID of the news item
+     * @return an {@link ImageDto} containing the image byte array and MIME type
+     */
     ImageDto getImageByNewsId(Long newsId);
 }

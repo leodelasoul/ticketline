@@ -4,6 +4,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -14,8 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/stage")
@@ -55,7 +55,7 @@ public class StageEndpoint {
         StageDetailDto stageDetailDto = stageService.getStageById(id);
         return ResponseEntity.ok(stageDetailDto);
     }
-    
+
     /**
      * Get a specific stage by ID with all its sectors and seats if authorized as admin.
      *
@@ -83,10 +83,10 @@ public class StageEndpoint {
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     @GetMapping("/with-seats-status")
     public ResponseEntity<StageWithSectorsAndSeatsStatusDto> getStageWithSeatsStatusByPerformance(
-            @RequestParam("performanceId") Long performanceId) {
+        @RequestParam("performanceId") Long performanceId) {
         LOGGER.info("GET /api/v1/stage/with-seats-status?performanceId={}", performanceId);
-        LOGGER.debug("Attempting to retrieve stage including sectors, seats and reservation status for performance {}", 
-                performanceId);
+        LOGGER.debug("Attempting to retrieve stage including sectors, seats and reservation status for performance {}",
+            performanceId);
         StageWithSectorsAndSeatsStatusDto stageWithSeatsStatus = stageService.getStageWithSeatsStatusByPerformance(performanceId);
         LOGGER.debug("Successfully retrieved stage with seat status for performance {}", performanceId);
         return ResponseEntity.ok(stageWithSeatsStatus);

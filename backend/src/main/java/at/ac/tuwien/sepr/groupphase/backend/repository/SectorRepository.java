@@ -1,12 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
-
-import java.util.List;
 
 /**
  * Repository for Sector entity.
@@ -38,7 +37,7 @@ public interface SectorRepository extends JpaRepository<Sector, Long> {
     @Override
     @NonNull
     <S extends Sector> S save(@NonNull S sector);
-    
+
     /**
      * Finds all sectors with a specific stage through seats, eagerly loading the seats.
      * Because there's no direct relationship between Stage and Sector,

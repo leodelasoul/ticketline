@@ -1,20 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.customvalidatorstest;
 
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import java.util.Set;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @Order(14)
 public class UniqueEmailValidationTest extends BaseIntegrationTest {
@@ -30,6 +26,7 @@ public class UniqueEmailValidationTest extends BaseIntegrationTest {
         Set<ConstraintViolation<UserUpdateDto>> violations = validator.validate(updateUser);
         assertThat(violations).hasSize(0);
     }
+
     @Test
     void validateWithDuplicatedEmail() {
         UserUpdateDto updateUser = new UserUpdateDto();

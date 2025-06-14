@@ -35,7 +35,4 @@ public class SeatWithReservationIdDto {
     private Long reservationId;
 
 
-
-
-
 }

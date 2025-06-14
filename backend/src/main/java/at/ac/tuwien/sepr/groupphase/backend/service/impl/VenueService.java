@@ -6,12 +6,12 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @Service
 public class VenueService implements IVenueService {
@@ -50,7 +50,7 @@ public class VenueService implements IVenueService {
     public VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException {
         LOGGER.debug("Update venue {}", venueDetailDto);
 
-        if (!venueRepository.existsById(venueDetailDto.getId())) {
+        if (! venueRepository.existsById(venueDetailDto.getId())) {
             throw new NotFoundException(String.format("Could not find venue with id %d", venueDetailDto.getId()));
         }
 
