@@ -11,6 +11,7 @@ import { TicketService } from '../../services/ticket.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { OrderService } from '../../services/order.service';
 import { forEach } from 'lodash';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-order',
@@ -47,7 +48,8 @@ export class OrderComponent implements OnInit {
     private orderService: OrderService,
     private authService: AuthService,
     private toastr: ToastrService,
-    private errorFormatter: ErrorFormatterService
+    private errorFormatter: ErrorFormatterService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -198,6 +200,11 @@ export class OrderComponent implements OnInit {
       error: error => {
         this.toastr.error(this.errorFormatter.format(error), 'Error Refunding Order');
       },
+    });
+  }
+  public goToCheckoutWithBoughtTicket(reservation: ReservationGroupDto) {
+    this.router.navigate(['/checkout'], {
+      state: { reservationGroup: reservation },
     });
   }
 }

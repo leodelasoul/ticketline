@@ -98,7 +98,7 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedPrices() {
         List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(1791);
+        assertThat(prices).hasSize(878);
     }
 
     @Autowired

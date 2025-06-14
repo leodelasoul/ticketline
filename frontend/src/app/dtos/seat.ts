@@ -1,4 +1,5 @@
 export interface SeatWithReservationIdDto {
+  seatId: number;
   columnNumber: number;
   rowNumber: number;
   seatType: string;

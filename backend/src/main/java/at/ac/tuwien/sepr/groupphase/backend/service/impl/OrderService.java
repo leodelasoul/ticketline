@@ -1,14 +1,16 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateOrderDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IOrderService;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
 public class OrderService implements IOrderService {
@@ -39,5 +41,10 @@ public class OrderService implements IOrderService {
             }
         }
         return false;
+    }
+
+    @Override
+  public CheckoutDto createOrder(CreateOrderDto createOrderDto) {
+        return null;
     }
 }

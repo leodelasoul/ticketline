@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_GENRE_LENGTH;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -12,16 +14,14 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_GENRE_LENGTH;
 
 /**
  * Represents Performance entity in persistent data store.

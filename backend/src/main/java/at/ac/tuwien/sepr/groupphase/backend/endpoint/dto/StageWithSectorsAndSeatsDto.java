@@ -14,27 +14,26 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class StageWithSectorsAndSeatsDto {
-    
+
     private Long id;
-    
+
     @NotBlank(message = "Name must not be blank")
     @Size(max = MAX_NAME_LENGTH, message = "Name must not be longer than " + MAX_NAME_LENGTH + " characters")
     private String name;
-    
+
     @NotNull(message = "Venue ID must not be null")
     private Long venueId;
-    
+
     private String venueName;
-    
+
     private List<SectorWithSeatsDto> sectors;
-    
+
     @Getter
     @Setter
     @NoArgsConstructor
@@ -42,14 +41,14 @@ public class StageWithSectorsAndSeatsDto {
     @Builder
     public static class SectorWithSeatsDto {
         private Long id;
-        
+
         @NotBlank(message = "Name must not be blank")
         @Size(max = MAX_NAME_LENGTH, message = "Name must not be longer than " + MAX_NAME_LENGTH + " characters")
         private String name;
-        
+
         private List<SeatDto> seats;
     }
-    
+
     @Getter
     @Setter
     @NoArgsConstructor

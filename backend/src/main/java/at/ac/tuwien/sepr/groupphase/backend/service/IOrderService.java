@@ -1,5 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateOrderDto;
+
 public interface IOrderService {
 
     /**
@@ -17,4 +20,6 @@ public interface IOrderService {
      * @return True when caller is owner of Order.
      */
     boolean verifyCaller(String email, Long orderId);
+
+    CheckoutDto createOrder(CreateOrderDto createOrderDto);
 }
