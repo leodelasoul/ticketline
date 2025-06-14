@@ -14,6 +14,7 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
 
@@ -47,21 +48,12 @@ public class CheckoutDto {
     @Pattern(regexp = "\\d{7,20}", message = "Invalid phone number format")
     private Long phoneNumber;
 
-    @NotBlank(message = "Card Owner Name cannot be empty")
-    private String cardOwnerName;
+    @NotNull(message = "The reservationGroupDto cannot be null")
+    private ReservationGroupDto reservationGroup;
 
-    @Email(message = "Card owner email should be valid")
-    private String cardOwnerEmail;
+    @NotNull(message = "Address cannot be null")
+    @Size(max = MAX_ADDRESS_LENGTH, message = "Address cannot exceed " + MAX_ADDRESS_LENGTH + " characters")
+    private String address;
 
-    @NotBlank(message = "Card number cannot be empty")
-    @Pattern(regexp = "\\d{16}", message = "Invalid card number")
-    private Long cardNumber;
 
-    @NotNull(message = "Date of birth cannot be null")
-    @Past(message = "Date of birth must be in the past")
-    private LocalDate dateOfBirth;
-
-    @Pattern(regexp = "\\d{3}")
-    @NotBlank(message = "The CVC number cannot be blank")
-    private Long cvcNumber;
 }

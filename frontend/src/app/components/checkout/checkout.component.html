@@ -1,5 +1,38 @@
-<div class="container py-5">
-  <h2 class="text-center fw-bold mb-5">Checkout</h2>
+<div class="container">
+  <h2 class="text-center fw-bold">Checkout</h2>
+  <div class="p-3">
+    <div *ngIf="seatPriceArray.length > 0" class="mb-3">
+      <div *ngIf="checkoutData.reservationGroup?.eventName" class="text-center mb-2">
+        <h5 class="fw-semibold text-primary-emphasis" style="letter-spacing: 0.5px">
+          Tickets for "{{ checkoutData.reservationGroup.eventName }}"
+        </h5>
+      </div>
+      <ul class="list-group shadow-sm rounded-3">
+        <li
+          *ngFor="let entry of seatPriceArray"
+          class="list-group-item d-flex justify-content-between align-items-center px-3 py-2"
+          style="font-size: 0.96rem"
+        >
+          <span>
+            <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
+            Row:
+            <span class="fw-medium m-1">{{ entry.row }},</span>
+            Column:
+            <span class="fw-medium m-1">{{ entry.col }},</span>
+            Sector:
+            <span class="fw-medium m-1">{{ entry.sector }}</span>
+          </span>
+          <span class="badge bg-primary rounded-pill px-2 py-1" style="font-size: 0.93rem">
+            {{ entry.price | number: '1.2-2' }} €
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div class="text-end mt-1">
+      <span class="fw-bold" style="font-size: 1rem">Total:</span>
+      <span class="fw-semibold" style="font-size: 1rem">{{ totalSeatPrice | number: '1.2-2' }} €</span>
+    </div>
+  </div>
   <div class="row g-4">
     <div class="col-md-6">
       <div class="card p-4 shadow-sm">
@@ -7,10 +40,11 @@
         <form #personalForm="ngForm">
           <div class="row mb-3">
             <div class="col">
+              <label for="firstName" class="form-label mb-1">First Name</label>
               <input
+                id="firstName"
                 type="text"
                 class="form-control"
-                placeholder="First Name"
                 name="firstName"
                 [(ngModel)]="checkoutData.firstName"
                 #firstNameModel="ngModel"
@@ -21,10 +55,11 @@
               }
             </div>
             <div class="col">
+              <label for="surname" class="form-label mb-1">Surname</label>
               <input
+                id="surname"
                 type="text"
                 class="form-control"
-                placeholder="Surname"
                 name="surname"
                 [(ngModel)]="checkoutData.lastName"
                 #surnameModel="ngModel"
@@ -37,10 +72,11 @@
           </div>
 
           <div class="mb-3">
+            <label for="email" class="form-label mb-1">Email</label>
             <input
+              id="email"
               type="email"
               class="form-control"
-              placeholder="Email"
               name="email"
               [(ngModel)]="checkoutData.email"
               #emailModel="ngModel"
@@ -53,10 +89,11 @@
 
           <div class="row mb-3">
             <div class="col">
+              <label for="country" class="form-label mb-1">Country</label>
               <input
+                id="country"
                 type="text"
                 class="form-control"
-                placeholder="Country"
                 name="country"
                 [(ngModel)]="checkoutData.country"
                 #countryModel="ngModel"
@@ -67,10 +104,11 @@
               }
             </div>
             <div class="col">
+              <label for="city" class="form-label mb-1">City</label>
               <input
+                id="city"
                 type="text"
                 class="form-control"
-                placeholder="City"
                 name="city"
                 [(ngModel)]="checkoutData.city"
                 #cityModel="ngModel"
@@ -84,10 +122,11 @@
 
           <div class="row mb-3">
             <div class="col">
+              <label for="postalCode" class="form-label mb-1">Postal Code</label>
               <input
+                id="postalCode"
                 type="text"
                 class="form-control"
-                placeholder="Postal Code"
                 name="postalCode"
                 [(ngModel)]="checkoutData.postalCode"
                 #postalCodeModel="ngModel"
@@ -98,12 +137,13 @@
               }
             </div>
             <div class="col">
+              <label for="phone" class="form-label mb-1">Phone Number</label>
               <input
+                id="phone"
                 type="text"
                 class="form-control"
-                placeholder="Phone Number"
                 name="phone"
-                [(ngModel)]="checkoutData.phone"
+                [(ngModel)]="checkoutData.phoneNumber"
                 #phoneModel="ngModel"
                 required
               />
@@ -111,6 +151,21 @@
                 <div class="invalid-feedback d-block">Phone number is required</div>
               }
             </div>
+          </div>
+          <div class="mb-3">
+            <label for="address" class="form-label mb-1">Address</label>
+            <input
+              id="address"
+              type="text"
+              class="form-control"
+              name="address"
+              [(ngModel)]="checkoutData.address"
+              #addressModel="ngModel"
+              required
+            />
+            @if (addressModel.invalid && (addressModel.touched || addressModel.dirty)) {
+              <div class="invalid-feedback d-block">Address is required</div>
+            }
           </div>
         </form>
       </div>
@@ -121,12 +176,13 @@
         <h4 class="fw-semibold mb-4 text-center">Card Details</h4>
         <form #cardForm="ngForm">
           <div class="mb-3">
+            <label for="cardName" class="form-label mb-1">Name of Card Owner</label>
             <input
+              id="cardName"
               type="text"
               class="form-control"
-              placeholder="Name of Card Owner"
               name="cardName"
-              [(ngModel)]="checkoutData.cardName"
+              [(ngModel)]="paydata.cardName"
               #cardNameModel="ngModel"
               required
             />
@@ -136,27 +192,13 @@
           </div>
 
           <div class="mb-3">
+            <label for="cardNumber" class="form-label mb-1">Card Number</label>
             <input
-              type="email"
-              class="form-control"
-              placeholder="Email"
-              name="cardEmail"
-              [(ngModel)]="checkoutData.cardEmail"
-              #cardEmailModel="ngModel"
-              required
-            />
-            @if (cardEmailModel.invalid && (cardEmailModel.touched || cardEmailModel.dirty)) {
-              <div class="invalid-feedback d-block">Email is required</div>
-            }
-          </div>
-
-          <div class="mb-3">
-            <input
+              id="cardNumber"
               type="text"
               class="form-control"
-              placeholder="Card Number"
               name="cardNumber"
-              [(ngModel)]="checkoutData.cardNumber"
+              [(ngModel)]="paydata.cardNumber"
               #cardNumberModel="ngModel"
               required
             />
@@ -167,12 +209,13 @@
 
           <div class="row mb-3">
             <div class="col">
+              <label for="expiry" class="form-label mb-1">Expiry (MM/YY)</label>
               <input
+                id="expiry"
                 type="text"
                 class="form-control"
-                placeholder="MM/YY"
                 name="expiry"
-                [(ngModel)]="checkoutData.expiry"
+                [(ngModel)]="paydata.expiryDate"
                 #expiryModel="ngModel"
                 required
               />
@@ -181,12 +224,13 @@
               }
             </div>
             <div class="col">
+              <label for="cvc" class="form-label mb-1">CVC</label>
               <input
+                id="cvc"
                 type="text"
                 class="form-control"
-                placeholder="CVC"
                 name="cvc"
-                [(ngModel)]="checkoutData.cvc"
+                [(ngModel)]="paydata.cvc"
                 #cvcModel="ngModel"
                 required
               />
@@ -199,8 +243,13 @@
       </div>
     </div>
   </div>
-
   <div class="text-center mt-4">
-    <button class="btn btn-dark px-5 py-2" [disabled]="!personalForm.valid || !cardForm.valid">Pay</button>
+    <button
+      class="btn btn-dark px-5 py-2"
+      [disabled]="!personalForm.valid || !cardForm.valid"
+      (click)="onSubmit(personalForm, cardForm)"
+    >
+      Pay
+    </button>
   </div>
 </div>

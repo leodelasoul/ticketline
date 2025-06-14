@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Globals } from '../global/globals';
-import { Observable } from 'rxjs';
-import { CheckoutExistingDataDto } from '../dtos/checkout';
+import { map, Observable } from 'rxjs';
+import { CheckoutDto, CheckoutExistingDataDto } from '../dtos/checkout';
+import { ReservationGroupDto } from '../dtos/reservation';
 
 @Injectable({
   providedIn: 'root',
@@ -15,11 +16,13 @@ export class CheckoutService {
     private globals: Globals
   ) {}
 
-  /**
-   * Loads existing checkout data for the currently logged-in user
-   */
-  getExistingCheckoutData(email: string): Observable<CheckoutExistingDataDto> {
-    const params = new HttpParams().set('email', email);
-    return this.http.get<CheckoutExistingDataDto>(this.checkoutBaseUri, { params });
+  createCheckout(data: CheckoutDto): Observable<CheckoutDto> {
+    return this.http.post<CheckoutDto>(`${this.checkoutBaseUri}`, data);
+  }
+
+  getPriceForSeats(data: ReservationGroupDto): Observable<Map<number, number>> {
+    return this.http
+      .post<{ [seatId: number]: number }>(`${this.checkoutBaseUri}/getPriceForSeats`, data)
+      .pipe(map(obj => new Map<number, number>(Object.entries(obj).map(([k, v]) => [Number(k), v as number]))));
   }
 }

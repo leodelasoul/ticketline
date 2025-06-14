@@ -19,7 +19,7 @@ import java.util.List;
 public class ReservationGroupDto {
 
     private Long reservationNumber;
-    private Long orderNumber;
+    private Long orderNumber; //orderId
     private ReservationStatus reservationStatus;
     private String artistName;
     private VenueDetailDto venue;

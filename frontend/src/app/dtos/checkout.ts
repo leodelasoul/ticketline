@@ -1,3 +1,5 @@
+import { ReservationGroupDto } from './reservation';
+
 export interface CheckoutExistingDataDto {
   firstName: string;
   lastName: string;
@@ -11,10 +13,7 @@ export interface CheckoutDto {
   country: string;
   city: string;
   postalCode: string;
-  phoneNumber: number;
-  cardOwnerName: string;
-  cardOwnerEmail: string;
-  cardNumber: number;
-  dateOfBirth: string;
-  cvcNumber: number;
+  phoneNumber: string;
+  address: string;
+  reservationGroup: ReservationGroupDto;
 }

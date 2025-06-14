@@ -17,6 +17,7 @@ public class SeatMapper {
             .seatType(seat.getType())
             .sectorName(seat.getSector().getName())
             .reservationId(reservationId)
+            .seatId(seat.getId())
             .build();
     }
 }

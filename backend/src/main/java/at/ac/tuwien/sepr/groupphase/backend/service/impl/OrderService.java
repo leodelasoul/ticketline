@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CreateOrderDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
@@ -39,5 +41,10 @@ public class OrderService implements IOrderService {
             }
         }
         return false;
+    }
+
+    @Override
+  public CheckoutDto createOrder(CreateOrderDto createOrderDto) {
+        return null;
     }
 }

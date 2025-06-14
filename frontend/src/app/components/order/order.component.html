@@ -88,7 +88,10 @@
                   </ng-container>
 
                   <ng-container *ngSwitchCase="'PICKUP'">
-                    <button class="btn btn-outline-primary mb-2 w-100" [routerLink]="'/checkout'">
+                    <button
+                      class="btn btn-outline-primary mb-2 w-100"
+                      (click)="goToCheckoutWithBoughtTicket(reservation)"
+                    >
                       <i class="bi bi-cart me-1"></i>
                       Buy tickets
                     </button>

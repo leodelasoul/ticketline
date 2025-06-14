@@ -3,6 +3,9 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import java.util.List;
 
 /**
@@ -32,4 +35,10 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      */
     Price save(Price price);
 
+    @Query("""
+    SELECT p FROM Price p
+        WHERE p.sector.id in :sectorIds
+            AND p.performance.id in :performanceId
+        """)
+    List<Price> findBySectorIdAndPerformanceID(@Param("sectorIds") List<Long> sectorId, @Param("performanceId") Long performanceID);
 }
