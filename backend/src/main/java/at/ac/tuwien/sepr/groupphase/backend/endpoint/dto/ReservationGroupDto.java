@@ -2,14 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 @Getter
 @Setter
@@ -30,7 +29,6 @@ public class ReservationGroupDto {
     private LocalDateTime startTime;
     private List<SeatWithReservationIdDto> seats;
     private Long performanceId;
-
 
 
 }

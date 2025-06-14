@@ -1,5 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.NewsEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsCreateDto;
@@ -13,6 +25,11 @@ import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Base64;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
@@ -30,24 +47,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Base64;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Order(9)
 @SpringBootTest
@@ -351,68 +350,68 @@ public class NewsEndpointTest {
             .andExpect(status().isForbidden());
     }
 
-  @Test
-  @WithMockUser(roles = "USER", username = "jane.doe@test.com")
-  void getSeenNews_AsUser_ShouldReturn200AndList() throws Exception {
-    NewsDetailDto dto = new NewsDetailDto();
-    dto.setId(1L);
-    dto.setTitle("Seen News");
-    dto.setSummary("Seen summary");
+    @Test
+    @WithMockUser(roles = "USER", username = "jane.doe@test.com")
+    void getSeenNews_AsUser_ShouldReturn200AndList() throws Exception {
+        NewsDetailDto dto = new NewsDetailDto();
+        dto.setId(1L);
+        dto.setTitle("Seen News");
+        dto.setSummary("Seen summary");
 
-    when(seenNewsService.getSeenNews("jane.doe@test.com")).thenReturn(List.of(dto));
+        when(seenNewsService.getSeenNews("jane.doe@test.com")).thenReturn(List.of(dto));
 
-    mockMvc.perform(get("/api/v1/news/seen"))
-      .andExpect(status().isOk())
-      .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-      .andExpect(jsonPath("$[0].id").value(1))
-      .andExpect(jsonPath("$[0].title").value("Seen News"));
-  }
+        mockMvc.perform(get("/api/v1/news/seen"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$[0].id").value(1))
+            .andExpect(jsonPath("$[0].title").value("Seen News"));
+    }
 
-  @Test
-  @WithMockUser(roles = "ADMIN", username = "alice.admin@test.com")
-  void getSeenNews_AsAdmin_ShouldReturn200AndList() throws Exception {
-    when(seenNewsService.getSeenNews("alice.admin@test.com")).thenReturn(List.of());
+    @Test
+    @WithMockUser(roles = "ADMIN", username = "alice.admin@test.com")
+    void getSeenNews_AsAdmin_ShouldReturn200AndList() throws Exception {
+        when(seenNewsService.getSeenNews("alice.admin@test.com")).thenReturn(List.of());
 
-    mockMvc.perform(get("/api/v1/news/seen"))
-      .andExpect(status().isOk())
-      .andExpect(content().json("[]"));
-  }
+        mockMvc.perform(get("/api/v1/news/seen"))
+            .andExpect(status().isOk())
+            .andExpect(content().json("[]"));
+    }
 
-  @Test
-  void getSeenNews_Unauthenticated_ShouldReturn403() throws Exception {
-    mockMvc.perform(get("/api/v1/news/seen"))
-      .andExpect(status().isForbidden());
-  }
+    @Test
+    void getSeenNews_Unauthenticated_ShouldReturn403() throws Exception {
+        mockMvc.perform(get("/api/v1/news/seen"))
+            .andExpect(status().isForbidden());
+    }
 
-  @Test
-  @WithMockUser(roles = "USER")
-  void getSeenNewsImage_AsUser_ShouldReturn200WithImage() throws Exception {
-    ImageDto imageDto = new ImageDto(testImage, "image/png");
+    @Test
+    @WithMockUser(roles = "USER")
+    void getSeenNewsImage_AsUser_ShouldReturn200WithImage() throws Exception {
+        ImageDto imageDto = new ImageDto(testImage, "image/png");
 
-    when(seenNewsService.getImageByNewsId(1L)).thenReturn(imageDto);
+        when(seenNewsService.getImageByNewsId(1L)).thenReturn(imageDto);
 
-    mockMvc.perform(get("/api/v1/news/image/1"))
-      .andExpect(status().isOk())
-      .andExpect(content().contentType("image/png"))
-      .andExpect(content().bytes(testImage));
-  }
+        mockMvc.perform(get("/api/v1/news/image/1"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType("image/png"))
+            .andExpect(content().bytes(testImage));
+    }
 
-  @Test
-  @WithMockUser(roles = "USER")
-  void getSeenNewsImage_EmptyImage_ShouldReturn404() throws Exception {
-    when(seenNewsService.getImageByNewsId(99L)).thenReturn(new ImageDto(null, "image/png"));
+    @Test
+    @WithMockUser(roles = "USER")
+    void getSeenNewsImage_EmptyImage_ShouldReturn404() throws Exception {
+        when(seenNewsService.getImageByNewsId(99L)).thenReturn(new ImageDto(null, "image/png"));
 
-    mockMvc.perform(get("/api/v1/news/image/99"))
-      .andExpect(status().isNotFound());
-  }
+        mockMvc.perform(get("/api/v1/news/image/99"))
+            .andExpect(status().isNotFound());
+    }
 
-  @Test
-  void getSeenNewsImage_Unauthenticated_ShouldReturn403() throws Exception {
-    mockMvc.perform(get("/api/v1/news/image/1"))
-      .andExpect(status().isForbidden());
-  }
+    @Test
+    void getSeenNewsImage_Unauthenticated_ShouldReturn403() throws Exception {
+        mockMvc.perform(get("/api/v1/news/image/1"))
+            .andExpect(status().isForbidden());
+    }
 
-  static class TestConfig {
+    static class TestConfig {
         @Bean
         @Primary
         public INewsService mockNewsService() {

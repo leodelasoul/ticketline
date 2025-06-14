@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -52,4 +53,15 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
                 AND s.id IN :seatIds
         """)
     List<Object[]> findSeatIdToSectorId(@Param("sectorNames") List<String> sectorNames, @Param("seatIds") List<Long> seatIds);
+
+    /**
+     * Finds sectors used in stages.
+     *
+     * @param stageId id of stage to find used sectors
+     * @return List of sectors used in stage
+     */
+    @Query("""
+        SELECT seat.sector FROM Seat seat WHERE seat.stage.id = :stage_id  GROUP BY seat.sector
+        """)
+    List<Sector> findUsedSectors(@Param("stage_id") Long stageId);
 }

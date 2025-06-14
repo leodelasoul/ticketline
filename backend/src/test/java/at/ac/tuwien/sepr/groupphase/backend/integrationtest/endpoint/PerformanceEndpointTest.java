@@ -1,5 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -7,10 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @Order(8)
 public class PerformanceEndpointTest extends BaseIntegrationTest {
@@ -29,7 +29,7 @@ public class PerformanceEndpointTest extends BaseIntegrationTest {
     @Test
     @WithMockUser(roles = {"USER"})
     public void getPerformanceImage_eventNotFound_returnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/performance/{id}/image", -999999L))
+        mockMvc.perform(get("/api/v1/performance/{id}/image", - 999999L))
             .andExpect(status().isNotFound());
     }
 

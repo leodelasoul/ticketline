@@ -5,16 +5,16 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.stereotype.Component;
 
 /**
  * Class for data generation for Performance.
@@ -22,7 +22,7 @@ import java.util.List;
 @Component
 public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
+    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
     private static final String mimeType = "image/png"; //be careful, type is hardcoded change when

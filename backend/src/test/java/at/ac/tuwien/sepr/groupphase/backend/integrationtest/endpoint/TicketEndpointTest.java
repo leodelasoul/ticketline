@@ -23,7 +23,7 @@ public class TicketEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname0@test.com")
     @Test
     void userGetsOwnSingleTicketReturnsOk() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/200"))
+        mockMvc.perform(get("/api/v1/ticket/4"))
             .andExpect(status().isOk())
             .andExpect(content().contentType("application/pdf"));
     }
@@ -31,14 +31,14 @@ public class TicketEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     @Test
     void userGetsSomeoneElseSingleTicketReturnsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/200" ))
+        mockMvc.perform(get("/api/v1/ticket/200"))
             .andExpect(status().isForbidden());
     }
 
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     @Test
     void userGetsNonExistingSingleTicketReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/-1" ))
+        mockMvc.perform(get("/api/v1/ticket/-1"))
             .andExpect(status().isNotFound());
     }
 
@@ -53,14 +53,14 @@ public class TicketEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     @Test
     void userGetsSomeoneElseOrderTicketReturnsForbidden() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/order/1" ))
+        mockMvc.perform(get("/api/v1/ticket/order/1"))
             .andExpect(status().isForbidden());
     }
 
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
     @Test
     void userGetsNonExistingOrderTicketReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/order/-1" ))
+        mockMvc.perform(get("/api/v1/ticket/order/-1"))
             .andExpect(status().isNotFound());
     }
 

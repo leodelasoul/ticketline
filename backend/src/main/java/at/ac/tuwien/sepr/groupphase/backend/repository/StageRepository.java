@@ -47,7 +47,7 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
     @Override
     @NonNull
     <S extends Stage> S save(@NonNull S stage);
-    
+
     /**
      * Finds a stage by ID with all its seats eagerly loaded.
      * This is useful for retrieving a complete stage with all its related data
@@ -68,14 +68,14 @@ public interface StageRepository extends JpaRepository<Stage, Long> {
      */
     @Query(
         "SELECT DISTINCT s FROM Stage s "
-        + "JOIN Performance p ON p.stage.id = s.id "
-        + "LEFT JOIN FETCH s.seats seat " 
-        + "LEFT JOIN FETCH seat.sector sector " 
-        + "LEFT JOIN FETCH sector.prices price " 
-        + "LEFT JOIN FETCH seat.reservations res " 
-        + "LEFT JOIN FETCH price.performance perf " 
-        + "WHERE p.id = :performanceId " 
-        + "AND (res.performance.id = :performanceId OR res.performance.id IS NULL) " 
-        + "AND (price.performance.id = :performanceId OR price.performance.id IS NULL)")
+            + "JOIN Performance p ON p.stage.id = s.id "
+            + "LEFT JOIN FETCH s.seats seat "
+            + "LEFT JOIN FETCH seat.sector sector "
+            + "LEFT JOIN FETCH sector.prices price "
+            + "LEFT JOIN FETCH seat.reservations res "
+            + "LEFT JOIN FETCH price.performance perf "
+            + "WHERE p.id = :performanceId "
+            + "AND (res.performance.id = :performanceId OR res.performance.id IS NULL) "
+            + "AND (price.performance.id = :performanceId OR price.performance.id IS NULL)")
     Optional<Stage> findStageWithSeatsAndReservationsByPerformanceId(@Param("performanceId") Long performanceId);
 }
