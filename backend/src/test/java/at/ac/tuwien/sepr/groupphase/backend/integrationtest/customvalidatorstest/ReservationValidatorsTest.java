@@ -26,11 +26,11 @@ public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Test
     void consistentStageHasNoViolations() {
-        Reservation reservation = reservationRepository.findReservationById(3L);
+        Reservation reservation = reservationRepository.findReservationById(7L);
         ReservationMinimalDto validReservation = new ReservationMinimalDto();
         validReservation.setSeatId(reservation.getSeat().getId());
         validReservation.setPerformanceId(reservation.getPerformance().getId());
-        validReservation.setStatus(reservation.getStatus());
+        validReservation.setStatus(ReservationStatus.BOUGHT);
 
         Set<ConstraintViolation<ReservationMinimalDto>> violations = validator.validate(validReservation);
         assertThat(violations).isEmpty();
@@ -64,7 +64,7 @@ public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Test
     void doubledReservationWithInactiveStatusHasNoViolations() {
-        Reservation reservation = reservationRepository.findReservationById(3L);
+        Reservation reservation = reservationRepository.findReservationById(7L);
         ReservationMinimalDto invalidReservation = new ReservationMinimalDto();
         invalidReservation.setSeatId(reservation.getSeat().getId());
         invalidReservation.setPerformanceId(reservation.getPerformance().getId());

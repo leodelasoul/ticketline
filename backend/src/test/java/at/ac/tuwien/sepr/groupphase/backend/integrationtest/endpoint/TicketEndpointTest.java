@@ -23,7 +23,7 @@ public class TicketEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname0@test.com")
     @Test
     void userGetsOwnSingleTicketReturnsOk() throws Exception {
-        mockMvc.perform(get("/api/v1/ticket/200"))
+        mockMvc.perform(get("/api/v1/ticket/4"))
             .andExpect(status().isOk())
             .andExpect(content().contentType("application/pdf"));
     }
