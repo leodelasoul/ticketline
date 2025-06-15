@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class SeatMapper {
 
 
-    public SeatWithReservationIdDto seatWithReservationIdDto(Seat seat, long reservationId) {
+    public SeatWithReservationIdDto seatWithReservationIdDto(Seat seat, long reservationId, Float price) {
 
         return SeatWithReservationIdDto.builder()
             .rowNumber(seat.getRowNumber())
@@ -16,6 +16,8 @@ public class SeatMapper {
             .seatType(seat.getType())
             .sectorName(seat.getSector().getName())
             .reservationId(reservationId)
+            .seatId(seat.getId())
+            .price(price)
             .build();
     }
 }

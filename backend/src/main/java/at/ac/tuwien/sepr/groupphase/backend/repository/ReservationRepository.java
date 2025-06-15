@@ -5,9 +5,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDateTime;
 import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -186,22 +190,36 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @return a list of {@link Reservation} entities matching the user email and reservation numbers
      */
     @Query("""
-            SELECT r
-            FROM Reservation r
-              JOIN FETCH r.performance perf
-              JOIN FETCH perf.event evt
-              JOIN FETCH perf.artist art
-              JOIN FETCH evt.venue ven
-              JOIN FETCH r.seat seat
-              JOIN FETCH seat.sector sect
-            WHERE r.user.email = :email
-              AND r.number IN :numbers
-            ORDER BY r.number
+        SELECT r
+        FROM Reservation r
+        WHERE r.user.email = :email
+          AND r.number IN :numbers
+        ORDER BY r.date DESC
         """)
+    @EntityGraph(attributePaths = {
+        "performance",
+        "performance.event",
+        "performance.artist",
+        "performance.event.venue",
+        "seat",
+        "seat.sector"
+    })
     List<Reservation> findAllByUserEmailAndReservationNumber(
         @Param("email") String email,
         @Param("numbers") List<Long> numbers
     );
+
+    @Modifying
+    @Transactional
+    @Query("""
+            DELETE FROM Reservation r
+            WHERE r.status = 'PICKUP'
+              AND r.performance.id IN (
+                  SELECT p.id FROM Performance p
+                  WHERE p.startTime < :cutoff
+              )
+        """)
+    int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
 
 
 }

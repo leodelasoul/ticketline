@@ -16,6 +16,8 @@ import lombok.Setter;
 @Builder
 public class SeatWithReservationIdDto {
 
+    @NotNull(message = "Seat id cant be null")
+    private Long seatId;
 
     @Positive(message = "seat number needs to be positiv")
     @NotNull(message = "Seat number cant be null")
@@ -33,6 +35,8 @@ public class SeatWithReservationIdDto {
 
     @NotNull(message = "Event id cant be null")
     private Long reservationId;
+
+    private Float price;
 
 
 }

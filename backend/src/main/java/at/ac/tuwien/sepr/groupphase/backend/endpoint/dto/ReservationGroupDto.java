@@ -18,7 +18,7 @@ import lombok.Setter;
 public class ReservationGroupDto {
 
     private Long reservationNumber;
-    private Long orderNumber;
+    private Long orderNumber; //orderId
     private ReservationStatus reservationStatus;
     private String artistName;
     private VenueDetailDto venue;
@@ -28,6 +28,8 @@ public class ReservationGroupDto {
     private EventType eventType;
     private LocalDateTime startTime;
     private List<SeatWithReservationIdDto> seats;
+    private LocalDateTime reservationTimeStamp;
+    private Long performanceId;
 
 
 }
