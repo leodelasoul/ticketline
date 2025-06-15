@@ -155,6 +155,7 @@ export class OrderComponent implements OnInit {
       if (seat.seatType === 'SEATING - ') {
         message += 'Row ' + seat.rowNumber + ' - Seat ' + seat.columnNumber;
       }
+      message += 'Price: €' + seat.price.toFixed(2);
     }
     return message;
   }
