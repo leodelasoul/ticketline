@@ -7,7 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.InvoiceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.InvoiceRepository;
@@ -149,7 +148,6 @@ public class InvoiceService implements IInvoiceService {
             throw new NotFoundException("Given order does not exist");
         }
         List<Reservation> reservations = reservationRepository.findReservationsByOrder(order);
-        User user = reservations.getFirst().getUser();
         InvoiceDetailDto invoice = getProperInvoice(orderId, cancellation);
 
         //PDF CREATION
@@ -182,7 +180,7 @@ public class InvoiceService implements IInvoiceService {
             cs.newLineAtOffset(margin, y - 80);
             cs.showText("An");
             cs.newLineAtOffset(0, - 15);
-            cs.showText(user.getFirstName() + " " + user.getLastName());
+            cs.showText(order.getFirstName() + " " + order.getLastName());
             cs.newLineAtOffset(0, - 15);
             cs.showText(order.getStreet());
             cs.newLineAtOffset(0, - 15);
