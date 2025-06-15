@@ -63,7 +63,7 @@ public class Reservation {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "order_number", referencedColumnName = "id")
+    @JoinColumn(name = "order_id", referencedColumnName = "id")
     private Order order;
 
     @Override

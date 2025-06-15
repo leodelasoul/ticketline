@@ -62,7 +62,7 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedInvoices() {
         List<Invoice> invoices = invoiceRepository.findAll();
-        assertThat(invoices).hasSize(400);
+        assertThat(invoices).hasSize(450);
     }
 
     @Autowired

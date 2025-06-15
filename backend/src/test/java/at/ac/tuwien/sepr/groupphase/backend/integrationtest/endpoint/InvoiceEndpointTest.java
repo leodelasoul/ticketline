@@ -38,7 +38,7 @@ public class InvoiceEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname0@test.com")
     @Test
     void userGeneratesCancellationInvoiceForOwnNotCancelledOrderReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/api/v1/invoice/4/cancelled"))
+        mockMvc.perform(get("/api/v1/invoice/3/cancelled"))
             .andExpect(status().isNotFound());
     }
 
@@ -46,7 +46,7 @@ public class InvoiceEndpointTest extends BaseIntegrationTest {
     @WithMockUser(roles = {"USER"}, username = "AdminLastname0@test.com")
     @Test
     void userGeneratesCancellationInvoiceForOwnOrderReturnOK() throws Exception {
-        mockMvc.perform(get("/api/v1/invoice/3/cancelled"))
+        mockMvc.perform(get("/api/v1/invoice/4/cancelled"))
             .andExpect(status().isOk())
             .andExpect(content().contentType("application/pdf"));
     }

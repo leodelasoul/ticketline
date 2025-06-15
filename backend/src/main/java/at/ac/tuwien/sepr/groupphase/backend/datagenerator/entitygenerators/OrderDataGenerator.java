@@ -62,16 +62,9 @@ public class OrderDataGenerator {
                 orderRepository.save(order);
                 orders.add(order);
                 orderCounter++;
-                if (counter % 2 == 0) {
-                    if (orderCounter == 5) {
-                        counter++;
-                        orderCounter = 0;
-                    }
-                } else {
-                    if (orderCounter == 4) {
-                        orderCounter = 0;
-                        counter++;
-                    }
+                if (orderCounter == 6) {
+                    counter++;
+                    orderCounter = 0;
                 }
             }
         } catch (Exception e) {

@@ -29,7 +29,7 @@ public class OrderEndpointTest extends BaseIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname1@test.com")
+    @WithMockUser(roles = {"USER", "ADMIN"}, username = "AdminLastname0@test.com")
     void userCancelsSomeoneElseOrderReturnsForbidden() throws Exception {
         mockMvc.perform(delete("/api/v1/order/10"))
             .andExpect(status().isForbidden());

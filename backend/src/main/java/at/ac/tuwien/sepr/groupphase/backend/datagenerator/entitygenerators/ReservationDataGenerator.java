@@ -69,14 +69,8 @@ public class ReservationDataGenerator {
                             .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15).minusHours(j).minusWeeks(i));
                         if (ReservationStatus.values()[j / multiplier] == ReservationStatus.PICKUP) {
                             reservationBuild.order(null);
-                        } else if (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT) {
-                            reservationBuild.order(orderRepository.findOrderById((long) counterOrder));
                         } else {
-                            if (i % 2 == 0 && ReservationStatus.values()[j / multiplier] == ReservationStatus.CANCELLED) {
-                                reservationBuild.order(null);
-                            } else {
-                                reservationBuild.order(orderRepository.findOrderById((long) counterOrder));
-                            }
+                            reservationBuild.order(orderRepository.findOrderById((long) counterOrder));
                         }
                         if (i % 57 < 30) {
                             reservationBuild.seat(seatRepository.getReferenceById(((100L * (i % 57) + j * 3L) + k) + 1L));
@@ -90,7 +84,7 @@ public class ReservationDataGenerator {
                         reservationRepository.save(reservation);
                         reservations.add(reservation);
                     }
-                    if ((i % 2 == 1 && ReservationStatus.values()[j / multiplier] == ReservationStatus.CANCELLED) || (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT)) {
+                    if ((ReservationStatus.values()[j / multiplier] == ReservationStatus.CANCELLED) || (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT)) {
                         counterOrder++;
                     }
                     counter++;
