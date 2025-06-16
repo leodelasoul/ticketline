@@ -347,7 +347,8 @@ export class NewsComponent implements OnInit, AfterViewInit {
     this.applyAdminFilter();
   }
 
-  onSeenNewsToggle(): void {
+  toggleSeenNews(): void {
+    this.seenNews = !this.seenNews;
     if (this.seenNews) {
       this.loadSeenNews();
     } else {

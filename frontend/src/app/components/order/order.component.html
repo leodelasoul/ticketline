@@ -162,11 +162,11 @@
 
               <ng-container *ngIf="reservation.reservationStatus === 'PICKUP'">
                 <div class="d-flex align-items-space-between">
-                  <button class="btn btn-primary ms-3">
+                  <button class="btn btn-primary me-3" (click)="goToCheckoutWithSingleSeat(reservation, seat)">
                     <i class="bi bi-cart me-1"></i>
                     Purchase
                   </button>
-                  <button class="btn btn-primary ms-3">
+                  <button class="btn btn-primary">
                     <i class="bi bi-x-circle me-1"></i>
                     Unreserve
                   </button>

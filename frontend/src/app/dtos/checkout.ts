@@ -1,10 +1,4 @@
-import { ReservationGroupDto } from './reservation';
-
-export interface CheckoutExistingDataDto {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+import { ReservationInfoDto } from './reservation';
 
 export interface CheckoutDto {
   firstName: string;
@@ -15,5 +9,6 @@ export interface CheckoutDto {
   postalCode: string;
   phoneNumber: string;
   address: string;
-  reservationGroup: ReservationGroupDto;
+  singleSeatId: string;
+  reservationInfo: ReservationInfoDto;
 }

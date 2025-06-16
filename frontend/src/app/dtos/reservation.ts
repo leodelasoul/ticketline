@@ -16,3 +16,9 @@ export interface ReservationGroupDto {
   reservationTimeStamp: string;
   performanceId: number;
 }
+
+export interface ReservationInfoDto {
+  performanceId: number;
+  reservationNumber: number;
+  seats: SeatWithReservationIdDto[];
+}

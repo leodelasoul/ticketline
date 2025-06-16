@@ -71,9 +71,6 @@ public class ReservationService implements IReservationService {
                 row -> (Float) row[1]
             ));
 
-        System.out.println(seatPriceMap);
-
-
         List<ReservationGroupDto> reservationGroupDtos = reservations.stream()
             .collect(Collectors.groupingBy(Reservation::getNumber, Collectors.toList()
             ))
@@ -89,7 +86,4 @@ public class ReservationService implements IReservationService {
 
         return new PageImpl<>(reservationGroupDtos, pageable, pageOfReservationNumbers.getTotalElements());
     }
-
-
-
 }

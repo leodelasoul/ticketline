@@ -1,20 +1,26 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutExistingDataDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithReservationIdDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.CheckoutMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ICheckoutService;
+import jakarta.persistence.LockModeType;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Service;
 
 import java.lang.invoke.MethodHandles;
@@ -27,49 +33,43 @@ import java.util.stream.Collectors;
 public class CheckoutService implements ICheckoutService {
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private final UserRepository userRepository;
-    private final UserMapper userMapper;
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final PriceRepository priceRepository;
+    private final CheckoutMapper checkoutMapper;
+    private final OrderRepository orderRepository;
+    private final InvoiceService invoiceService;
 
     @Autowired
-    public CheckoutService(UserRepository userRepository, UserMapper userMapper, ReservationRepository reservationRepository, SeatRepository seatRepository, PriceRepository priceRepository) {
-        this.userRepository = userRepository;
-        this.userMapper = userMapper;
+    public CheckoutService(ReservationRepository reservationRepository, SeatRepository seatRepository, PriceRepository priceRepository, CheckoutMapper checkoutMapper, OrderRepository orderRepository, InvoiceService invoiceService) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.priceRepository = priceRepository;
+        this.checkoutMapper = checkoutMapper;
+        this.orderRepository = orderRepository;
+        this.invoiceService = invoiceService;
     }
 
     @Override
-    public CheckoutExistingDataDto getExistingCheckoutData(String email) {
-        LOG.trace("Fetching existing checkout data by user Email {}", email);
-        User user = userRepository.findUserByEmail(email);
-        if (user == null) {
-            throw new NotFoundException("User with email " + email + " not found");
-        }
+    public Map<Long, Float> getPrice(ReservationInfoDto reservationInfo) {
+        LOG.debug("Calculating price for reservationGroupDto with performanceId: {}", reservationInfo.getPerformanceId());
 
-        return userMapper.toCheckoutExistingDataDto(user);
-    }
-
-    @Override
-    public Map<Long, Float> getPrice(ReservationGroupDto reservationGroupDto) {
-        List<SeatWithReservationIdDto> seats = reservationGroupDto.getSeats();
-        Long performanceId = reservationGroupDto.getPerformanceId();
+        List<SeatWithReservationIdDto> seats = reservationInfo.getSeats();
+        Long performanceId = reservationInfo.getPerformanceId();
 
         List<Long> seatIds = seats.stream()
             .map(SeatWithReservationIdDto::getSeatId)
             .toList();
+
         List<String> sectorNames = seats.stream()
             .map(SeatWithReservationIdDto::getSectorName)
             .toList();
 
-        List<Object[]> seatSectorMappings = seatRepository.findSeatIdToSectorId(sectorNames, seatIds);
+        List<Seat> seatSectorMappings = seatRepository.findSeatIdToSectorId(sectorNames, seatIds);
         Map<Long, Long> seatIdToSectorId = seatSectorMappings.stream()
             .collect(Collectors.toMap(
-                m -> (Long) m[0],
-                m -> (Long) m[1]
+            Seat::getId,
+                seat -> seat.getSector().getId()
           ));
 
         List<Long> relevantSectorIds = seatIdToSectorId.values().stream().distinct().toList();
@@ -90,5 +90,50 @@ public class CheckoutService implements ICheckoutService {
         }
 
         return seatIdToPrice;
+    }
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Transactional
+    @Override
+    public Long buyReservedTickets(CheckoutDto checkoutDto, String email) {
+        LOG.info("Processing checkout for reservationGroup {}", checkoutDto.getReservationInfo().getReservationNumber());
+        Order order = checkoutMapper.toOrder(checkoutDto);
+        Order savedOrder = orderRepository.save(order);
+        invoiceService.createInvoice(savedOrder.getId());
+        Long reservationNumber = checkoutDto.getReservationInfo().getReservationNumber();
+        reservationRepository.updateReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), reservationNumber, email);
+        return savedOrder.getId();
+    }
+
+    @Override
+    @Transactional
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    public Long buySingleTicket(CheckoutDto checkoutDto, String email) {
+        LOG.info("Processing single ticket checkout for reservationGroup {}",
+            checkoutDto.getReservationInfo().getReservationNumber());
+
+        Order order = checkoutMapper.toOrder(checkoutDto);
+        Order savedOrder = orderRepository.save(order);
+        invoiceService.createInvoice(savedOrder.getId());
+        Long newReservationNumber = reservationRepository.findMaxReservationNumber() + 1;
+
+        Long performanceId = checkoutDto.getReservationInfo().getPerformanceId();
+
+        Long seatId = checkoutDto.getSingleSeatId();
+        reservationRepository.updateSingleReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), newReservationNumber, seatId, email, performanceId);
+        return savedOrder.getId();
+    }
+
+    @Override
+    public boolean verifyCaller(String email, Long reservationNumber) {
+        LOG.info("Verify caller for reservationGroup {}", reservationNumber);
+        Page<Long> reservationsPage = reservationRepository.findDistinctReservationNumbersByUserEmail(email, Pageable.unpaged());
+        List<Long> allReservationNumbers = reservationsPage.getContent();
+
+        if (allReservationNumbers.isEmpty()) {
+            return false;
+        }
+
+        return allReservationNumbers.contains(reservationNumber);
     }
 }
