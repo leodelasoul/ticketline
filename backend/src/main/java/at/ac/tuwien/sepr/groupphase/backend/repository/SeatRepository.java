@@ -50,12 +50,12 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
 
 
     @Query("""
-        SELECT s.id, s.sector.id
+        SELECT s
         FROM Seat s
         WHERE s.sector.name IN :sectorNames
                 AND s.id IN :seatIds
         """)
-    List<Object[]> findSeatIdToSectorId(@Param("sectorNames") List<String> sectorNames, @Param("seatIds") List<Long> seatIds);
+    List<Seat> findSeatIdToSectorId(@Param("sectorNames") List<String> sectorNames, @Param("seatIds") List<Long> seatIds);
 
     /**
      * Finds sectors used in stages.

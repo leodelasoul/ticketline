@@ -1,9 +1,9 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -11,8 +11,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDate;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
@@ -45,15 +43,16 @@ public class CheckoutDto {
     private String postalCode;
 
     @NotBlank(message = "Phone number cannot be empty")
-    @Pattern(regexp = "\\d{7,20}", message = "Invalid phone number format")
-    private Long phoneNumber;
-
-    @NotNull(message = "The reservationGroupDto cannot be null")
-    private ReservationGroupDto reservationGroup;
+    @Pattern(regexp = "^(\\+\\d{1,15}|0\\d{6,19})$", message = "Invalid phone number format. Phone Number has to start with '+' or '0'")
+    private String phoneNumber;
 
     @NotNull(message = "Address cannot be null")
     @Size(max = MAX_ADDRESS_LENGTH, message = "Address cannot exceed " + MAX_ADDRESS_LENGTH + " characters")
     private String address;
 
+    @ExistSeatId
+    private Long singleSeatId;
+
+    private ReservationInfoDto reservationInfo;
 
 }

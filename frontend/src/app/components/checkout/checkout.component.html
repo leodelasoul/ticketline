@@ -2,10 +2,8 @@
   <h2 class="text-center fw-bold">Checkout</h2>
   <div class="p-3">
     <div *ngIf="seatPriceArray.length > 0" class="mb-3">
-      <div *ngIf="checkoutData.reservationGroup?.eventName" class="text-center mb-2">
-        <h5 class="fw-semibold text-primary-emphasis" style="letter-spacing: 0.5px">
-          Tickets for "{{ checkoutData.reservationGroup.eventName }}"
-        </h5>
+      <div *ngIf="eventName" class="text-center mb-2">
+        <h5 class="fw-semibold text-primary-emphasis" style="letter-spacing: 0.5px">Tickets for "{{ eventName }}"</h5>
       </div>
       <ul class="list-group shadow-sm rounded-3">
         <li
@@ -182,6 +180,8 @@
               type="text"
               class="form-control"
               name="cardName"
+              maxlength="100"
+              minlength="1"
               [(ngModel)]="paydata.cardName"
               #cardNameModel="ngModel"
               required
@@ -198,6 +198,7 @@
               type="text"
               class="form-control"
               name="cardNumber"
+              pattern="^[0-9]{16}$"
               [(ngModel)]="paydata.cardNumber"
               #cardNumberModel="ngModel"
               required
@@ -232,6 +233,7 @@
                 name="cvc"
                 [(ngModel)]="paydata.cvc"
                 #cvcModel="ngModel"
+                pattern="^[0-9]{3}$"
                 required
               />
               @if (cvcModel.invalid && (cvcModel.touched || cvcModel.dirty)) {

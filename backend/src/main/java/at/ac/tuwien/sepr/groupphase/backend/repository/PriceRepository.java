@@ -37,6 +37,13 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      */
     Price save(Price price);
 
+    /**
+   * Finds all prices for the given sector IDs and a performance ID.
+   *
+   * @param sectorId     the list of sector IDs to filter by
+   * @param performanceID the performance ID to filter by
+   * @return a list of {@link Price} entities matching the provided sector IDs and performance ID
+   */
     @Query("""
         SELECT p FROM Price p
             WHERE p.sector.id in :sectorIds

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ReservationGroupDto } from '../../dtos/reservation';
+import { ReservationGroupDto, ReservationInfoDto } from '../../dtos/reservation';
 import { AuthService } from '../../services/auth.service';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
@@ -10,8 +10,8 @@ import { EventService } from '../../services/event.service';
 import { TicketService } from '../../services/ticket.service';
 import { InvoiceService } from '../../services/invoice.service';
 import { OrderService } from '../../services/order.service';
-import { forEach } from 'lodash';
 import { Router } from '@angular/router';
+import { SeatWithReservationIdDto } from '../../dtos/seat';
 
 @Component({
   selector: 'app-order',
@@ -204,11 +204,31 @@ export class OrderComponent implements OnInit {
     });
   }
   public goToCheckoutWithBoughtTicket(reservation: ReservationGroupDto) {
+    const reservationInfo: ReservationInfoDto = {
+      performanceId: reservation.performanceId,
+      reservationNumber: reservation.reservationNumber,
+      seats: reservation.seats,
+    };
     this.router.navigate(['/checkout'], {
-      state: { reservationGroup: reservation },
+      state: { reservationInfo: reservationInfo, eventName: reservation.eventName },
     });
   }
-
+  public goToCheckoutWithSingleSeat(reservation: ReservationGroupDto, seat: SeatWithReservationIdDto) {
+    const reservationInfo: ReservationInfoDto = {
+      performanceId: reservation.performanceId,
+      reservationNumber: reservation.reservationNumber,
+      seats: [seat],
+    };
+    this.router.navigate(['/checkout'], {
+      state: {
+        reservationInfo: reservationInfo,
+        isSingleTicket: true,
+        singleTicketId: seat.seatId,
+        seat: seat,
+        eventName: reservation.eventName,
+      },
+    });
+  }
   public calculateTotalPrice(reservation: ReservationGroupDto): number {
     let total = 0.0;
     for (const seat of reservation.seats) {

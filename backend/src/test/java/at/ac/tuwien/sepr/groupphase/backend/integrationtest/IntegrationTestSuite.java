@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.CheckoutEndpoint;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.customvalidatorstest.PerformanceValidatorsTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.customvalidatorstest.ReservationValidatorsTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.customvalidatorstest.SeatValidatorsTest;
@@ -35,7 +36,8 @@ import org.junit.platform.suite.api.Suite;
     OrderEndpointTest.class,
     TicketEndpointTest.class,
     HealthTest.class,
-    SecurityTest.class
+    SecurityTest.class,
+    CheckoutEndpoint.class
 })
 
 public class IntegrationTestSuite {

@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetai
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
@@ -222,4 +223,49 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
 
 
+    /**
+   * Updates the status and order ID of all reservations with the given reservation number.
+   *
+   * @param status           the new status to set for the reservations
+   * @param orderId          the order ID to assign to the reservations
+   * @param reservationNumber the reservation number identifying the reservations to update
+   */
+    @Modifying
+    @Query("""
+        UPDATE Reservation r
+                SET r.status = :status, r.order.id = :orderId
+                WHERE r.number = :reservationNumber AND r.user.email = :email
+        """)
+    void updateReservationToBought(@Param("status") ReservationStatus status, @Param("orderId") Long orderId, @Param("reservationNumber") Long reservationNumber, @Param("email") String email);
+
+    /**
+   * Updates the status, order ID, and reservation number for a single reservation identified by seat ID and reservation number.
+   *
+   * @param status            the new status to set for the reservation
+   * @param orderId           the order ID to assign to the reservation
+   * @param reservationNumber the reservation number identifying the reservation to update
+   * @param seatId            the ID of the seat associated with the reservation to update
+   */
+    @Modifying
+    @Query(value = """
+        UPDATE Reservation r
+           SET r.status = :status, r.order.id = :orderId, r.number = :reservationNumber
+           WHERE r.seat.id = :seatId AND r.user.email = :email AND r.performance.id = :performanceId
+        """)
+    void updateSingleReservationToBought(
+        @Param("status") ReservationStatus status,
+        @Param("orderId") Long orderId,
+        @Param("reservationNumber") Long reservationNumber,
+        @Param("seatId") Long seatId,
+        @Param("email") String email,
+        @Param("performanceId") Long performanceId
+    );
+
+    /**
+   * Finds Reservation with highest ReservationNumber.
+   *
+   * @return highest ReservationNumber
+   */
+    @Query("SELECT MAX(number) FROM Reservation")
+    Long findMaxReservationNumber();
 }

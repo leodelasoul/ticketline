@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
@@ -17,6 +18,7 @@ import lombok.Setter;
 public class SeatWithReservationIdDto {
 
     @NotNull(message = "Seat id cant be null")
+    @ExistSeatId
     private Long seatId;
 
     @Positive(message = "seat number needs to be positiv")
