@@ -2,15 +2,21 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -40,6 +46,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     Reservation save(Reservation reservation);
 
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            INSERT INTO reservations (number, status, date, performance_id, seat_id, user_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, nativeQuery = true)
+    int save(Long number, String status, LocalDateTime date, Long performanceId, Long seatId, Long userId);
+
     /**
      * Finds all reservation with given performance and seat id.
      *
@@ -56,8 +71,32 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     void removeReservationByUser(@NotNull(message = "user can't be null") User user);
 
+    /**
+     * Finds all reservations associated with the specified order.
+     *
+     * @param order the order for which to find reservations; must not be null
+     * @return a list of reservations linked to the given order
+     */
     List<Reservation> findReservationsByOrder(Order order);
 
+    /**
+     * Finds all reservations that are linked to a specific order by ID.
+     *
+     * @param orderId the ID of the order
+     * @return a list of reservations associated with the given order ID
+     */
+    List<Reservation> findReservationsByOrderId(Long orderId);
+
+
+    List<Reservation> findReservationByPerformanceAndSeat(Performance performance, Seat seat);
+
+
+    /**
+     * Retrieves reservation detail information used for invoice generation.
+     *
+     * @param id the ID of the reservation to retrieve details for
+     * @return an {@link InvoiceReservationDetailDto} containing sector ID, performance ID, start time, and artist name
+     */
     @Query("""
         SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto(
         r.seat.sector.id,
@@ -71,19 +110,172 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         """)
     InvoiceReservationDetailDto findReservationDetail(@Param("reservation") Long id);
 
+
+    /**
+     * Retrieves all orders made by a user identified by their email.
+     *
+     * @param email the email of the user
+     * @return a list of {@link Order} entities placed by the specified user
+     */
     @Query("""
         SELECT o
         FROM Reservation r
-        JOIN Order o On r.order = o
+        JOIN Order o ON r.order = o
         JOIN User u ON r.user = u
         WHERE u.email = :email
         """)
     List<Order> findOrderByUserEmail(@Param("email") String email);
 
+    /**
+     * Checks whether a reservation with the given ID exists and has the status 'BOUGHT'.
+     *
+     * @param reservationId the ID of the reservation to check
+     * @return true if the reservation exists and is 'BOUGHT'; false otherwise
+     */
+    @Query("""
+        SELECT CASE WHEN EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.id = :reservationId AND r.status = 'BOUGHT'
+        )
+        THEN CAST(1 AS boolean)
+        ELSE CAST(0 AS boolean ) END
+        """)
+    boolean existTicketBought(@Param("reservationId") Long reservationId);
+
+
+    /**
+     * Checks whether any reservation associated with the given order ID has the status 'BOUGHT'.
+     *
+     * @param orderId the ID of the order to check
+     * @return true if any reservation in the order is 'BOUGHT'; false otherwise
+     */
+    @Query("""
+        SELECT CASE WHEN EXISTS (
+        SELECT r
+        FROM Reservation r
+        WHERE r.order.id = :orderId AND r.status = 'BOUGHT'
+        )
+        THEN CAST(1 AS boolean)
+        ELSE CAST(0 AS boolean ) END
+        """)
+    boolean existTicketBoughtByOrderId(@Param("orderId") Long orderId);
+
+
+    /**
+     * Retrieves a paginated list of distinct reservation numbers for a user, ordered by reservation number.
+     *
+     * @param email    the email address of the user
+     * @param pageable pagination information
+     * @return a page of distinct reservation numbers associated with the user
+     */
+    @Query("""
+          SELECT DISTINCT r.number
+          FROM Reservation r
+          WHERE r.user.email = :email
+          ORDER BY r.number
+        """)
+    Page<Long> findDistinctReservationNumbersByUserEmail(
+        @Param("email") String email,
+        Pageable pageable
+    );
+
+
+    /**
+     * Retrieves all reservations for a user by email, filtered by a list of reservation numbers.
+     * Additionally fetches related performance, event, artist, venue, seat, and sector details.
+     *
+     * @param email   the email of the user
+     * @param numbers the list of reservation numbers to filter by
+     * @return a list of {@link Reservation} entities matching the user email and reservation numbers
+     */
+    @Query("""
+        SELECT r
+        FROM Reservation r
+        WHERE r.user.email = :email
+          AND r.number IN :numbers
+        ORDER BY r.date DESC
+        """)
+    @EntityGraph(attributePaths = {
+        "performance",
+        "performance.event",
+        "performance.artist",
+        "performance.event.venue",
+        "seat",
+        "seat.sector"
+    })
+    List<Reservation> findAllByUserEmailAndReservationNumber(
+        @Param("email") String email,
+        @Param("numbers") List<Long> numbers
+    );
+
+    @Modifying
+    @Transactional
+    @Query("""
+            DELETE FROM Reservation r
+            WHERE r.status = 'PICKUP'
+              AND r.performance.id IN (
+                  SELECT p.id FROM Performance p
+                  WHERE p.startTime < :cutoff
+              )
+        """)
+    int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
+
+    /**
+     * Updates the reservation status to 'CANCELLED' for all reservations belonging to the specified order.
+     *
+     * @param orderId the ID of the order whose reservations should be cancelled
+     */
     @Modifying
     @Transactional
     @Query("""
         UPDATE Reservation r SET r.status = 'CANCELLED' WHERE r.order.id = :order_id
         """)
     void updateReservationStatusByOrderId(@Param("order_id") long orderId);
+
+    /**
+   * Updates the status and order ID of all reservations with the given reservation number.
+   *
+   * @param status           the new status to set for the reservations
+   * @param orderId          the order ID to assign to the reservations
+   * @param reservationNumber the reservation number identifying the reservations to update
+   */
+    @Modifying
+    @Query("""
+        UPDATE Reservation r
+                SET r.status = :status, r.order.id = :orderId
+                WHERE r.number = :reservationNumber AND r.user.email = :email
+        """)
+    void updateReservationToBought(@Param("status") ReservationStatus status, @Param("orderId") Long orderId, @Param("reservationNumber") Long reservationNumber, @Param("email") String email);
+
+    /**
+   * Updates the status, order ID, and reservation number for a single reservation identified by seat ID and reservation number.
+   *
+   * @param status            the new status to set for the reservation
+   * @param orderId           the order ID to assign to the reservation
+   * @param reservationNumber the reservation number identifying the reservation to update
+   * @param seatId            the ID of the seat associated with the reservation to update
+   */
+    @Modifying
+    @Query(value = """
+        UPDATE Reservation r
+           SET r.status = :status, r.order.id = :orderId, r.number = :reservationNumber
+           WHERE r.seat.id = :seatId AND r.user.email = :email AND r.performance.id = :performanceId
+        """)
+    void updateSingleReservationToBought(
+        @Param("status") ReservationStatus status,
+        @Param("orderId") Long orderId,
+        @Param("reservationNumber") Long reservationNumber,
+        @Param("seatId") Long seatId,
+        @Param("email") String email,
+        @Param("performanceId") Long performanceId
+    );
+
+    /**
+   * Finds Reservation with highest ReservationNumber.
+   *
+   * @return highest ReservationNumber
+   */
+    @Query("SELECT MAX(number) FROM Reservation")
+    Long findMaxReservationNumber();
 }

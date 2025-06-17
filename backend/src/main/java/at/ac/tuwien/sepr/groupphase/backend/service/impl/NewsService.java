@@ -24,7 +24,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
@@ -109,9 +108,10 @@ public class NewsService implements INewsService {
             news.setEvent(event);
         }
 
-        if (picture != null && ! picture.isEmpty()) {
+        if (picture != null && !picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
+                news.setMimeType(picture.getContentType());
             } catch (IOException e) {
                 throw new ImageProcessingException("Failed to read the uploaded image", e);
             }

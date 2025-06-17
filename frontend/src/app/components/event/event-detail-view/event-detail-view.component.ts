@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { EventService } from '../../../services/event.service';
 import { EventDto } from '../../../dtos/event';
 import { Performance } from '../../../dtos/performance';
@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-event-detail-view',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './event-detail-view.component.html',
   styleUrl: './event-detail-view.component.scss',
 })
@@ -116,7 +116,7 @@ export class EventDetailViewComponent implements OnInit {
 
       const date = new Date(+year, +month - 1, +day);
 
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString('en-GB', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

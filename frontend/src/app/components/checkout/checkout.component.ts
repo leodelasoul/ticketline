@@ -1,0 +1,161 @@
+import { Component, OnInit } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { CheckoutService } from '../../services/checkout.service';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { ReservationInfoDto } from '../../dtos/reservation';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-checkout',
+  templateUrl: './checkout.component.html',
+  imports: [FormsModule, CommonModule],
+  styleUrls: ['./checkout.component.scss'],
+})
+export class CheckoutComponent implements OnInit {
+  checkoutData = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    country: '',
+    city: '',
+    postalCode: '',
+    phoneNumber: '',
+    address: '',
+    reservationInfo: null as ReservationInfoDto | null,
+    isSingleTicket: false,
+    singleSeatId: '',
+  };
+  paydata = {
+    cardName: '',
+    cardNumber: '',
+    expiryDate: '',
+    cvc: '',
+  };
+
+  errorMessage = '';
+  error = false;
+  seatPricesMap: Map<number, number> = new Map<number, number>();
+  totalSeatPriceCounter: number = 0;
+  eventName: string = '';
+
+  constructor(
+    private checkoutService: CheckoutService,
+    private toastr: ToastrService,
+    private router: Router
+  ) {}
+
+  ngOnInit() {
+    const nav = this.router.getCurrentNavigation();
+    const state = nav?.extras?.state || history.state;
+
+    this.checkoutData.reservationInfo = state.reservationInfo ?? null;
+
+    this.checkoutData.isSingleTicket = state.isSingleTicket ?? false;
+    this.checkoutData.singleSeatId = state.singleTicketId ?? null;
+    this.eventName = state.eventName;
+
+    if (
+      this.checkoutData.isSingleTicket &&
+      this.checkoutData.singleSeatId &&
+      this.checkoutData.reservationInfo?.seats
+    ) {
+      this.checkoutData.reservationInfo = {
+        ...this.checkoutData.reservationInfo,
+        seats: this.checkoutData.reservationInfo.seats.filter(s => s.seatId === Number(this.checkoutData.singleSeatId)),
+      };
+    }
+
+    if (this.checkoutData.reservationInfo) {
+      this.checkoutService.getPriceForSeats(this.checkoutData.reservationInfo).subscribe({
+        next: prices => {
+          this.seatPricesMap = prices;
+          this.totalSeatPriceCounter = this.checkoutData.reservationInfo.seats
+            .map(seat => this.seatPricesMap.get(seat.seatId) || 0)
+            .reduce((sum, price) => sum + price, 0);
+        },
+        error: error => {
+          console.error('Failed to load Data' + error.error?.message || error?.message);
+        },
+      });
+    }
+  }
+  onSubmit(personalForm: NgForm, cardForm: NgForm) {
+    if (!this.validateCardDetails()) {
+      return;
+    }
+    if (personalForm.valid && cardForm.valid) {
+      const isSingle = this.checkoutData.isSingleTicket && this.checkoutData.singleSeatId;
+      const call$ = isSingle
+        ? this.checkoutService.createCheckoutFromSingleReservation(this.checkoutData)
+        : this.checkoutService.createCheckoutFromReservation(this.checkoutData);
+      call$.subscribe({
+        next: () => {
+          this.toastr.success('Successfully bought');
+          this.router.navigate(['/order']);
+        },
+        error: error => {
+          this.handleError(error);
+        },
+      });
+    }
+  }
+
+  private handleError(error: any) {
+    this.error = true;
+
+    let message = 'An unknown error occured';
+    if (typeof error.error === 'object') {
+      if (error.error.errors) {
+        message = Object.values(error.error.errors).join('\n');
+      } else {
+        message = error.error.detail || error.error.message || error.error.error || 'An error occurred.';
+      }
+    } else if (typeof error.error === 'string') {
+      message = error.error?.detail || error.error?.error || 'Validation error';
+    }
+
+    this.errorMessage = message;
+    this.toastr.error(message, 'Error');
+  }
+
+  get totalSeatPrice(): number {
+    if (!this.seatPriceArray || this.seatPriceArray.length === 0) {
+      return 0;
+    }
+    return this.seatPriceArray.map(entry => entry.price || 0).reduce((sum, price) => sum + price, 0);
+  }
+
+  get seatPriceArray(): { seatId: number; row: number; col: number; price: number }[] {
+    if (!this.checkoutData.reservationInfo?.seats) return [];
+
+    return this.checkoutData.reservationInfo.seats.map(seat => ({
+      seatId: seat.seatId,
+      row: seat.rowNumber,
+      col: seat.columnNumber,
+      sector: seat.sectorName,
+      price: this.seatPricesMap.get(seat.seatId) ?? 0,
+    }));
+  }
+
+  private validateCardDetails(): boolean {
+    if (this.paydata.cardName.length > 40) {
+      this.toastr.error('Card owner name is too long. Please enter a shorter name.', 'Invalid Name');
+      return;
+    }
+
+    if (!/^\d{13,19}$/.test(this.paydata.cardNumber.replace(/\s+/g, ''))) {
+      this.toastr.error(
+        'The card number you entered is invalid. Please check the number and try again.',
+        'Invalid Card Number'
+      );
+      return;
+    }
+
+    if (!/^\d{3}$/.test(this.paydata.cvc)) {
+      this.toastr.error('CVC must be exactly 3 digits.', 'Invalid CVC');
+      return;
+    }
+    return true;
+  }
+}

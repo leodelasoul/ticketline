@@ -1,9 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.service.IOrderService;
-
-import java.lang.invoke.MethodHandles;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +13,13 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import java.lang.invoke.MethodHandles;
 
 @RestController
 @RequestMapping("/api/v1/order")
 public class OrderEndpoint {
-    private final IOrderService orderService;
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private final IOrderService orderService;
 
     @Autowired
     public OrderEndpoint(IOrderService orderService) {
@@ -35,7 +33,7 @@ public class OrderEndpoint {
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("/{id}/cancel")
+    @DeleteMapping("{id}")
     public ResponseEntity<Void> cancelOrder(@PathVariable("id") long id) {
         LOG.info("DELETE /api/v1/order/{}/cancel", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

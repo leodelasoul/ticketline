@@ -4,10 +4,9 @@ import at.ac.tuwien.sepr.groupphase.backend.config.properties.SecurityProperties
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
-
-import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.List;
+import javax.crypto.SecretKey;
 
 @Component
 public class JwtTokenizer {

@@ -135,6 +135,16 @@
             <artifactId>pdfbox</artifactId>
             <version>3.0.5</version>
         </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.3.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>3.3.0</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -172,6 +182,31 @@
                                 <exclude>at/ac/tuwien/sepr/groupphase/backend/integrationtest/**</exclude>
                             </excludes>
                             <runOrder>random</runOrder>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.10</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <excludes>
+                                <exclude>at/ac/tuwien/sepr/groupphase/backend/entity/**</exclude>
+                                <exclude>at/ac/tuwien/sepr/groupphase/backend/endpoint/dto/**</exclude>
+                            </excludes>
                         </configuration>
                     </execution>
                 </executions>

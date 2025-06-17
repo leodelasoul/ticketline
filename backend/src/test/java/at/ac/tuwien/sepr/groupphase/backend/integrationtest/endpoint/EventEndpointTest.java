@@ -36,7 +36,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -256,6 +255,7 @@ public class EventEndpointTest {
             .performance(performance1)
             .seat(seat1)
             .user(user1)
+            .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15))
             .build();
 
         Reservation reservation2 = Reservation.builder()
@@ -264,6 +264,7 @@ public class EventEndpointTest {
             .performance(performance1)
             .seat(seat2)
             .user(user1)
+            .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15))
             .build();
         Reservation reservation3 = Reservation.builder()
             .status(ReservationStatus.BOUGHT)
@@ -271,6 +272,7 @@ public class EventEndpointTest {
             .performance(performanceNoImage)
             .seat(seat3)
             .user(user1)
+            .date(LocalDateTime.of(2024, 6, 1, 15, 15, 15))
             .build();
 
         reservationRepository.save(reservation1);

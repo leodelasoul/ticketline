@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationMinimalDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -15,18 +15,18 @@ import org.springframework.stereotype.Component;
  * Validator for checking if given Reservation has consistent Stage.
  */
 @Component
-public class ConsistentStageValidator implements ConstraintValidator<ConsistentStage, ReservationMinimalDto> {
+public class ConsistentStageValidator implements ConstraintValidator<ConsistentStage, SeatWithPerformanceAndStatusDto> {
     @Autowired
     private SeatRepository seatRepository;
     @Autowired
     private PerformanceRepository performanceRepository;
 
     @Override
-    public boolean isValid(ReservationMinimalDto reservation, ConstraintValidatorContext constraintValidatorContext) {
+    public boolean isValid(SeatWithPerformanceAndStatusDto reservation, ConstraintValidatorContext constraintValidatorContext) {
         if (reservation == null || performanceRepository == null || seatRepository == null) {
             return true;
         }
-        Seat seat = seatRepository.findSeatById(reservation.getSeatId());
+        Seat seat = seatRepository.findSeatById(reservation.getId());
         Performance performance = performanceRepository.findPerformanceById(reservation.getPerformanceId());
         if (seat == null || performance == null) {
             return true;

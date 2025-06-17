@@ -7,21 +7,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
-import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.InvoiceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.InvoiceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
-
-import java.awt.Color;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -30,14 +22,17 @@ import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 
 @Service
 public class InvoiceService implements IInvoiceService {
-
-    private final InvoiceRepository invoiceRepository;
-    private final OrderRepository orderRepository;
-    private final ReservationRepository reservationRepository;
 
     //Constant Strings for Invoice generation
     private static final String COMPANY_LOGO = "Ticket System";
@@ -48,15 +43,20 @@ public class InvoiceService implements IInvoiceService {
     private static final String COMPANY_MAIL = "ticketline425@gmail.com";
     private static final String COMPANY_UID = "ATU12345678";
     private static final int UST = 13;
+    private final InvoiceRepository invoiceRepository;
+    private final OrderRepository orderRepository;
+    private final ReservationRepository reservationRepository;
     private final PriceRepository priceRepository;
+    private final InvoiceMapper invoiceMapper;
 
 
     @Autowired
-    public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository) {
+    public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository, InvoiceMapper invoiceMapper) {
         this.invoiceRepository = invoiceRepository;
         this.orderRepository = orderRepository;
         this.reservationRepository = reservationRepository;
         this.priceRepository = priceRepository;
+        this.invoiceMapper = invoiceMapper;
     }
 
     @Override
@@ -69,6 +69,7 @@ public class InvoiceService implements IInvoiceService {
         return generateInvoice(orderId, true);
     }
 
+    @Transactional
     @Override
     public InvoiceDetailDto createInvoice(Long orderId) {
         Invoice invoice = Invoice.builder()
@@ -89,6 +90,9 @@ public class InvoiceService implements IInvoiceService {
     @Override
     public boolean verifyCaller(String email, Long orderId) {
         List<Order> orders = reservationRepository.findOrderByUserEmail(email);
+        if (orders.isEmpty()) {
+            return false;
+        }
         for (Order order : orders) {
             if (order.getId().equals(orderId)) {
                 return true;
@@ -105,25 +109,26 @@ public class InvoiceService implements IInvoiceService {
         }
     }
 
-    private Invoice getProperInvoice(Long orderId, boolean cancellation) {
+    @Override
+    public InvoiceDetailDto getProperInvoice(Long orderId, boolean cancellation) {
         List<Invoice> invoices = invoiceRepository.findInvoicesByOrderId(orderId);
-        if (invoices.size() == 1 && ! cancellation) {
-            return invoices.getFirst();
+        if (invoices.size() == 1 && !cancellation) {
+            return invoiceMapper.toInvoiceDetailDto(invoices.getFirst());
         }
         if (invoices.size() == 2) {
             Invoice invoice1 = invoices.get(0);
             Invoice invoice2 = invoices.get(1);
             if (cancellation) {
                 if (invoice1.getCreationDate().isBefore(invoice2.getCreationDate())) {
-                    return invoice2;
+                    return invoiceMapper.toInvoiceDetailDto(invoice2);
                 } else {
-                    return invoice1;
+                    return invoiceMapper.toInvoiceDetailDto(invoice1);
                 }
             } else {
                 if (invoice2.getCreationDate().isBefore(invoice1.getCreationDate())) {
-                    return invoice2;
+                    return invoiceMapper.toInvoiceDetailDto(invoice2);
                 } else {
-                    return invoice1;
+                    return invoiceMapper.toInvoiceDetailDto(invoice1);
                 }
             }
         }
@@ -145,8 +150,7 @@ public class InvoiceService implements IInvoiceService {
             throw new NotFoundException("Given order does not exist");
         }
         List<Reservation> reservations = reservationRepository.findReservationsByOrder(order);
-        User user = reservations.getFirst().getUser();
-        Invoice invoice = getProperInvoice(orderId, cancellation);
+        InvoiceDetailDto invoice = getProperInvoice(orderId, cancellation);
 
         //PDF CREATION
         PDDocument document = new PDDocument();
@@ -177,13 +181,13 @@ public class InvoiceService implements IInvoiceService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
             cs.newLineAtOffset(margin, y - 80);
             cs.showText("An");
-            cs.newLineAtOffset(0, - 15);
-            cs.showText(user.getFirstName() + " " + user.getLastName());
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
+            cs.showText(order.getFirstName() + " " + order.getLastName());
+            cs.newLineAtOffset(0, -15);
             cs.showText(order.getStreet());
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText(order.getCity());
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText(order.getCountry());
             cs.endText();
 
@@ -200,11 +204,11 @@ public class InvoiceService implements IInvoiceService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
             cs.newLineAtOffset(rightX, y - 15);
             cs.showText(COMPANY_STREET);
-            cs.newLineAtOffset(0, - 12);
+            cs.newLineAtOffset(0, -12);
             cs.showText(COMPANY_CITY);
-            cs.newLineAtOffset(0, - 20);
+            cs.newLineAtOffset(0, -20);
             cs.showText("Telefon: " + COMPANY_TELEFON);
-            cs.newLineAtOffset(0, - 12);
+            cs.newLineAtOffset(0, -12);
             cs.showText("E-Mail: " + COMPANY_MAIL);
             cs.endText();
 
@@ -213,7 +217,7 @@ public class InvoiceService implements IInvoiceService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
             cs.newLineAtOffset(rightX, y - 90);
             cs.showText("UID: " + COMPANY_UID);
-            cs.newLineAtOffset(0, - 12);
+            cs.newLineAtOffset(0, -12);
             if (cancellation) {
                 cs.showText("Original RechnungNr.: " + getProperInvoice(orderId, false).getInvoiceNumber());
             }
@@ -225,7 +229,7 @@ public class InvoiceService implements IInvoiceService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
             cs.newLineAtOffset(rightX, y - 130);
             cs.showText("RechnungNr.: " + invoice.getInvoiceNumber());
-            cs.newLineAtOffset(0, - 12);
+            cs.newLineAtOffset(0, -12);
             cs.showText("Rechnungsdatum: " + invoice.getCreationDate().format(DateTimeFormatter.ISO_DATE));
             cs.endText();
 

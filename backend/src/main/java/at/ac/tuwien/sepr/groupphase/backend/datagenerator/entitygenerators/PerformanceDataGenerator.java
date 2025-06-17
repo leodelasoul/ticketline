@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
@@ -23,7 +22,7 @@ import java.util.List;
 @Component
 public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 100;
+    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
     private static final String mimeType = "image/png"; //be careful, type is hardcoded change when

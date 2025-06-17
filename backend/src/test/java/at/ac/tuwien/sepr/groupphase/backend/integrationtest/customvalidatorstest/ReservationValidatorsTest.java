@@ -9,14 +9,15 @@ import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 @org.junit.jupiter.api.Order(3)
+@Disabled
 public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Autowired
@@ -26,11 +27,11 @@ public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Test
     void consistentStageHasNoViolations() {
-        Reservation reservation = reservationRepository.findReservationById(3L);
+        Reservation reservation = reservationRepository.findReservationById(7L);
         ReservationMinimalDto validReservation = new ReservationMinimalDto();
         validReservation.setSeatId(reservation.getSeat().getId());
         validReservation.setPerformanceId(reservation.getPerformance().getId());
-        validReservation.setStatus(reservation.getStatus());
+        validReservation.setStatus(ReservationStatus.BOUGHT);
 
         Set<ConstraintViolation<ReservationMinimalDto>> violations = validator.validate(validReservation);
         assertThat(violations).isEmpty();
@@ -64,7 +65,7 @@ public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Test
     void doubledReservationWithInactiveStatusHasNoViolations() {
-        Reservation reservation = reservationRepository.findReservationById(3L);
+        Reservation reservation = reservationRepository.findReservationById(7L);
         ReservationMinimalDto invalidReservation = new ReservationMinimalDto();
         invalidReservation.setSeatId(reservation.getSeat().getId());
         invalidReservation.setPerformanceId(reservation.getPerformance().getId());

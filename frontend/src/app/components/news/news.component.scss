@@ -91,3 +91,12 @@
   /* slightly darker on hover */
   background-color: darkred;
 }
+
+.buttonLayout {
+  display: flex;
+  justify-content: space-between;
+}
+
+.form-switch {
+  font-size: 20px;
+}

@@ -1,0 +1,257 @@
+<div class="container">
+  <h2 class="text-center fw-bold">Checkout</h2>
+  <div class="p-3">
+    <div *ngIf="seatPriceArray.length > 0" class="mb-3">
+      <div *ngIf="eventName" class="text-center mb-2">
+        <h5 class="fw-semibold text-primary-emphasis" style="letter-spacing: 0.5px">Tickets for "{{ eventName }}"</h5>
+      </div>
+      <ul class="list-group shadow-sm rounded-3">
+        <li
+          *ngFor="let entry of seatPriceArray"
+          class="list-group-item d-flex justify-content-between align-items-center px-3 py-2"
+          style="font-size: 0.96rem"
+        >
+          <span>
+            <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
+            Row:
+            <span class="fw-medium m-1">{{ entry.row }},</span>
+            Column:
+            <span class="fw-medium m-1">{{ entry.col }},</span>
+            Sector:
+            <span class="fw-medium m-1">{{ entry.sector }}</span>
+          </span>
+          <span class="badge bg-primary rounded-pill px-2 py-1" style="font-size: 0.93rem">
+            {{ entry.price | number: '1.2-2' }} €
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div class="text-end mt-1">
+      <span class="fw-bold" style="font-size: 1rem">Total:</span>
+      <span class="fw-semibold" style="font-size: 1rem">{{ totalSeatPrice | number: '1.2-2' }} €</span>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="card p-4 shadow-sm">
+        <h4 class="fw-semibold mb-4 text-center">Personal Information</h4>
+        <form #personalForm="ngForm">
+          <div class="row mb-3">
+            <div class="col">
+              <label for="firstName" class="form-label mb-1">First Name</label>
+              <input
+                id="firstName"
+                type="text"
+                class="form-control"
+                name="firstName"
+                [(ngModel)]="checkoutData.firstName"
+                #firstNameModel="ngModel"
+                required
+              />
+              @if (firstNameModel.invalid && (firstNameModel.touched || firstNameModel.dirty)) {
+                <div class="invalid-feedback d-block">First name is required</div>
+              }
+            </div>
+            <div class="col">
+              <label for="surname" class="form-label mb-1">Surname</label>
+              <input
+                id="surname"
+                type="text"
+                class="form-control"
+                name="surname"
+                [(ngModel)]="checkoutData.lastName"
+                #surnameModel="ngModel"
+                required
+              />
+              @if (surnameModel.invalid && (surnameModel.touched || surnameModel.dirty)) {
+                <div class="invalid-feedback d-block">Surname is required</div>
+              }
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label mb-1">Email</label>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              name="email"
+              [(ngModel)]="checkoutData.email"
+              #emailModel="ngModel"
+              required
+            />
+            @if (emailModel.invalid && (emailModel.touched || emailModel.dirty)) {
+              <div class="invalid-feedback d-block">Email is required</div>
+            }
+          </div>
+
+          <div class="row mb-3">
+            <div class="col">
+              <label for="country" class="form-label mb-1">Country</label>
+              <input
+                id="country"
+                type="text"
+                class="form-control"
+                name="country"
+                [(ngModel)]="checkoutData.country"
+                #countryModel="ngModel"
+                required
+              />
+              @if (countryModel.invalid && (countryModel.touched || countryModel.dirty)) {
+                <div class="invalid-feedback d-block">Country is required</div>
+              }
+            </div>
+            <div class="col">
+              <label for="city" class="form-label mb-1">City</label>
+              <input
+                id="city"
+                type="text"
+                class="form-control"
+                name="city"
+                [(ngModel)]="checkoutData.city"
+                #cityModel="ngModel"
+                required
+              />
+              @if (cityModel.invalid && (cityModel.touched || cityModel.dirty)) {
+                <div class="invalid-feedback d-block">City is required</div>
+              }
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col">
+              <label for="postalCode" class="form-label mb-1">Postal Code</label>
+              <input
+                id="postalCode"
+                type="text"
+                class="form-control"
+                name="postalCode"
+                [(ngModel)]="checkoutData.postalCode"
+                #postalCodeModel="ngModel"
+                required
+              />
+              @if (postalCodeModel.invalid && (postalCodeModel.touched || postalCodeModel.dirty)) {
+                <div class="invalid-feedback d-block">Postal code is required</div>
+              }
+            </div>
+            <div class="col">
+              <label for="phone" class="form-label mb-1">Phone Number</label>
+              <input
+                id="phone"
+                type="text"
+                class="form-control"
+                name="phone"
+                [(ngModel)]="checkoutData.phoneNumber"
+                #phoneModel="ngModel"
+                required
+              />
+              @if (phoneModel.invalid && (phoneModel.touched || phoneModel.dirty)) {
+                <div class="invalid-feedback d-block">Phone number is required</div>
+              }
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="address" class="form-label mb-1">Address</label>
+            <input
+              id="address"
+              type="text"
+              class="form-control"
+              name="address"
+              [(ngModel)]="checkoutData.address"
+              #addressModel="ngModel"
+              required
+            />
+            @if (addressModel.invalid && (addressModel.touched || addressModel.dirty)) {
+              <div class="invalid-feedback d-block">Address is required</div>
+            }
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-4 shadow-sm">
+        <h4 class="fw-semibold mb-4 text-center">Card Details</h4>
+        <form #cardForm="ngForm">
+          <div class="mb-3">
+            <label for="cardName" class="form-label mb-1">Name of Card Owner</label>
+            <input
+              id="cardName"
+              type="text"
+              class="form-control"
+              name="cardName"
+              maxlength="100"
+              minlength="1"
+              [(ngModel)]="paydata.cardName"
+              #cardNameModel="ngModel"
+              required
+            />
+            @if (cardNameModel.invalid && (cardNameModel.touched || cardNameModel.dirty)) {
+              <div class="invalid-feedback d-block">Card owner name is required</div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="cardNumber" class="form-label mb-1">Card Number</label>
+            <input
+              id="cardNumber"
+              type="text"
+              class="form-control"
+              name="cardNumber"
+              pattern="^[0-9]{16}$"
+              [(ngModel)]="paydata.cardNumber"
+              #cardNumberModel="ngModel"
+              required
+            />
+            @if (cardNumberModel.invalid && (cardNumberModel.touched || cardNumberModel.dirty)) {
+              <div class="invalid-feedback d-block">Card number is required</div>
+            }
+          </div>
+
+          <div class="row mb-3">
+            <div class="col">
+              <label for="expiry" class="form-label mb-1">Expiry (MM/YY)</label>
+              <input
+                id="expiry"
+                type="text"
+                class="form-control"
+                name="expiry"
+                [(ngModel)]="paydata.expiryDate"
+                #expiryModel="ngModel"
+                required
+              />
+              @if (expiryModel.invalid && (expiryModel.touched || expiryModel.dirty)) {
+                <div class="invalid-feedback d-block">Expiry date is required</div>
+              }
+            </div>
+            <div class="col">
+              <label for="cvc" class="form-label mb-1">CVC</label>
+              <input
+                id="cvc"
+                type="text"
+                class="form-control"
+                name="cvc"
+                [(ngModel)]="paydata.cvc"
+                #cvcModel="ngModel"
+                pattern="^[0-9]{3}$"
+                required
+              />
+              @if (cvcModel.invalid && (cvcModel.touched || cvcModel.dirty)) {
+                <div class="invalid-feedback d-block">CVC is required</div>
+              }
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mt-4">
+    <button
+      class="btn btn-dark px-5 py-2"
+      [disabled]="!personalForm.valid || !cardForm.valid"
+      (click)="onSubmit(personalForm, cardForm)"
+    >
+      Pay
+    </button>
+  </div>
+</div>

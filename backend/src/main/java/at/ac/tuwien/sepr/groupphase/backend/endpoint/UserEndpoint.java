@@ -4,8 +4,10 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.OnlySelfUpdateException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
@@ -18,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -31,7 +34,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
 
@@ -86,23 +88,13 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/find")
     public ResponseEntity<UserDetailDto> getByEmail(@RequestParam("email") String email) {
         LOGGER.info("GET /api/v1/user/find");
         LOGGER.debug("request parameters: {}", email);
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return ResponseEntity.ok(userService.getByEmail(email));
 
-        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            UserDetailDto user = userService.getByEmail(email);
-            return ResponseEntity.ok(user);
-        } else {
-            if (auth.getName().equals(email)) {
-                UserDetailDto user = userService.getByEmail(email);
-                return ResponseEntity.ok(user);
-            } else {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-            }
-        }
     }
 
 
@@ -115,11 +107,11 @@ public class UserEndpoint {
      * @return user register data for a email contains the verificationcode and a few personal data
      */
     @PostMapping(value = "/verificationCode")
-    public ResponseEntity<UserRegisterDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
+    public ResponseEntity<UserRegisterResponseDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/verificationCode");
         LOGGER.debug("request body: {}", userDto);
 
-        UserRegisterDto userData = userService.createVerificationCode(userDto);
+        UserRegisterResponseDto userData = userService.createVerificationCode(userDto);
         String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
         emailService.sendVerificationCodeEmail(userDto, verificationLink);
         return ResponseEntity.status(HttpStatus.CREATED).body(userData);
@@ -154,21 +146,11 @@ public class UserEndpoint {
      * @return A user with detail info
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @GetMapping("/{id}")
     public ResponseEntity<UserDetailDto> getById(@PathVariable("id") long id) {
         LOGGER.info("GET " + "/api/v1/user/{}", id);
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
-            UserDetailDto user = userService.getById(id);
-            return ResponseEntity.ok(user);
-        } else {
-            if (userService.getByEmail(auth.getName()).getId() == id) {
-                UserDetailDto user = userService.getById(id);
-                return ResponseEntity.ok(user);
-            } else {
-                return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-            }
-        }
+        return ResponseEntity.ok(userService.getById(id));
     }
 
     /**
@@ -230,7 +212,7 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/block/{id}")
     public ResponseEntity<Void> blockUser(@PathVariable("id") long id) {
-        LOGGER.info("GET " + "/api/v1/user/unblock/" + "{}", id);
+        LOGGER.info("GET " + "/api/v1/user/block/" + "{}", id);
         userService.blockUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
 
@@ -243,9 +225,9 @@ public class UserEndpoint {
      * @return No content response if succeeded
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable("id") long id) {
-        LOGGER.info("DELETE " + "/api/v1/user/delete/" + "{}", id);
+        LOGGER.info("DELETE " + "/api/v1/user/" + "{}", id);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
@@ -258,5 +240,24 @@ public class UserEndpoint {
             }
         }
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    /**
+     * updates a user or admin by id json body is validated, can only does it on themselves.
+     *
+     * @param id      the id that belongs to the updated user
+     * @param userDto json body of updated user
+     * @return a retruned dto of the updated fields
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PutMapping({"{id}"})
+    public ResponseEntity<UserDetailDto> update(@PathVariable("id") long id, @RequestBody @Valid UserUpdateDto userDto) {
+        LOGGER.info("UPDATE " + "/api/v1/user/" + "{}", id);
+        if (userDto.getId() == id) {
+            UserDetailDto user = userService.update(userDto);
+            return ResponseEntity.ok(user);
+        } else {
+            throw new OnlySelfUpdateException("You can only update your own account");
+        }
     }
 }

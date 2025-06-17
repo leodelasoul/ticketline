@@ -3,7 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import org.springframework.data.jpa.repository.JpaRepository;
-
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 /**
@@ -32,5 +33,33 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      * @return the saved price entity
      */
     Price save(Price price);
+
+    /**
+   * Finds all prices for the given sector IDs and a performance ID.
+   *
+   * @param sectorId     the list of sector IDs to filter by
+   * @param performanceID the performance ID to filter by
+   * @return a list of {@link Price} entities matching the provided sector IDs and performance ID
+   */
+    @Query("""
+        SELECT p FROM Price p
+            WHERE p.sector.id in :sectorIds
+                AND p.performance.id in :performanceId
+        """)
+    List<Price> findBySectorIdAndPerformanceID(@Param("sectorIds") List<Long> sectorId, @Param("performanceId") Long performanceID);
+
+    @Query("""
+            SELECT s.id, p.price
+            FROM Seat s
+            JOIN s.sector sec
+            JOIN Price p ON p.sector = sec
+            WHERE s.id IN :seatIds
+              AND p.performance.id = :performanceId
+        """)
+    List<Object[]> findSeatIdAndPriceBySeatIdsAndPerformance(
+        @Param("seatIds") List<Long> seatIds,
+        @Param("performanceId") Long performanceId
+    );
+
 
 }

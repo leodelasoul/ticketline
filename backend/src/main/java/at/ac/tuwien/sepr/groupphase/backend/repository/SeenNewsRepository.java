@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
 /**
@@ -51,4 +50,6 @@ public interface SeenNewsRepository extends JpaRepository<SeenNews, Long> {
     @Transactional
     @Modifying
     void deleteAllByNews(at.ac.tuwien.sepr.groupphase.backend.entity.News news);
+
+    List<SeenNews> findByUserOrderByNews_ExpirationDateDesc(User user);
 }

@@ -1,7 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.datagenerationtests;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
@@ -30,16 +28,44 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
-import java.util.List;
 import org.assertj.core.api.AssertionsForInterfaceTypes;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Order(1)
 public class DataGenerationTests extends BaseIntegrationTest {
     @Autowired
     private ArtistRepository artistRepository;
+    @Autowired
+    private EventRepository eventRepository;
+    @Autowired
+    private InvoiceRepository invoiceRepository;
+    @Autowired
+    private NewsRepository newsRepository;
+    @Autowired
+    private OrderRepository orderRepository;
+    @Autowired
+    private PerformanceRepository performanceRepository;
+    @Autowired
+    private PriceRepository priceRepository;
+    @Autowired
+    private ReservationRepository reservationRepository;
+    @Autowired
+    private SeatRepository seatRepository;
+    @Autowired
+    private SectorRepository sectorRepository;
+    @Autowired
+    private SeenNewsRepository seenNewsRepository;
+    @Autowired
+    private StageRepository stageRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private VenueRepository venueRepository;
 
     @Test
     void getAllGeneratedArtists() {
@@ -47,26 +73,17 @@ public class DataGenerationTests extends BaseIntegrationTest {
         assertThat(artists).hasSize(60);
     }
 
-    @Autowired
-    private EventRepository eventRepository;
-
     @Test
     void getAllGeneratedEvents() {
         List<Event> events = eventRepository.findAll();
         assertThat(events).hasSize(60);
     }
 
-    @Autowired
-    private InvoiceRepository invoiceRepository;
-
     @Test
     void getAllGeneratedInvoices() {
         List<Invoice> invoices = invoiceRepository.findAll();
-        assertThat(invoices).hasSize(600);
+        assertThat(invoices).hasSize(450);
     }
-
-    @Autowired
-    private NewsRepository newsRepository;
 
     @Test
     void getAllGeneratedNews() {
@@ -74,44 +91,29 @@ public class DataGenerationTests extends BaseIntegrationTest {
         assertThat(news).hasSize(30);
     }
 
-    @Autowired
-    private OrderRepository orderRepository;
-
     @Test
     void getAllGeneratedOrders() {
         List<at.ac.tuwien.sepr.groupphase.backend.entity.Order> orders = orderRepository.findAll();
-        assertThat(orders).hasSize(400);
+        assertThat(orders).hasSize(300);
     }
-
-    @Autowired
-    private PerformanceRepository performanceRepository;
 
     @Test
     void getAllGeneratedPerformances() {
         List<Performance> performances = performanceRepository.findAll();
-        assertThat(performances).hasSize(100);
+        assertThat(performances).hasSize(200);
     }
-
-    @Autowired
-    private PriceRepository priceRepository;
 
     @Test
     void getAllGeneratedPrices() {
         List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(891);
+        assertThat(prices).hasSize(878);
     }
-
-    @Autowired
-    private ReservationRepository reservationRepository;
 
     @Test
     void getAllGeneratedReservations() {
         List<Reservation> reservations = reservationRepository.findAll();
-        assertThat(reservations).hasSize(1539);
+        assertThat(reservations).hasSize(1800);
     }
-
-    @Autowired
-    private SeatRepository seatRepository;
 
     @Test
     void getAllGeneratedSeats() {
@@ -119,17 +121,11 @@ public class DataGenerationTests extends BaseIntegrationTest {
         assertThat(seats).hasSize(12000);
     }
 
-    @Autowired
-    private SectorRepository sectorRepository;
-
     @Test
     void getAllGeneratedSectors() {
         List<Sector> sectors = sectorRepository.findAll();
         assertThat(sectors).hasSize(10);
     }
-
-    @Autowired
-    private SeenNewsRepository seenNewsRepository;
 
     @Test
     void getAllGeneratedSeenNews() {
@@ -137,27 +133,17 @@ public class DataGenerationTests extends BaseIntegrationTest {
         assertThat(seenNews).hasSize(10);
     }
 
-    @Autowired
-    private StageRepository stageRepository;
-
     @Test
     void getAllGeneratedStages() {
         List<Stage> orders = stageRepository.findAll();
         AssertionsForInterfaceTypes.assertThat(orders).hasSize(60);
     }
 
-    @Autowired
-    private UserRepository userRepository;
-
     @Test
     void getAllGeneratedUsers() {
         List<User> users = userRepository.findAll();
         assertThat(users).hasSize(1000);
     }
-
-    @Autowired
-    private VenueRepository venueRepository;
-
 
     @Test
     void getAllGeneratedVenues() {

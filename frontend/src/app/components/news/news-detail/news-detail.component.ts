@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { NewsDetail } from '../../../dtos/news-detail';
+import { NewsDetailDto } from '../../../dtos/news';
 
 @Component({
   selector: 'app-news-detail',
@@ -8,7 +8,8 @@ import { NewsDetail } from '../../../dtos/news-detail';
   standalone: false,
 })
 export class NewsDetailComponent {
-  @Input() newsDetail!: NewsDetail;
+  @Input() newsDetail: NewsDetailDto;
+  @Input() imageUrl?: string;
   /**
    * Parses the datetime string to a date-only string
    * @param datetime string to parse

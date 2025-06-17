@@ -11,13 +11,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDateTime;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
 
@@ -31,9 +31,7 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LEN
 @AllArgsConstructor
 @Builder
 @EqualsAndHashCode
-@Table(name = "reservations", uniqueConstraints = {
-    @UniqueConstraint(name = "UniqueNumberAndUser", columnNames = {"number", "user_id"})
-})
+@Table(name = "reservations")
 public class Reservation {
 
     @Id
@@ -44,6 +42,11 @@ public class Reservation {
     @Column(nullable = false, length = MAX_ENUM_LENGTH)
     private ReservationStatus status;
 
+    @Column(nullable = false, name = "date")
+    private LocalDateTime date;
+
+    //Links all reservation reserved together in one "flow"
+    //@Floo will say more about it.
     @Column(nullable = false, name = "number")
     private Long number;
 
@@ -60,7 +63,7 @@ public class Reservation {
     private User user;
 
     @ManyToOne
-    @JoinColumn(name = "order_number", referencedColumnName = "id")
+    @JoinColumn(name = "order_id", referencedColumnName = "id")
     private Order order;
 
     @Override

@@ -16,8 +16,10 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import org.hibernate.annotations.BatchSize;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
 
@@ -42,12 +44,14 @@ public class Sector {
     private String name;
 
     @OneToMany(mappedBy = "sector", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @BatchSize(size = 30)
     @EqualsAndHashCode.Exclude
     private List<Seat> seats;
 
     @OneToMany(mappedBy = "sector", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @BatchSize(size = 20)
     @EqualsAndHashCode.Exclude
-    private List<Price> prices;
+    private Set<Price> prices = new HashSet<>();
 
     @Override
     public String toString() {
@@ -56,5 +60,4 @@ public class Sector {
             + ", name='" + name
             + '}';
     }
-
 }

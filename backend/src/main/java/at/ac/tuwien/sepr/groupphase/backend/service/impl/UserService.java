@@ -4,8 +4,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserLoginDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
@@ -14,7 +15,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationExce
 import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
-import at.ac.tuwien.sepr.groupphase.backend.security.Cryptography;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.transaction.Transactional;
@@ -31,7 +31,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Optional;
@@ -49,8 +48,7 @@ public class UserService implements IUserService {
     private int loginAttempts = 0;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer,
-                       UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
@@ -73,8 +71,7 @@ public class UserService implements IUserService {
             if (applicationUser.getBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), ! applicationUser.getBlocked(),
-                true, true, true, grantedAuthorities);
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.getBlocked(), true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -94,8 +91,7 @@ public class UserService implements IUserService {
     public String login(UserLoginDto userLoginDto) throws LockedException, OnlyAdminException {
         LOGGER.debug("Login attempt with {}", userLoginDto.getEmail());
         UserDetails userDetails = loadUserByUsername(userLoginDto.getEmail());
-        if (userDetails != null && userDetails.isAccountNonExpired() && userDetails.isCredentialsNonExpired()
-            && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
+        if (userDetails != null && userDetails.isAccountNonExpired() && userDetails.isCredentialsNonExpired() && passwordEncoder.matches(userLoginDto.getPassword(), userDetails.getPassword())) {
             List<String> roles = userDetails.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             loginAttempts = 0;
             return jwtTokenizer.getAuthToken(userDetails.getUsername(), roles);
@@ -115,7 +111,7 @@ public class UserService implements IUserService {
         if (user == null) {
             throw new NotFoundException("User does not exist");
         }
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.blockUser(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
@@ -147,8 +143,27 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
+    public UserDetailDto update(UserUpdateDto userDto) throws NotFoundException {
+        User user = userRepository.findById(userDto.getId())
+            .orElseThrow(() -> new NotFoundException("User not found"));
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setEmail(userDto.getEmail());
+        user.setAdmin(userDto.isAdmin());
+        user.setDateOfBirth(userDto.getDateOfBirth());
+        user.setBlocked(userDto.isBlocked());
+        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        }
+
+        User updatedUser = userRepository.save(user);
+        return userMapper.toUserDetailDto(updatedUser);
+    }
+
+    @Override
     public UserDetailDto getById(Long id) throws NotFoundException {
-        LOGGER.debug("Find user by email");
+        LOGGER.debug("Find user by id");
         User user = userRepository.findUserById(id);
         if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
@@ -160,8 +175,7 @@ public class UserService implements IUserService {
     @Override
     public Page<UserListDto> getAllUsers(Pageable pageable) {
         LOGGER.debug("Get all users");
-        return userRepository.findAll(pageable)
-            .map(this.userMapper::toUserListDto);
+        return userRepository.findAll(pageable).map(this.userMapper::toUserListDto);
     }
 
     @Override
@@ -171,14 +185,7 @@ public class UserService implements IUserService {
         Boolean admin = searchParams.getAdmin() != null ? searchParams.getAdmin().getValue() : null;
         Boolean blocked = searchParams.getBlocked() != null ? searchParams.getBlocked().getValue() : null;
 
-        Page<User> results = userRepository.findBySearchParams(
-            searchParams.getFullName(),
-            searchParams.getDateOfBirthAfter(),
-            searchParams.getEmail(),
-            admin,
-            blocked,
-            pageable
-        );
+        Page<User> results = userRepository.findBySearchParams(searchParams.getFullName(), searchParams.getDateOfBirthAfter(), searchParams.getEmail(), admin, blocked, pageable);
         return results.map(this.userMapper::toUserListDto);
 
     }
@@ -191,15 +198,13 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserRegisterDto createVerificationCode(UserCreateDto userCreateDto) {
+    public UserRegisterResponseDto createVerificationCode(UserCreateDto userCreateDto) {
         LOGGER.debug("Create a new verification code for user with {}", userCreateDto.toString());
-        String encryptedUserData = "";
-        try {
-            encryptedUserData = Cryptography.encrypt(userCreateDto.toString());
-        } catch (Exception e) {
-            LOGGER.error("Could not encrypt user data", e);
-        }
-        VerificationCode code = verificationCodeRepository.save(new VerificationCode(encryptedUserData));
+
+        VerificationCode code = verificationCodeRepository.save(
+            new VerificationCode(userCreateDto.getFirstName(), userCreateDto.getLastName(),
+                userCreateDto.getEmail(), userCreateDto.getDateOfBirth(),
+                false, passwordEncoder.encode(userCreateDto.getPassword()), false));
         return this.userMapper.toUserRegisterDto(userCreateDto, code.getUuid().toString());
     }
 
@@ -215,15 +220,8 @@ public class UserService implements IUserService {
             }
             Optional<VerificationCode> data = this.verificationCodeRepository.findById(uuid);
             if (data.isPresent()) {
-                VerificationCode encryptedUserData = data.get();
-                String userDataDecrypted = "";
-                try {
-                    userDataDecrypted = Cryptography.decrypt(encryptedUserData.getUserData());
-                } catch (Exception e) {
-                    LOGGER.error("Could not decrypt user data", e);
-                    return null;
-                }
-                UserCreateDto userDto = UserCreateDto.fromString(userDataDecrypted);
+                VerificationCode tempUserData = data.get();
+                UserCreateDto userDto = this.userMapper.toUserCreateDto(tempUserData);
                 return this.createUser(userDto);
             }
 
@@ -237,11 +235,11 @@ public class UserService implements IUserService {
     @Transactional
     public void deleteUser(long id) throws NotFoundException {
         LOGGER.debug("Delete user with id {}", id);
-        if (! userRepository.existsById(id)) {
+        if (!userRepository.existsById(id)) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
         }
         User user = userRepository.findUserById(id);
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.deleteById(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");

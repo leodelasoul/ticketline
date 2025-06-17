@@ -17,6 +17,9 @@ import { CreateNewsComponent } from './components/news/create/create-news.compon
 import { EventComponent } from './components/event/event.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { EventDetailViewComponent } from './components/event/event-detail-view/event-detail-view.component';
+import { OrderComponent } from './components/order/order.component';
+import { CheckoutComponent } from './components/checkout/checkout.component';
+import { SeatingPlanComponent } from './components/stage/seating-plan/seating-plan.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -24,6 +27,8 @@ const routes: Routes = [
   { path: 'news', canActivate: mapToCanActivate([AuthGuard]), component: NewsComponent },
   { path: 'news/create', canActivate: mapToCanActivate([AdminGuard]), component: CreateNewsComponent },
   { path: 'event', canActivate: mapToCanActivate([AuthGuard]), component: EventComponent },
+  { path: 'order', canActivate: mapToCanActivate([AuthGuard]), component: OrderComponent },
+  { path: 'checkout', canActivate: mapToCanActivate([AuthGuard]), component: CheckoutComponent },
   { path: 'event/:id', canActivate: mapToCanActivate([AuthGuard]), component: EventDetailViewComponent },
   {
     path: 'user',
@@ -51,6 +56,12 @@ const routes: Routes = [
         component: UserCreateEditComponent,
         data: { mode: UserCreateEditMode.EDIT },
       },
+      {
+        path: 'details/:id',
+        canActivate: mapToCanActivate([AdminGuard]),
+        component: UserCreateEditComponent,
+        data: { mode: UserCreateEditMode.DETAIL },
+      },
     ],
   },
   { path: 'register', component: UserCreateEditComponent, data: { mode: UserCreateEditMode.REGISTER } },
@@ -66,6 +77,8 @@ const routes: Routes = [
     component: VenueEditComponent,
     canActivate: [AuthGuard, AdminGuard],
   },
+  // id has to be performanceID
+  { path: 'performance/:id/stage', component: SeatingPlanComponent },
 ];
 
 @NgModule({

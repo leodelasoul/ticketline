@@ -10,6 +10,7 @@ import { convertEventListDtoToEvent, EventListDto, EventSearchDto } from '../../
 import { formatDate } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ToastrModule, ToastrService } from 'ngx-toastr';
+import { parseLocalDateToString } from '../../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-create-news',
@@ -90,7 +91,7 @@ export class CreateNewsComponent implements OnInit {
       };
       if (!this.isDateMode) {
         news.event = convertEventListDtoToEvent(this.selectedEvent);
-        news.expirationDate = this.parseEventDate(this.selectedEvent.firstPerformanceDate);
+        news.expirationDate = parseLocalDateToString(this.selectedEvent.firstPerformanceDate);
       } else {
         const expiration = this.ensureTimeOrDefault(this.selectedDate);
         if (!expiration) {
@@ -100,7 +101,13 @@ export class CreateNewsComponent implements OnInit {
       }
       const dto = convertFromNewsToCreateDto(news);
       this.newsService.createNews(dto, this.selectedFile).subscribe({
-        next: () => this.router.navigate(['/news']),
+        next: () => {
+          this.router.navigate(['/news']);
+          this.toastr.success(`News "${this.newsForm.value.title}" created successfully`, 'Created', {
+            enableHtml: true,
+            timeOut: 1000,
+          });
+        },
         error: error => this.handleError(error),
       });
     }
@@ -150,14 +157,6 @@ export class CreateNewsComponent implements OnInit {
 
   onModeToggle() {
     this.toggleTouched = true;
-  }
-
-  private parseEventDate(dateStr: string): string {
-    const [day, month, yearTime] = dateStr.split('/');
-    const [year, time] = yearTime.split('T');
-    const formatted = `${year}-${month}-${day}T${time}`;
-    const parsedDate = new Date(formatted);
-    return formatDate(parsedDate, "yyyy-MM-dd'T'HH:mm:ss", 'en-US');
   }
 
   private ensureTimeOrDefault(dateInput: string): string {

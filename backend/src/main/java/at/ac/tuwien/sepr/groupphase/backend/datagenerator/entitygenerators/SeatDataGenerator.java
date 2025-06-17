@@ -9,7 +9,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,12 +61,14 @@ public class SeatDataGenerator {
                         Seat.SeatBuilder seatBuild = Seat.builder()
                             .columnNumber(k + 1)
                             .rowNumber(j + 1)
-                            .sector(sectorRepository.findSectorById((long) (j / 2 + 1)))
+
                             .stage(stageRepository.findStageById(i + 1));
                         if (j < 3) {
                             seatBuild.type(SeatType.STANDING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) 1));
                         } else {
                             seatBuild.type(SeatType.SEATING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) (j / 2 + 1)));
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in small Stage", seat);
@@ -93,12 +94,13 @@ public class SeatDataGenerator {
                         Seat.SeatBuilder seatBuild = Seat.builder()
                             .columnNumber(k + 1)
                             .rowNumber(j + 1)
-                            .sector(sectorRepository.findSectorById((long) (j / 5 + 1)))
                             .stage(stageRepository.findStageById(i + 1));
                         if (j < 5) {
                             seatBuild.type(SeatType.STANDING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) 1));
                         } else {
                             seatBuild.type(SeatType.SEATING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) (j / 3 + 2)));
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in medium stage", seat);
@@ -124,12 +126,13 @@ public class SeatDataGenerator {
                         Seat.SeatBuilder seatBuild = Seat.builder()
                             .columnNumber(k + 1)
                             .rowNumber(j + 1)
-                            .sector(sectorRepository.findSectorById((long) (j / 4 + 1)))
                             .stage(stageRepository.findStageById(i + 1));
                         if (j < 10) {
                             seatBuild.type(SeatType.STANDING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) 1));
                         } else {
                             seatBuild.type(SeatType.SEATING);
+                            seatBuild.sector(sectorRepository.findSectorById((long) (j / 5 + 3)));
                         }
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in big Stage", seat);

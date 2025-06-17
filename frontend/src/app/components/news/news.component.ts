@@ -1,10 +1,9 @@
 import { ChangeDetectorRef, Component, OnInit, TemplateRef } from '@angular/core';
 import { NewsService } from '../../services/news.service';
-import { convertFromNewsToCreateDto, News, NewsCreateDto } from '../../dtos/news';
+import { convertFromNewsToCreateDto, News, NewsCreateDto, NewsDetailDto } from '../../dtos/news';
 import { NgbModal, NgbPaginationConfig } from '@ng-bootstrap/ng-bootstrap';
 import { UntypedFormBuilder } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
-import { NewsDetail } from '../../dtos/news-detail';
 import { AfterViewInit } from '@angular/core';
 
 @Component({
@@ -20,11 +19,13 @@ export class NewsComponent implements OnInit, AfterViewInit {
   submitted = false;
   currentNews: News;
   protected news: News[] = [];
-  expandedNews: NewsDetail | null = null;
+  expandedNews: NewsDetailDto | null = null;
   imageUrls: Map<number, string> = new Map();
   isAdminView = false;
   allNews: News[] = [];
   searchTerm = '';
+  seenNews = false;
+  previousSeenNews = false;
 
   selectedNews: News | null = null;
   deleteNewsMethod = 'DELETE';
@@ -39,7 +40,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
   ) {}
 
   ngOnInit() {
-    this.loadNews();
+    this.loadHotNews();
   }
 
   ngAfterViewInit() {
@@ -98,26 +99,10 @@ export class NewsComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Sends News creation request
-   *
-   * @param newsCreateDto the News which should be created
-   */
-  private createNews(newsCreateDto: NewsCreateDto) {
-    this.newsService.createNews(newsCreateDto).subscribe({
-      next: () => {
-        this.loadNews();
-      },
-      error: error => {
-        this.defaultServiceErrorHandling(error);
-      },
-    });
-  }
-
-  /**
    * Loads 10 News from the backend upon load
    * @return first 10 valid news to be shown
    */
-  private loadNews() {
+  private loadHotNews() {
     this.newsService.getNews().subscribe({
       next: (allNews: News[]) => {
         this.news = allNews
@@ -136,6 +121,19 @@ export class NewsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  private loadSeenNews(): void {
+    this.newsService.getSeenNews().subscribe({
+      next: seenNews => {
+        this.news = seenNews;
+        for (const n of seenNews) {
+          if (n.image) {
+            this.loadImageUrls(n.id);
+          }
+        }
+      },
+      error: err => this.defaultServiceErrorHandling(err),
+    });
+  }
   /** Refreshes the news list by loading more news from the backend.
    * The new news will be added to the existing news list.
    * The new news will be sorted by expiration date and publish date.
@@ -193,13 +191,13 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /**
    * Returns an array of “rows” where each row is either:
-   *   • { expanded: NewsDetail } → a full-width expanded card
+   *   • { expanded: NewsDetailDto } → a full-width expanded card
    *   • { items: News[] } → up to three normal cards
    *
    * The expanded card is injected at floor(originalIndex/3).
    * @return 3 element per row grid view
    */
-  get layoutRows(): Array<{ expanded?: NewsDetail; items?: News[] }> {
+  get layoutRows(): Array<{ expanded?: NewsDetailDto; items?: News[] }> {
     const all = this.news;
     if (!this.expandedNews) {
       return this.chunk(all, 3).map(items => ({ items }));
@@ -209,7 +207,7 @@ export class NewsComponent implements OnInit, AfterViewInit {
     const plain = all.filter(n => n.id !== expId);
     const chunks = this.chunk(plain, 3);
     const expRow = Math.floor(originalIndex / 3);
-    const layout: Array<{ expanded?: NewsDetail; items?: News[] }> = [];
+    const layout: Array<{ expanded?: NewsDetailDto; items?: News[] }> = [];
     if (chunks.length === 0) {
       layout.push({ expanded: this.expandedNews });
       return layout;
@@ -294,12 +292,19 @@ export class NewsComponent implements OnInit, AfterViewInit {
 
   /** toggle between user (cards) and admin (table) */
   toggleAdminView(): void {
-    this.isAdminView = !this.isAdminView;
-    if (this.isAdminView) {
+    if (!this.isAdminView) {
+      this.previousSeenNews = this.seenNews;
+      this.seenNews = false;
       this.loadAdminNews();
     } else {
-      this.loadNews();
+      this.seenNews = this.previousSeenNews;
+      if (this.seenNews) {
+        this.loadSeenNews();
+      } else {
+        this.loadHotNews();
+      }
     }
+    this.isAdminView = !this.isAdminView;
   }
   /** load the full list for Admin mode */
   private loadAdminNews(): void {
@@ -340,5 +345,14 @@ export class NewsComponent implements OnInit, AfterViewInit {
   clearAdminFilter(): void {
     this.searchTerm = '';
     this.applyAdminFilter();
+  }
+
+  toggleSeenNews(): void {
+    this.seenNews = !this.seenNews;
+    if (this.seenNews) {
+      this.loadSeenNews();
+    } else {
+      this.loadHotNews();
+    }
   }
 }

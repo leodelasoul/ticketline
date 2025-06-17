@@ -8,7 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.util.List;
 
 public interface INewsService {

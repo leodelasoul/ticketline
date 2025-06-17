@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.UserDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
@@ -18,7 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -88,14 +88,14 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @Tag("needsSetupDb")
     void userDeleteTheirAccount_returns200() throws Exception {
         long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/user/" + id)).andExpect(status().isNoContent());
     }
 
     @Test
     @WithMockUser(roles = {"USER"}, username = "testmail@gmail.com")
     @Tag("needsSetupDb")
     void userDeleteNotTheirAccount_returns403() throws Exception {
-        mockMvc.perform(delete("/api/v1/user/delete/-1")).andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/user/-1")).andExpect(status().isForbidden());
     }
 
     @Test
@@ -103,7 +103,7 @@ public class UserEndpointTest extends BaseIntegrationTest {
     @Tag("needsSetupDb")
     void adminDeleteAnotherUser_returns200() throws Exception {
         long id = userRepository.findUserByEmail("testmail@gmail.com").getId();
-        mockMvc.perform(delete("/api/v1/user/delete/" + id)).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/v1/user/" + id)).andExpect(status().isNoContent());
     }
 
 
@@ -147,6 +147,19 @@ public class UserEndpointTest extends BaseIntegrationTest {
                 .param("email", "AdminLastname0@test.com"))
             .andExpect(status().isOk())
             .andExpect(content().string("false"));
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test@test.at")
+    void getOtherUserDetailsByIDReturnsForbidden() throws Exception {
+        mockMvc.perform(get(BASE_URL + "1")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "USER", username = "test@test.at")
+    @Tag("needsSetupDb")
+    void getOtherUserDetailsByEmailReturnsForbidden() throws Exception {
+        mockMvc.perform(get(BASE_URL + "find").param("email", "testmail@gmail.com")).andExpect(status().isForbidden());
     }
 
 
@@ -198,5 +211,47 @@ public class UserEndpointTest extends BaseIntegrationTest {
     void setUserUnblocked() throws Exception {
         mockMvc.perform(put(BASE_URL + "unblock/" + 2))
             .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserInValid() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(1L);
+        userUpdateDto.setEmail("AdminLastname1@test.com");
+        mockMvc.perform(put(BASE_URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isBadRequest());
+
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserValid() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(1L);
+        userUpdateDto.setEmail("AdminLastnamexyz@test.com");
+        userUpdateDto.setFirstName("Leonardo");
+        userUpdateDto.setLastName("Di Caprio");
+        userUpdateDto.setDateOfBirth(LocalDate.of(1993, 11, 3));
+        mockMvc.perform(put(BASE_URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.email", is("AdminLastnamexyz@test.com")))
+            .andExpect(jsonPath("$.firstName", is("Leonardo")));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void updateUserInvalidBecauseNotAllowed() throws Exception {
+        UserUpdateDto userUpdateDto = new UserUpdateDto();
+        userUpdateDto.setId(2L);
+        userUpdateDto.setEmail("AdminLastnamexyz@test.com");
+        mockMvc.perform(put(BASE_URL + "/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(userUpdateDto)))
+            .andExpect(status().isForbidden());
     }
 }

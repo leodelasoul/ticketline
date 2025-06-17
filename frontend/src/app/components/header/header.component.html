@@ -1,11 +1,11 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark py-2">
   <div class="container-fluid">
-    <a class="navbar-brand ml-lg-5 fs-1 m-3" href="">Ticketline</a>
+    <a class="navbar-brand ml-lg-5 fs-1 m-3" href="#">Ticketline</a>
     <button
       class="navbar-toggler ml-5"
       type="button"
-      data-toggle="collapse"
-      data-target="#navbarSupportedContent"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
       aria-controls="navbarSupportedContent"
       aria-expanded="false"
       aria-label="Toggle navigation"
@@ -14,7 +14,7 @@
     </button>
 
     <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
         <li class="nav-item">
           <a
             class="nav-link"
@@ -62,8 +62,20 @@
             <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaVenues.isActive }">Venues</div>
           </a>
         </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            *ngIf="authService.isLoggedIn()"
+            routerLink="/order"
+            routerLinkActive="active"
+            #rlaEvents="routerLinkActive"
+          >
+            <div class="btn btn-primary" [ngClass]="{ 'active-button': rlaEvents.isActive }">Orders and Tickets</div>
+          </a>
+        </li>
       </ul>
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav ms-auto d-flex align-items-center">
         <li class="nav-item">
           <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/login" routerLinkActive="active">
             <div class="btn btn-dark logoutStyle">Sign In</div>
@@ -73,6 +85,12 @@
           <a class="nav-link" *ngIf="!authService.isLoggedIn()" routerLink="/register" routerLinkActive="active">
             <div class="btn btn-primary">Register</div>
           </a>
+        </li>
+        <li class="nav-item">
+          <span class="mx-3">
+            {{ (userService.currentUser | async)?.firstName }}
+            {{ (userService.currentUser | async)?.lastName }}
+          </span>
         </li>
         <li class="nav-item">
           <a class="nav-link" *ngIf="authService.isLoggedIn()" routerLink="/user/edit">
