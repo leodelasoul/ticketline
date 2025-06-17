@@ -18,10 +18,6 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepositor
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.transaction.Transactional;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +31,10 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService implements IUserService {
@@ -71,7 +71,7 @@ public class UserService implements IUserService {
             if (applicationUser.getBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), ! applicationUser.getBlocked(), true, true, true, grantedAuthorities);
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.getBlocked(), true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -111,7 +111,7 @@ public class UserService implements IUserService {
         if (user == null) {
             throw new NotFoundException("User does not exist");
         }
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.blockUser(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
@@ -153,7 +153,7 @@ public class UserService implements IUserService {
         user.setAdmin(userDto.isAdmin());
         user.setDateOfBirth(userDto.getDateOfBirth());
         user.setBlocked(userDto.isBlocked());
-        if (userDto.getPassword() != null && ! userDto.getPassword().isEmpty()) {
+        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(userDto.getPassword()));
         }
 
@@ -235,11 +235,11 @@ public class UserService implements IUserService {
     @Transactional
     public void deleteUser(long id) throws NotFoundException {
         LOGGER.debug("Delete user with id {}", id);
-        if (! userRepository.existsById(id)) {
+        if (!userRepository.existsById(id)) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
         }
         User user = userRepository.findUserById(id);
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.deleteById(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");

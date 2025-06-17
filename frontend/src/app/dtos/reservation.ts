@@ -1,5 +1,6 @@
 import { Venue } from './venue';
 import { SeatWithReservationIdDto } from './seat';
+import { SeatWithPerformanceAndStatus } from './stage-with-seats-status';
 
 export interface ReservationGroupDto {
   reservationNumber: number;
@@ -21,4 +22,8 @@ export interface ReservationInfoDto {
   performanceId: number;
   reservationNumber: number;
   seats: SeatWithReservationIdDto[];
+}
+
+export interface SeatReservationRequestDto {
+  seats: SeatWithPerformanceAndStatus[];
 }

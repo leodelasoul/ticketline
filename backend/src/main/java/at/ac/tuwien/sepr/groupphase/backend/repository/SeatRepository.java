@@ -5,7 +5,6 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
 import java.util.List;
 
 /**
@@ -45,8 +44,6 @@ public interface SeatRepository extends JpaRepository<Seat, Long> {
      * @return Seat with given row, column numbers, and stage id
      */
     Seat findSeatByStageIdAndRowNumberAndColumnNumber(Long stageId, Integer rowNumber, Integer columnNumber);
-
-
 
 
     @Query("""

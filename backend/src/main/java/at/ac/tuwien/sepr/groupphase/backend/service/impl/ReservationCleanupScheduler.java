@@ -5,14 +5,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-
 import java.time.LocalDateTime;
 
 @Component
 public class ReservationCleanupScheduler {
 
-    private final ReservationRepository reservationRepository;
     private static final Logger LOG = LoggerFactory.getLogger(ReservationCleanupScheduler.class);
+    private final ReservationRepository reservationRepository;
 
     public ReservationCleanupScheduler(ReservationRepository reservationRepository) {
         this.reservationRepository = reservationRepository;
@@ -24,7 +23,6 @@ public class ReservationCleanupScheduler {
         int droppedReservation = reservationRepository.clearUnboughtBefore(LocalDateTime.now().plusMinutes(30));
         LOG.info("Cleaned up {} Unbought Reservations", droppedReservation);
     }
-
 
 
 }

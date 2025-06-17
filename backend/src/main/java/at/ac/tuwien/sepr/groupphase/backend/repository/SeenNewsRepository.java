@@ -4,10 +4,10 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNewsId;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
 
 /**
  * Repository for Seen News entity.

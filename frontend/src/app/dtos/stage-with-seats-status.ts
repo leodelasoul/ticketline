@@ -11,14 +11,15 @@ export class SectorWithSeatsStatus {
   id: number;
   name: string;
   price: number;
-  seats: SeatWithStatus[];
+  seats: SeatWithPerformanceAndStatus[];
 }
 
-export class SeatWithStatus {
+export class SeatWithPerformanceAndStatus {
   id: number;
   row: number;
   number: number;
   type: SeatType;
   reservationStatus: ReservationStatus;
   performanceId: number;
+  userId?: number;
 }

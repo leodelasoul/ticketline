@@ -21,7 +21,7 @@ public abstract class BaseIntegrationTest {
 
     @BeforeAll
     void setupTestData() {
-        if (! dataLoaded) {
+        if (!dataLoaded) {
             dataGenerator.generateData();
             dataLoaded = true;
         }
