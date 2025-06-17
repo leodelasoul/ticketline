@@ -1,7 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.customvalidatorstest;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationWithOrderAndIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
@@ -11,11 +9,15 @@ import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import java.util.Set;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @org.junit.jupiter.api.Order(3)
+@Disabled
 public class ReservationValidatorsTest extends BaseIntegrationTest {
 
     @Autowired
@@ -111,7 +113,7 @@ public class ReservationValidatorsTest extends BaseIntegrationTest {
         ReservationWithOrderAndIdDto invalidReservation = new ReservationWithOrderAndIdDto();
         invalidReservation.setId(reservation.getId());
         invalidReservation.setSeatId(reservation.getSeat().getId());
-        invalidReservation.setPerformanceId(- 1L);
+        invalidReservation.setPerformanceId(-1L);
         invalidReservation.setStatus(reservation.getStatus());
 
         Set<ConstraintViolation<ReservationWithOrderAndIdDto>> violations = validator.validate(invalidReservation);

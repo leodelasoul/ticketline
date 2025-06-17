@@ -11,8 +11,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidMonth;
 import jakarta.validation.Valid;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -26,6 +24,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/event")

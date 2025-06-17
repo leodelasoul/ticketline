@@ -4,10 +4,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithReservationIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 @Component
 public class ReservationMapper {

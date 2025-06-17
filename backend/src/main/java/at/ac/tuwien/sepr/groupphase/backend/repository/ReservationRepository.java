@@ -2,14 +2,12 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import jakarta.validation.constraints.NotNull;
-
-import java.time.LocalDateTime;
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -18,6 +16,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Repository for Reservation entity.
@@ -46,6 +46,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     Reservation save(Reservation reservation);
 
+
+    @Modifying
+    @Transactional
+    @Query(value = """
+            INSERT INTO reservations (number, status, date, performance_id, seat_id, user_id)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, nativeQuery = true)
+    int save(Long number, String status, LocalDateTime date, Long performanceId, Long seatId, Long userId);
+
     /**
      * Finds all reservation with given performance and seat id.
      *
@@ -69,6 +78,18 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @return a list of reservations linked to the given order
      */
     List<Reservation> findReservationsByOrder(Order order);
+
+    /**
+     * Finds all reservations that are linked to a specific order by ID.
+     *
+     * @param orderId the ID of the order
+     * @return a list of reservations associated with the given order ID
+     */
+    List<Reservation> findReservationsByOrderId(Long orderId);
+
+
+    List<Reservation> findReservationByPerformanceAndSeat(Performance performance, Seat seat);
+
 
     /**
      * Retrieves reservation detail information used for invoice generation.
@@ -105,20 +126,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         """)
     List<Order> findOrderByUserEmail(@Param("email") String email);
 
-
-    /**
-     * Updates the reservation status to 'CANCELLED' for all reservations belonging to the specified order.
-     *
-     * @param orderId the ID of the order whose reservations should be cancelled
-     */
-    @Modifying
-    @Transactional
-    @Query("""
-        UPDATE Reservation r SET r.status = 'CANCELLED' WHERE r.order.id = :order_id
-        """)
-    void updateReservationStatusByOrderId(@Param("order_id") long orderId);
-
-
     /**
      * Checks whether a reservation with the given ID exists and has the status 'BOUGHT'.
      *
@@ -154,14 +161,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         """)
     boolean existTicketBoughtByOrderId(@Param("orderId") Long orderId);
 
-
-    /**
-     * Finds all reservations that are linked to a specific order by ID.
-     *
-     * @param orderId the ID of the order
-     * @return a list of reservations associated with the given order ID
-     */
-    List<Reservation> findReservationsByOrderId(Long orderId);
 
     /**
      * Retrieves a paginated list of distinct reservation numbers for a user, ordered by reservation number.
@@ -222,6 +221,17 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         """)
     int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
 
+    /**
+     * Updates the reservation status to 'CANCELLED' for all reservations belonging to the specified order.
+     *
+     * @param orderId the ID of the order whose reservations should be cancelled
+     */
+    @Modifying
+    @Transactional
+    @Query("""
+        UPDATE Reservation r SET r.status = 'CANCELLED' WHERE r.order.id = :order_id
+        """)
+    void updateReservationStatusByOrderId(@Param("order_id") long orderId);
 
     /**
    * Updates the status and order ID of all reservations with the given reservation number.

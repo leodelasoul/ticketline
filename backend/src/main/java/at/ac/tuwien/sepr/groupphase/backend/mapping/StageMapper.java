@@ -6,11 +6,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
-import java.util.List;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 public class StageMapper {
@@ -84,7 +84,7 @@ public class StageMapper {
         List<Sector> sectors = sectorRepository.findByStageId(stage.getId());
         LOGGER.debug("Found {} sectors for stage ID {}", sectors != null ? sectors.size() : 0, stage.getId());
 
-        if (sectors != null && ! sectors.isEmpty()) {
+        if (sectors != null && !sectors.isEmpty()) {
             List<StageWithSectorsAndSeatsDto.SectorWithSeatsDto> sectorDtos = sectors.stream()
                 .map(sector -> {
                     LOGGER.debug("Processing sector ID {}, name: {}", sector.getId(), sector.getName());
