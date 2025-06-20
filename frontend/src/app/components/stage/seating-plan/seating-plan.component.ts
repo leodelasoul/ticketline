@@ -196,7 +196,7 @@ export class SeatingPlanComponent implements OnInit {
     // 40px seat width + 4px margin (2px on each side) + 30px for row number
     const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300;
 
-    // Add some padding to ensure there's enough space
+    // Padding to ensure there's enough space
     return calculatedWidth + 30;
   }
 
@@ -220,18 +220,18 @@ export class SeatingPlanComponent implements OnInit {
   }
 
   getCompactRow(row: (SeatWithPerformanceAndStatus | null)[]): (SeatWithPerformanceAndStatus | null)[] {
-    // Find the first non-null seat in the row
+    // Find first non-null seat in the row
     const firstSeatIndex = row.findIndex(seat => seat !== null);
 
-    // If there are no seats in the row, return an empty array
+    // No seats in the row => return an empty array
     if (firstSeatIndex === -1) {
       return [];
     }
 
-    // Find the last non-null seat in the row
+    // Find last non-null seat in the row
     const lastSeatIndex = row.lastIndexOf(row.filter(seat => seat !== null).pop());
 
-    // Return only the portion of the row from the first seat to the last seat
+    // Return the portion of the row from the first seat to the last seat
     return row.slice(firstSeatIndex, lastSeatIndex + 1);
   }
 
@@ -245,17 +245,92 @@ export class SeatingPlanComponent implements OnInit {
 
     const index = this.selectedSeats.findIndex(s => s.id === seat.id);
     if (index !== -1) {
-      // Seat already selected, remove it
+      // Seat already selected => remove it
       this.selectedSeats.splice(index, 1);
     } else {
-      // Seat not selected, add it
+      // Seat not selected => add it
       this.selectedSeats.push(seat);
     }
     console.log('Selected seats:', this.selectedSeats);
   }
 
+  selectNextBestStandingSeat(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) return;
+
+    const availableStandingSeats = sector.seats.filter(
+      seat => seat.type === SeatType.STANDING && seat.reservationStatus === null
+    );
+    if (availableStandingSeats.length === 0) return;
+
+    const nextBestSeat = availableStandingSeats[0];
+    this.toggleSeatSelection(nextBestSeat);
+  }
+
   isSeatSelected(seat: SeatWithPerformanceAndStatus): boolean {
     return this.selectedSeats.some(s => s.id === seat.id);
+  }
+
+  getSelectedStandingSpotCount(sectorId: number): number {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return 0;
+    }
+
+    return this.selectedSeats.filter(
+      selectedSeat =>
+        sector.seats.some(sectorSeat => sectorSeat.id === selectedSeat.id) && selectedSeat.type === SeatType.STANDING
+    ).length;
+  }
+
+  selectStandingSpot(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return;
+    }
+
+    // Get next available standing spot in sector
+    const availableStandingSpots = sector.seats.filter(
+      seat =>
+        seat.type === SeatType.STANDING &&
+        (seat.reservationStatus === null || seat.reservationStatus === undefined) &&
+        !this.selectedSeats.some(selected => selected.id === seat.id)
+    );
+
+    if (availableStandingSpots.length > 0) {
+      // Select the first available standing spot
+      this.toggleSeatSelection(availableStandingSpots[0]);
+    } else {
+      this.toastService.info('No more standing spots available in this sector', 'Information');
+    }
+  }
+
+  getAvailableStandingSpotCount(sectorId: number): number {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return 0;
+    }
+
+    return sector.seats.filter(
+      seat =>
+        seat.type === SeatType.STANDING && (seat.reservationStatus === null || seat.reservationStatus === undefined)
+    ).length;
+  }
+
+  unselectAllStandingSpots(sectorId: number, event: Event): void {
+    // Prevent the click event from spamming the parent
+    event.stopPropagation();
+
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return;
+    }
+
+    // Find selected standing seats in this sector
+    const sectorSeatIds = sector.seats.filter(seat => seat.type === SeatType.STANDING).map(seat => seat.id);
+
+    // Remove all selected seats that belong to this sector
+    this.selectedSeats = this.selectedSeats.filter(selectedSeat => !sectorSeatIds.includes(selectedSeat.id));
   }
 
   hasSelectedSeats(): boolean {

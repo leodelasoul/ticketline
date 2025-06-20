@@ -299,23 +299,23 @@
 }
 
 .standing-info-card {
-  transition: transform 0.2s;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
   margin-top: 1rem;
   width: 100%;
 }
 
 .standing-info-card:hover {
   transform: translateY(-5px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.standing-info-card .bi-person-standing {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
+.standing-count {
+  margin-bottom: 0;
 }
 
-.standing-info-card .standing-count {
-  font-weight: 500;
-  color: #6c757d;
+.selected-standing-spots {
+  margin-top: 10px;
 }
 
 .action-buttons {
