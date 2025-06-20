@@ -10,6 +10,8 @@ import { UserService } from 'src/app/services/user.service';
 import { User } from 'src/app/dtos/user';
 import { ToastrService } from 'ngx-toastr';
 import { SeatReservationRequestDto } from 'src/app/dtos/reservation';
+//TODO: remove mockdata
+import { mockStageWithSeatsStatus } from '../../../mocks/stage-with-seats-status.mock';
 
 @Component({
   selector: 'app-seating-plan',
@@ -57,7 +59,9 @@ export class SeatingPlanComponent implements OnInit {
 
     this.stageService.getStagesWithSeatsAndStatus(performanceId).subscribe({
       next: stageData => {
-        this.stage = stageData;
+        //TODO: remove mock data
+        //this.stage = stageData;
+        this.stage = mockStageWithSeatsStatus;
         this.generateSectorGrids();
         this.loading = false;
       },
