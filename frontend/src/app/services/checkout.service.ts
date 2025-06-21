@@ -50,4 +50,15 @@ export class CheckoutService {
   createCheckoutFromSingleReservation(data: CheckoutDto): Observable<number> {
     return this.http.post<number>(`${this.checkoutBaseUri}/createCheckoutSingleTicket`, data);
   }
+
+  /**
+   * Performs a direct checkout from the seating plan.
+   * Sends the provided checkout data to the backend and creates a new order directly.
+   *
+   * @param data The checkout information, including user, address, and seat/reservation info.
+   * @returns An observable containing the created order ID.
+   */
+  createCheckoutFromSeatingPlan(data: CheckoutDto): Observable<number> {
+    return this.http.post<number>(`${this.checkoutBaseUri}/createCheckoutBuyDirect`, data);
+  }
 }

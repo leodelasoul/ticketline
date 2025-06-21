@@ -47,7 +47,19 @@ export class CreateNewsComponent implements OnInit {
   public onFileSelected(event: Event): void {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
-      this.selectedFile = target.files[0];
+      const file = target.files[0];
+
+      if (!file.type.startsWith('image/')) {
+        this.toastr.error('Invalid image format! Please only upload images!');
+        this.selectedFile = null;
+        this.imagePreview = null;
+        if (this.imageInputRef) {
+          this.imageInputRef.nativeElement.value = '';
+        }
+        return;
+      }
+
+      this.selectedFile = file;
 
       const reader = new FileReader();
       reader.onload = (e: any) => {

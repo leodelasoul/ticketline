@@ -7,11 +7,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
+import jakarta.persistence.LockModeType;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -239,6 +241,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
    * @param status           the new status to set for the reservations
    * @param orderId          the order ID to assign to the reservations
    * @param reservationNumber the reservation number identifying the reservations to update
+   * @param email             the email of the user is used to verify the user
    */
     @Modifying
     @Query("""
@@ -255,6 +258,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
    * @param orderId           the order ID to assign to the reservation
    * @param reservationNumber the reservation number identifying the reservation to update
    * @param seatId            the ID of the seat associated with the reservation to update
+   * @param email             the email is used to verify the user
+   * @param performanceId     the performanceId for of the given seat
    */
     @Modifying
     @Query(value = """
@@ -278,4 +283,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
    */
     @Query("SELECT MAX(number) FROM Reservation")
     Long findMaxReservationNumber();
+
+    int deleteAllByNumber(Long number);
+
+    boolean existsByNumber(Long number);
 }

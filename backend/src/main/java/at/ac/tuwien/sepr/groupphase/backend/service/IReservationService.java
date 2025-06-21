@@ -39,10 +39,18 @@ public interface IReservationService {
      * }</pre>
      * </p>
      *
-     * @param seats the list of seats to be reserved, all belonging to the same performance
-     * @param isCheckout flag indicating whether the reservation is part of checkout process
+     * @param seats      the list of seats to be reserved, all belonging to the same performance
      * @return the number of seats successfully reserved or purchased
      * @throws ValidationException if validation fails (e.g., seats are already reserved)
      */
-    int createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean isCheckout) throws ValidationException;
+    long createReservation(List<SeatWithPerformanceAndStatusDto> seats) throws ValidationException;
+
+
+    /**
+     * deletes a reservation in status pickup.
+     *
+     * @param reservations single or multiple seats
+     * @return the amount of canceled seats
+     */
+    int delete(ReservationGroupDto reservations);
 }

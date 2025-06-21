@@ -5,6 +5,8 @@ import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 import { ReservationInfoDto } from '../../dtos/reservation';
 import { CommonModule } from '@angular/common';
+import { SeatWithPerformanceAndStatus } from '../../dtos/stage-with-seats-status';
+import { UserService } from '../../services/user.service';
 
 @Component({
   selector: 'app-checkout',
@@ -38,32 +40,50 @@ export class CheckoutComponent implements OnInit {
   seatPricesMap: Map<number, number> = new Map<number, number>();
   totalSeatPriceCounter: number = 0;
   eventName: string = '';
+  purchaseSeats: SeatWithPerformanceAndStatus[];
+  purchasePerformanceId: number;
+  directPurchaseBool: boolean;
 
   constructor(
     private checkoutService: CheckoutService,
     private toastr: ToastrService,
-    private router: Router
+    private router: Router,
+    private userService: UserService
   ) {}
 
   ngOnInit() {
     const nav = this.router.getCurrentNavigation();
     const state = nav?.extras?.state || history.state;
 
-    this.checkoutData.reservationInfo = state.reservationInfo ?? null;
-
-    this.checkoutData.isSingleTicket = state.isSingleTicket ?? false;
-    this.checkoutData.singleSeatId = state.singleTicketId ?? null;
-    this.eventName = state.eventName;
-
-    if (
-      this.checkoutData.isSingleTicket &&
-      this.checkoutData.singleSeatId &&
-      this.checkoutData.reservationInfo?.seats
-    ) {
-      this.checkoutData.reservationInfo = {
-        ...this.checkoutData.reservationInfo,
-        seats: this.checkoutData.reservationInfo.seats.filter(s => s.seatId === Number(this.checkoutData.singleSeatId)),
+    if (state.stateData) {
+      const reservationInfoForPurchase = {
+        performanceId: state.stateData.performanceId,
+        reservationNumber: state.stateData.reservationNumber,
+        seats: state.stateData.seats,
       };
+      this.purchasePerformanceId = state.stateData.performanceId;
+      this.purchaseSeats = state.stateData.seats;
+      this.directPurchaseBool = true;
+      this.checkoutData.reservationInfo = reservationInfoForPurchase;
+    } else {
+      this.checkoutData.reservationInfo = state.reservationInfo ?? null;
+
+      this.checkoutData.isSingleTicket = state.isSingleTicket ?? false;
+      this.checkoutData.singleSeatId = state.singleTicketId ?? null;
+      this.eventName = state.eventName;
+
+      if (
+        this.checkoutData.isSingleTicket &&
+        this.checkoutData.singleSeatId &&
+        this.checkoutData.reservationInfo?.seats
+      ) {
+        this.checkoutData.reservationInfo = {
+          ...this.checkoutData.reservationInfo,
+          seats: this.checkoutData.reservationInfo.seats.filter(
+            s => s.seatId === Number(this.checkoutData.singleSeatId)
+          ),
+        };
+      }
     }
 
     if (this.checkoutData.reservationInfo) {
@@ -73,6 +93,7 @@ export class CheckoutComponent implements OnInit {
           this.totalSeatPriceCounter = this.checkoutData.reservationInfo.seats
             .map(seat => this.seatPricesMap.get(seat.seatId) || 0)
             .reduce((sum, price) => sum + price, 0);
+          console.log('Loaded Price successfully');
         },
         error: error => {
           console.error('Failed to load Data' + error.error?.message || error?.message);
@@ -93,6 +114,7 @@ export class CheckoutComponent implements OnInit {
         next: () => {
           this.toastr.success('Successfully bought');
           this.router.navigate(['/order']);
+          console.log('Bought successfully');
         },
         error: error => {
           this.handleError(error);
@@ -129,13 +151,20 @@ export class CheckoutComponent implements OnInit {
   get seatPriceArray(): { seatId: number; row: number; col: number; price: number }[] {
     if (!this.checkoutData.reservationInfo?.seats) return [];
 
-    return this.checkoutData.reservationInfo.seats.map(seat => ({
-      seatId: seat.seatId,
-      row: seat.rowNumber,
-      col: seat.columnNumber,
-      sector: seat.sectorName,
-      price: this.seatPricesMap.get(seat.seatId) ?? 0,
-    }));
+    return this.checkoutData.reservationInfo.seats
+      .map(seat => ({
+        seatId: seat.seatId,
+        row: seat.rowNumber,
+        col: seat.columnNumber,
+        sector: seat.sectorName,
+        price: this.seatPricesMap.get(seat.seatId) ?? 0,
+      }))
+      .sort((a, b) => {
+        if (a.sector < b.sector) return -1;
+        if (a.sector > b.sector) return 1;
+        if (a.row !== b.row) return a.row - b.row;
+        return a.col - b.col;
+      });
   }
 
   private validateCardDetails(): boolean {
