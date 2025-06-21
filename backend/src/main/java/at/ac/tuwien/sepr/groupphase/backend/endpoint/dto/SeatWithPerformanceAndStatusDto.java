@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerform
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,6 +18,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class SeatWithPerformanceAndStatusDto {
     @NotNull(message = "Seat ID cannot be null")
     @ExistSeatId

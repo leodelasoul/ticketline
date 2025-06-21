@@ -142,7 +142,7 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
         seats.add(seat);
         seatsRequest.setSeats(seats);
 
-        this.reservationService.createReservation(seats, false);
+        this.reservationService.createReservation(seats);
         //Act+Assert
         mockMvc.perform(post("/api/v1/reservation?isCheckout=false")
                 .contentType(MediaType.APPLICATION_JSON)

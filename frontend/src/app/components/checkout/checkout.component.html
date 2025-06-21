@@ -13,12 +13,12 @@
         >
           <span>
             <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
-            Row:
-            <span class="fw-medium m-1">{{ entry.row }},</span>
-            Column:
-            <span class="fw-medium m-1">{{ entry.col }},</span>
             Sector:
             <span class="fw-medium m-1">{{ entry.sector }}</span>
+            Row:
+            <span class="fw-medium m-1">{{ entry.row }},</span>
+            Seat:
+            <span class="fw-medium m-1">{{ entry.col }},</span>
           </span>
           <span class="badge bg-primary rounded-pill px-2 py-1" style="font-size: 0.93rem">
             {{ entry.price | number: '1.2-2' }} €

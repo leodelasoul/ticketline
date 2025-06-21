@@ -21,6 +21,11 @@ public class Constants {
     public static final int MAX_ZIP_CODE_LENGTH = 10;
     //Enums
     public static final int MAX_ENUM_LENGTH = 20;
+    //Checkout
+    public static final int MAX_CITY_LENGTH = 100;
+    public static final int MAX_COUNTRY_LENGTH = 100;
+    public static final int MAX_PHONE_NUMBER_LENGTH = 20;
+    public static final int MAX_SEATS_NUMBER = 10;
 
     private Constants() {
     }

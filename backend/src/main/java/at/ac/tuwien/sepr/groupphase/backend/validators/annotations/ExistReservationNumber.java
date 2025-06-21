@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
 
 import at.ac.tuwien.sepr.groupphase.backend.validators.ExistReservationNumberValidator;
-import at.ac.tuwien.sepr.groupphase.backend.validators.ExistSeatIdValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 import java.lang.annotation.Retention;
