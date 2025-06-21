@@ -42,4 +42,5 @@ public interface ICheckoutService {
    * @return {true} if the reservation number belongs to the user, {false} otherwise
    */
     boolean verifyCaller(String email, Long reservationNumber);
+
 }

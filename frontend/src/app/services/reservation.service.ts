@@ -4,8 +4,6 @@ import { Globals } from '../global/globals';
 import { PaginatedResponse } from '../dtos/pagination';
 import { Observable } from 'rxjs';
 import { ReservationGroupDto, SeatReservationRequestDto } from '../dtos/reservation';
-import { SeatWithReservationIdDto } from '../dtos/seat';
-import { SeatWithPerformanceAndStatus } from '../dtos/stage-with-seats-status';
 
 @Injectable({
   providedIn: 'root',
@@ -26,8 +24,8 @@ export class ReservationService {
     );
   }
 
-  reserveOrBuySeats(seats: SeatReservationRequestDto, isCheckout: boolean): Observable<number> {
-    return this.http.post<number>(`${this.ReservationBaseUri}?isCheckout=${isCheckout}`, seats);
+  reserveOrBuySeats(seats: SeatReservationRequestDto): Observable<number> {
+    return this.http.post<number>(`${this.ReservationBaseUri}`, seats);
   }
 
   cancelReservation(reservation: ReservationGroupDto): Observable<number> {

@@ -1,11 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistEventId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistOrderId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistPerformanceId;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistReservationId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistReservationNumber;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistVenueId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidEventType;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidReservationStatus;
 import jakarta.validation.Valid;

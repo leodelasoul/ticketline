@@ -11,7 +11,6 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.ReservationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +20,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.BeanPropertyBindingResult;
 import java.lang.invoke.MethodHandles;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -103,8 +101,7 @@ public class ReservationService implements IReservationService {
 
     @Transactional
     @Override
-    public int createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean isCheckout) throws ValidationException {
-        BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(seats, "seats");
+    public long createReservation(List<SeatWithPerformanceAndStatusDto> seats) throws ValidationException {
         List<String> errors = new ArrayList<>();
 
         LocalDateTime now = LocalDateTime.now();
@@ -115,11 +112,6 @@ public class ReservationService implements IReservationService {
                 LOG.debug("Cant reserve seat for performance starting in 30 minutes for id:  {}", performance.get().getId());
                 errors.add("Cant reserve seat for performance starting in 30 minutes");
             }
-        }
-
-        if (seats.size() > 10) {
-            LOG.debug("Max size of 10 reservations breached with {} seats", seats.size());
-            errors.add("No more than 10 seats reserved");
         }
 
         Set<Long> uniqueSeatIds = new HashSet<>();
@@ -137,13 +129,11 @@ public class ReservationService implements IReservationService {
         if (!errors.isEmpty()) {
             throw new ValidationException("Validation errors", errors);
         }
-        int count = 0;
         long reservationNumber = this.reservationRepository.findMaxReservationNumber() + 1;
         for (SeatWithPerformanceAndStatusDto seat : seats) {
-            this.reservationRepository.save(reservationNumber, isCheckout ? ReservationStatus.BOUGHT.name() : ReservationStatus.PICKUP.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
-            count++;
+            this.reservationRepository.save(reservationNumber, ReservationStatus.PICKUP.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
         }
-        return count;
+        return reservationNumber;
     }
 
     @Override
