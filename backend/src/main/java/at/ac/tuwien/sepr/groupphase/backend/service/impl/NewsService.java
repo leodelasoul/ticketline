@@ -12,7 +12,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
-import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,14 +35,12 @@ public class NewsService implements INewsService {
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final NewsRepository newsRepository;
     private final NewsMapper newsMapper;
-    private final SeenNewsRepository seenNewsRepository;
     private final EventRepository eventRepository;
 
     @Autowired
-    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, SeenNewsRepository seenNewsRepository, EventRepository eventRepository) {
+    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, EventRepository eventRepository) {
         this.newsRepository = newsRepository;
         this.newsMapper = newsMapper;
-        this.seenNewsRepository = seenNewsRepository;
         this.eventRepository = eventRepository;
     }
 

@@ -45,7 +45,6 @@ public class NewsMapper {
             .article(news.getArticle())
             .publishDate(news.getPublishDate())
             .expirationDate(news.getExpirationDate())
-            .image(news.getImage())
             .build();
     }
 

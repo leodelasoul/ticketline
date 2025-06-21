@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDateTime;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -100,7 +99,6 @@ public class NewsMapperTest {
         assertEquals(publishDate, dto.getPublishDate());
         assertEquals(publishDate.plusDays(7), dto.getExpirationDate());
         assertEquals(42L, dto.getEventId());
-        assertArrayEquals(image, dto.getImage());
     }
 
 
