@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationInfoDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import org.springframework.data.domain.Page;
@@ -39,10 +40,19 @@ public interface IReservationService {
      * }</pre>
      * </p>
      *
-     * @param seats the list of seats to be reserved, all belonging to the same performance
+     * @param seats      the list of seats to be reserved, all belonging to the same performance
      * @param isCheckout flag indicating whether the reservation is part of checkout process
      * @return the number of seats successfully reserved or purchased
      * @throws ValidationException if validation fails (e.g., seats are already reserved)
      */
     int createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean isCheckout) throws ValidationException;
+
+
+    /**
+     * deletes a reservation in status pickup.
+     *
+     * @param reservations single or multiple seats
+     * @return the amount of canceled seats
+     */
+    int delete(ReservationGroupDto reservations);
 }

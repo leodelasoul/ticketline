@@ -29,4 +29,8 @@ export class ReservationService {
   reserveOrBuySeats(seats: SeatReservationRequestDto, isCheckout: boolean): Observable<number> {
     return this.http.post<number>(`${this.ReservationBaseUri}?isCheckout=${isCheckout}`, seats);
   }
+
+  cancelReservation(reservation: ReservationGroupDto): Observable<number> {
+    return this.http.delete<number>(`${this.ReservationBaseUri}`, { body: reservation });
+  }
 }

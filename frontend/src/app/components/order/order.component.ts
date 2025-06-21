@@ -12,6 +12,8 @@ import { InvoiceService } from '../../services/invoice.service';
 import { OrderService } from '../../services/order.service';
 import { Router } from '@angular/router';
 import { SeatWithReservationIdDto } from '../../dtos/seat';
+import { UserService } from 'src/app/services/user.service';
+import { Seat } from 'src/app/dtos/stage';
 
 @Component({
   selector: 'app-order',
@@ -23,6 +25,9 @@ export class OrderComponent implements OnInit {
   reservationGroups: ReservationGroupDto[];
 
   selectedReservationGroup: ReservationGroupDto = null;
+  pendingReservation: ReservationGroupDto | null = null;
+  pendingSeat: SeatWithReservationIdDto | null = null;
+  hideCancelDialog = true;
 
   pagination: Pagination = {
     page: 1,
@@ -46,7 +51,7 @@ export class OrderComponent implements OnInit {
     private ticketService: TicketService,
     private invoiceService: InvoiceService,
     private orderService: OrderService,
-    private authService: AuthService,
+    private userService: UserService,
     private toastr: ToastrService,
     private errorFormatter: ErrorFormatterService,
     private router: Router
@@ -140,6 +145,15 @@ export class OrderComponent implements OnInit {
   }
 
   get confirmationMessage(): string {
+    if (!this.hideCancelDialog) {
+      const seats =
+        this.pendingSeat == null
+          ? this.pendingReservation.seats.map(seat => ({ row: seat.rowNumber, column: seat.columnNumber }))
+          : [{ row: this.pendingSeat?.rowNumber, column: this.pendingSeat?.columnNumber }];
+
+      const listedSeats = seats.map(seat => `Seat Row: ${seat.row}, Number: ${seat.column}`).join('\n');
+      return 'Cancel the the reservation for: \n ' + listedSeats;
+    }
     if (!this.selectedReservationGroup || !this.selectedReservationGroup.seats) {
       return 'No reservation selected.';
     }
@@ -187,7 +201,7 @@ export class OrderComponent implements OnInit {
   public cancelOrder(): void {
     console.log('Cancel order');
     this.orderService.cancelOrder(this.selectedReservationGroup.orderNumber).subscribe({
-      next: data => {
+      next: (data: Blob) => {
         this.toastr.success('Order cancelled', 'Success');
         this.loadReservationGroups(1);
         const url = window.URL.createObjectURL(data);
@@ -235,5 +249,39 @@ export class OrderComponent implements OnInit {
       total += seat.price;
     }
     return total;
+  }
+  public cancelReservation(reservation: ReservationGroupDto, seat: SeatWithReservationIdDto): void {
+    if (seat) {
+      reservation.seats = [seat]; // Cancel only the selected seat !!!important
+    }
+    this.userService.currentUser.subscribe({
+      next: user => {
+        reservation.userId = user.id;
+        this.reservationService.cancelReservation(reservation).subscribe({
+          next: (canceledSeats: number) => {
+            this.toastr.success(`Reservation cancelled successfully for ${canceledSeats} seats`, 'Success');
+            this.loadReservationGroups(this.pagination.page);
+          },
+          error: error => {
+            this.toastr.error(this.errorFormatter.format(error), 'Error cancelling reservation');
+          },
+        });
+      },
+    });
+  }
+
+  openCancelReservationDialog(reservation: ReservationGroupDto, seat: SeatWithReservationIdDto) {
+    this.pendingReservation = reservation;
+    this.pendingSeat = seat;
+    this.hideCancelDialog = false;
+  }
+
+  onConfirmCancelReservation() {
+    if (this.pendingReservation || this.pendingSeat) {
+      this.cancelReservation(this.pendingReservation, this.pendingSeat);
+    }
+    this.hideCancelDialog = true;
+    this.pendingReservation = null;
+    this.pendingSeat = null;
   }
 }

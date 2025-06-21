@@ -146,5 +146,16 @@ public class ReservationService implements IReservationService {
         return count;
     }
 
+    @Override
+    @Transactional
+    public int delete(ReservationGroupDto reservations) {
+        if (reservations.getSeats().size() == 1) {
+            this.reservationRepository.deleteById(reservations.getSeats().getFirst().getReservationId());
+            return 1;
+        } else {
+            return this.reservationRepository.deleteAllByNumber(reservations.getReservationNumber());
+        }
+    }
+
 
 }
