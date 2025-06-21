@@ -14,6 +14,7 @@ import { Router } from '@angular/router';
 import { SeatWithReservationIdDto } from '../../dtos/seat';
 import { UserService } from 'src/app/services/user.service';
 import { Seat } from 'src/app/dtos/stage';
+import { User } from 'src/app/dtos/user';
 
 @Component({
   selector: 'app-order',
@@ -28,6 +29,7 @@ export class OrderComponent implements OnInit {
   pendingReservation: ReservationGroupDto | null = null;
   pendingSeat: SeatWithReservationIdDto | null = null;
   hideCancelDialog = true;
+  currentUser: User;
 
   pagination: Pagination = {
     page: 1,
@@ -60,6 +62,11 @@ export class OrderComponent implements OnInit {
   ngOnInit(): void {
     console.log('Order load');
     this.loadReservationGroups(this.pagination.page);
+    this.userService.currentUser.subscribe({
+      next: user => {
+        this.currentUser = user;
+      },
+    });
   }
 
   loadReservationGroups(page: number) {
@@ -254,18 +261,15 @@ export class OrderComponent implements OnInit {
     if (seat) {
       reservation.seats = [seat]; // Cancel only the selected seat !!!important
     }
-    this.userService.currentUser.subscribe({
-      next: user => {
-        reservation.userId = user.id;
-        this.reservationService.cancelReservation(reservation).subscribe({
-          next: (canceledSeats: number) => {
-            this.toastr.success(`Reservation cancelled successfully for ${canceledSeats} seats`, 'Success');
-            this.loadReservationGroups(this.pagination.page);
-          },
-          error: error => {
-            this.toastr.error(this.errorFormatter.format(error), 'Error cancelling reservation');
-          },
-        });
+
+    reservation.userId = this.currentUser.id;
+    this.reservationService.cancelReservation(reservation).subscribe({
+      next: (canceledSeats: number) => {
+        this.toastr.success(`Reservation cancelled successfully for ${canceledSeats} seats`, 'Success');
+        this.loadReservationGroups(this.pagination.page);
+      },
+      error: error => {
+        this.toastr.error(this.errorFormatter.format(error), 'Error cancelling reservation');
       },
     });
   }
