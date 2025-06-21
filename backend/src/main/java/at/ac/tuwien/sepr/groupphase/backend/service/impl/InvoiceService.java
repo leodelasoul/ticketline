@@ -251,7 +251,7 @@ public class InvoiceService implements IInvoiceService {
                 InvoiceReservationDetailDto dto = reservationRepository.findReservationDetail(reservation.getId());
                 cs.beginText();
                 cs.newLineAtOffset(margin, tableStartY);
-                cs.showText(dto.getArtist() + " on " + dto.getPerformanceStart().format(DateTimeFormatter.ISO_LOCAL_DATE));
+                cs.showText(dto.getEventName() + " | " + dto.getArtist() + " on " + dto.getPerformanceStart().format(DateTimeFormatter.ISO_LOCAL_DATE));
                 cs.endText();
                 cs.beginText();
                 cs.newLineAtOffset(rightX, tableStartY);

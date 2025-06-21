@@ -103,11 +103,13 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetailDto(
         r.seat.sector.id,
         r.performance.id,
+        e.name,
         p.startTime,
         a.name)
         FROM Reservation r
         JOIN r.performance p
         JOIN p.artist a
+        JOIN p.event e
         WHERE r.id = :reservation
         """)
     InvoiceReservationDetailDto findReservationDetail(@Param("reservation") Long id);
