@@ -278,4 +278,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
    */
     @Query("SELECT MAX(number) FROM Reservation")
     Long findMaxReservationNumber();
+
+    int deleteAllByNumber(Long number);
+
+    boolean existsByNumber(Long number);
 }

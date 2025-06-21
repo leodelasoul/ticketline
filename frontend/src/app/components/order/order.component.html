@@ -77,7 +77,7 @@
                       class="btn btn-danger w-100"
                       data-bs-toggle="modal"
                       data-bs-target="#confirm-dialog"
-                      (click)="selectedReservationGroup = reservation"
+                      (click)="selectedReservationGroup = reservation; hideCancelDialog = true"
                     >
                       <i class="bi bi-x-circle me-1"></i>
                       Refund
@@ -96,9 +96,14 @@
                       <i class="bi bi-arrow-left-right me-1"></i>
                       Change seats
                     </button>
-                    <button class="btn btn-danger mb-2 w-100">
+                    <button
+                      class="btn btn-danger mb-2 w-100"
+                      data-bs-toggle="modal"
+                      data-bs-target="#confirm-dialog-cancel"
+                      (click)="openCancelReservationDialog(reservation, null)"
+                    >
                       <i class="bi bi-x-circle me-1"></i>
-                      Unreserve
+                      Unreserve all Seats
                     </button>
                   </ng-container>
 
@@ -166,7 +171,12 @@
                     <i class="bi bi-cart me-1"></i>
                     Purchase
                   </button>
-                  <button class="btn btn-primary">
+                  <button
+                    class="btn btn-primary"
+                    data-bs-toggle="modal"
+                    data-bs-target="#confirm-dialog-cancel"
+                    (click)="openCancelReservationDialog(reservation, seat)"
+                  >
                     <i class="bi bi-x-circle me-1"></i>
                     Unreserve
                   </button>
@@ -199,4 +209,12 @@
   [deleteWhat]="confirmationMessage"
   [method]="'refund'"
   (confirm)="cancelOrder()"
+></app-confirm-delete-dialog>
+
+<app-confirm-delete-dialog
+  id="confirm-dialog-cancel"
+  [hidden]="hideCancelDialog"
+  [deleteWhat]="confirmationMessage"
+  (confirm)="onConfirmCancelReservation()"
+  (cancel)="hideCancelDialog = true"
 ></app-confirm-delete-dialog>
