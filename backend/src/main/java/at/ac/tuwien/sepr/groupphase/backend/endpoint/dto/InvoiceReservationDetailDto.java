@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 public class InvoiceReservationDetailDto {
     private Long sectorId;
     private Long performanceId;
+    private String eventName;
     private LocalDateTime performanceStart;
     private String artist;
 }
