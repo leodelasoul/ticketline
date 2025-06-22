@@ -169,7 +169,7 @@
   z-index: 10;
 }
 
-/* visual indicator for non-selectable seats */
+/* non-selectable seats */
 .seat.reserved::after,
 .seat.purchased::after {
   content: '✕';
@@ -290,6 +290,18 @@
   z-index: 20;
 }
 
+.seat-with-tooltip.ghost {
+  display: none;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  pointer-events: none;
+}
+
 .standing-only-sector {
   margin: 0 auto;
   padding: 10px;
@@ -300,7 +312,9 @@
 
 .standing-info-card {
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
   margin-top: 1rem;
   width: 100%;
 }

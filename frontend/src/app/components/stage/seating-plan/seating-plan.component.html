@@ -37,7 +37,7 @@
     </div>
 
     <div class="sectors-container">
-      <!-- display sectors vertically one below another -->
+      <!-- display sectors vertically -->
       <div
         class="sector"
         *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId"
@@ -59,11 +59,10 @@
                 {{ getAvailableStandingSpotCount(sectorEntry.key) }} standing spots available
               </p>
               <div *ngIf="getSelectedStandingSpotCount(sectorEntry.key) > 0" class="selected-standing-spots">
-                <span class="badge bg-primary">
-                  {{ getSelectedStandingSpotCount(sectorEntry.key) }} spots selected
-                </span>
+                <span class="badge bg-primary">{{ getSelectedStandingSpotCount(sectorEntry.key) }} spots selected</span>
                 <button class="btn btn-sm btn-danger ms-2" (click)="unselectAllStandingSpots(sectorEntry.key, $event)">
-                  <i class="bi bi-x"></i> Clear
+                  <i class="bi bi-x"></i>
+                  Clear
                 </button>
               </div>
             </div>
@@ -82,7 +81,7 @@
             <!-- for each seat or empty space in the row -->
             <div class="seat-container" *ngFor="let seat of getCompactRow(row); let colIndex = index">
               <div
-                *ngIf="seat"
+                *ngIf="seat && seat !== 'ghost'"
                 [ngClass]="getSeatClass(seat)"
                 class="seat-with-tooltip"
                 (click)="toggleSeatSelection(seat)"
@@ -100,6 +99,7 @@
                   </span>
                 </div>
               </div>
+              <div *ngIf="seat === 'ghost'" class="seat-with-tooltip ghost"></div>
               <div *ngIf="!seat" class="empty-space"></div>
             </div>
           </div>
