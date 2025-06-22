@@ -206,7 +206,6 @@ export class SeatingPlanComponent implements OnInit {
         cols: maxSeatsInRow,
         grid,
       });
-      console.log('Generated sector grid for sector', sector);
     }
   }
 
@@ -240,7 +239,6 @@ export class SeatingPlanComponent implements OnInit {
       standing: seat.type === SeatType.STANDING,
       ghost: seat.type === SeatType.GHOST,
       selected: this.isSeatSelected(seat),
-      available: !isUnavailable,
       unavailable: isUnavailable,
     };
   }
@@ -289,8 +287,8 @@ export class SeatingPlanComponent implements OnInit {
     });
 
     // Calculate width based on the number of columns, seat width, and margins
-    // 40px seat width + 4px margin (2px on each side) + 30px for row number
-    const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300;
+    // 44px seat width + 4px margin (2px on each side) + 30px for row number
+    const calculatedWidth = maxCols > 0 ? maxCols * 48 + 30 : 300;
 
     // Padding
     return calculatedWidth + 30;
