@@ -70,7 +70,6 @@ public class ReservationService implements IReservationService {
         List<Reservation> reservations = reservationRepository.findAllByUserEmailAndReservationNumber(email, numbers);
 
 
-
         List<Long> seatIds = reservations.stream()
             .map(r -> r.getSeat().getId())
             .collect(Collectors.toList());

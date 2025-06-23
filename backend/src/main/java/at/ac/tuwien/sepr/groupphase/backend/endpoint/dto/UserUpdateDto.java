@@ -33,11 +33,13 @@ public class UserUpdateDto {
     private String email;
     @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
-    private boolean blocked;
-    private boolean admin;
+    private Boolean blocked;
+    private Boolean admin;
     @NotNull(message = "user has to have a id")
     private Long id;
     @Size(min = 8, max = MAX_PASSWORD_LENGTH, message = "Password must be at least 8 characters long and less than "
         + MAX_PASSWORD_LENGTH + " characters")
     private String password;
+
 }
+

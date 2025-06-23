@@ -8,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
+import at.ac.tuwien.sepr.groupphase.backend.enums.UserVerificationType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import org.springframework.data.domain.Page;
@@ -131,12 +132,11 @@ public interface IUserService extends UserDetailsService {
     UserRegisterResponseDto createVerificationCode(UserCreateDto userCreateDto);
 
     /**
-     * verifies a code that contains all user data to create.
+     * verifies a code that contains all user data to create or reset password.
      *
      * @param verificationCode a uuid that refernces the verificationcode table
-     * @return the associated user created with this code
      */
-    UserDetailDto verify(String verificationCode);
+    UserVerificationType verifyUserCode(String verificationCode) throws NotFoundException;
 
     /**
      * deletes user with given id.
@@ -145,4 +145,5 @@ public interface IUserService extends UserDetailsService {
      */
     void deleteUser(long id);
 
+    UserRegisterResponseDto forgotPassword(UserDetailDto user);
 }

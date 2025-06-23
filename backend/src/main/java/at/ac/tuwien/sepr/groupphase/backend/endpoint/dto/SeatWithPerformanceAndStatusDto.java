@@ -4,7 +4,6 @@ import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistPerformanceId;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;

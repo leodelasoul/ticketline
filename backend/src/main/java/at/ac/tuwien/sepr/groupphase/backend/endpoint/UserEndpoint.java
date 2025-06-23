@@ -7,17 +7,20 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
+import at.ac.tuwien.sepr.groupphase.backend.enums.UserVerificationType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlySelfUpdateException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PostAuthorize;
@@ -36,6 +39,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 
 @RestController
@@ -119,22 +124,24 @@ public class UserEndpoint {
 
 
     /**
-     * the second step of the user create where a unique url is opened by the email and recieves the encoded url.
+     * the second step of the user create or password forget where a unique url is opened by the email and recieves the encoded url.
      * when valid a user is created
      *
-     * @param code the uuid code to be associsated with the
-     * @return full data for created user
+     * @param code the uuid code requested by user prior
+     * @return the redirected success page for either action with specific header
      */
     @PermitAll
     @GetMapping("/verificationCode")
-    public ResponseEntity<Void> verifyCodeAndCreateUser(@RequestParam("code") String code) {
-        LOGGER.info("GET " + "/api/v1/user/verificationCode");
-        LOGGER.debug("request parameters: {}", code);
-        userService.verify(code);
-        URI redirectUri = URI.create("http://localhost:4200/#/verification-success"); //will it work with git deployement?
-        HttpHeaders headers = new HttpHeaders();
-        headers.setLocation(redirectUri);
-        return new ResponseEntity<>(headers, HttpStatus.FOUND);
+    public ResponseEntity<Void> verifyCodeAndCreateUserOrResetPassword(
+        @RequestParam("code") String code) {
+
+        UserVerificationType verificationAction = userService.verifyUserCode(code);
+        String encodedAction = URLEncoder.encode(verificationAction.name(), StandardCharsets.UTF_8);
+        URI redirectUri = URI.create("http://localhost:4200/#/verification-success?action=" + encodedAction);
+
+        return ResponseEntity.status(HttpStatus.FOUND)
+            .location(redirectUri)
+            .build();
     }
 
 
@@ -252,7 +259,7 @@ public class UserEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PutMapping({"{id}"})
     public ResponseEntity<UserDetailDto> update(@PathVariable("id") long id, @RequestBody @Valid UserUpdateDto userDto) {
-        LOGGER.info("UPDATE " + "/api/v1/user/" + "{}", id);
+        LOGGER.info("POST " + "/api/v1/user/" + "{}", id);
         if (userDto.getId() == id) {
             UserDetailDto user = userService.update(userDto);
             return ResponseEntity.ok(user);
@@ -260,4 +267,19 @@ public class UserEndpoint {
             throw new OnlySelfUpdateException("You can only update your own account");
         }
     }
+
+    @PermitAll
+    @PostMapping("/passwordReset")
+    public ResponseEntity<Void> forgotPassword(@RequestParam(name = "email") @NotBlank @Email String email) {
+        LOGGER.info("GET " + "/api/v1/user/passwordReset");
+        LOGGER.debug("Password reset requested for email: {}", email);
+        UserDetailDto user = userService.getByEmail(email);
+        if (user != null) {
+            this.userService.forgotPassword(user);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } else {
+            throw new NotFoundException("Email not found");
+        }
+    }
+
 }

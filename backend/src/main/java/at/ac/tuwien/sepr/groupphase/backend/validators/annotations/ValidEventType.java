@@ -15,6 +15,8 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidEventType {
     String message() default "Event type must be MOVIE, CONCERT, THEATER, or KEYNOTE";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }
