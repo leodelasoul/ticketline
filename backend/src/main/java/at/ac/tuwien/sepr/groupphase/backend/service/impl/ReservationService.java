@@ -11,6 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.ReservationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.ICleanupSchedulerService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,14 +41,17 @@ public class ReservationService implements IReservationService {
     private final ReservationMapper reservationMapper;
     private final PriceRepository priceRepository;
     private final PerformanceRepository performanceRepository;
+    private final ICleanupSchedulerService cleanupSchedulerService;
 
 
     @Autowired
-    public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository) {
+    public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository,
+                              ICleanupSchedulerService cleanupSchedulerService) {
         this.reservationRepository = reservationRepository;
         this.reservationMapper = reservationMapper;
         this.priceRepository = priceRepository;
         this.performanceRepository = performanceRepository;
+        this.cleanupSchedulerService = cleanupSchedulerService;
     }
 
 
@@ -100,7 +104,7 @@ public class ReservationService implements IReservationService {
 
     @Transactional
     @Override
-    public long createReservation(List<SeatWithPerformanceAndStatusDto> seats) throws ValidationException {
+    public long createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean checkout) throws ValidationException {
         List<String> errors = new ArrayList<>();
 
         LocalDateTime now = LocalDateTime.now();
@@ -129,8 +133,15 @@ public class ReservationService implements IReservationService {
             throw new ValidationException("Validation errors", errors);
         }
         long reservationNumber = this.reservationRepository.findMaxReservationNumber() + 1;
+        ReservationStatus status = ReservationStatus.PICKUP;
+        if (checkout) {
+            status = ReservationStatus.PENDING;
+        }
         for (SeatWithPerformanceAndStatusDto seat : seats) {
-            this.reservationRepository.save(reservationNumber, ReservationStatus.PICKUP.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
+            this.reservationRepository.save(reservationNumber, status.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
+        }
+        if (checkout) {
+            cleanupSchedulerService.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
         }
         return reservationNumber;
     }
@@ -145,6 +156,8 @@ public class ReservationService implements IReservationService {
             return this.reservationRepository.deleteAllByNumber(reservations.getReservationNumber());
         }
     }
+
+
 
 
 }

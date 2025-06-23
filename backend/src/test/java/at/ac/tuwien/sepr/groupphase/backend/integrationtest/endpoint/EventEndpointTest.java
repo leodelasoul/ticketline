@@ -46,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
-@Order(7)
+@Order(4)
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test"})

@@ -19,7 +19,7 @@ public class OrderOnlyWhenBoughtOrCacelledValidator implements ConstraintValidat
         }
         return switch (reservation.getStatus()) {
             case BOUGHT -> reservation.getOrderId() != 0;
-            case PICKUP -> reservation.getOrderId() == 0;
+            case PICKUP, PENDING -> reservation.getOrderId() == 0;
             case CANCELLED -> true;
         };
     }
