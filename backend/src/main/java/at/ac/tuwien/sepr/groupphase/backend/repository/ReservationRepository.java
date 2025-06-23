@@ -64,6 +64,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);
 
+    //TODO: something with this code (dead)
     /**
      * Removes Reservation with a given User.
      *
@@ -87,7 +88,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     List<Reservation> findReservationsByOrderId(Long orderId);
 
-
+    //TODO: something with this code (dead)
     List<Reservation> findReservationByPerformanceAndSeat(Performance performance, Seat seat);
 
 
@@ -174,7 +175,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("""
           SELECT DISTINCT r.number
           FROM Reservation r
-          WHERE r.user.email = :email
+          WHERE r.user.email = :email AND r.status != 'PENDING'
           ORDER BY r.number
         """)
     Page<Long> findDistinctReservationNumbersByUserEmail(
@@ -287,4 +288,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     int deleteAllByNumber(Long number);
 
     boolean existsByNumber(Long number);
+
+    void deleteByNumberAndStatus(Long number, ReservationStatus status);
+
+    void deleteByStatusAndPerformance(ReservationStatus status, Performance performance);
 }

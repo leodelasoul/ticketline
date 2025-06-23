@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.CleanupSchedulerService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,21 +25,23 @@ public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
-    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().minusDays(2);
+    private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusMinutes(35);
     private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
     private final PerformanceRepository performanceRepository;
     private final StageRepository stageRepository;
     private final EventRepository eventRepository;
     private final ArtistRepository artistRepository;
+    private final CleanupSchedulerService cleanupSchedulerService;
     private byte[] image;
 
 
     @Autowired
-    public PerformanceDataGenerator(PerformanceRepository performanceRepository, StageRepository stageRepository, EventRepository eventRepository, ArtistRepository artistRepository) {
+    public PerformanceDataGenerator(PerformanceRepository performanceRepository, StageRepository stageRepository, EventRepository eventRepository, ArtistRepository artistRepository, CleanupSchedulerService cleanupSchedulerService) {
         this.performanceRepository = performanceRepository;
         this.stageRepository = stageRepository;
         this.eventRepository = eventRepository;
         this.artistRepository = artistRepository;
+        this.cleanupSchedulerService = cleanupSchedulerService;
     }
 
     /**
@@ -79,6 +82,9 @@ public class PerformanceDataGenerator {
                 LOGGER.debug("saving performance {}", performance);
                 performanceRepository.save(performance);
                 performances.add(performance);
+                //Adds schedule for each performance - //TODO: use in performance creation
+                cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+
             }
         } catch (Exception e) {
             LOGGER.error("error generating performance", e);

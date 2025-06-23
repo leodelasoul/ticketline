@@ -3,16 +3,14 @@ package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatReservationRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.ReservationService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.UserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,7 +18,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -28,15 +25,15 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.greaterThan;
-import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
 
+
+@Order(13)
 public class ReservationEndpointTest extends BaseIntegrationTest {
 
     @Autowired
@@ -81,6 +78,7 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
     @WithMockUser(username = "UserLastname0@test.com", roles = "USER")
     void createReservationValid() throws Exception {
         SeatReservationRequestDto seatsRequest = new SeatReservationRequestDto();
+
         List<SeatWithPerformanceAndStatusDto> seats = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             SeatWithPerformanceAndStatusDto seat = new SeatWithPerformanceAndStatusDto();
@@ -94,6 +92,29 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
         }
         seatsRequest.setSeats(seats);
         mockMvc.perform(post("/api/v1/reservation?isCheckout=false")
+            .contentType(MediaType.APPLICATION_JSON).content(new ObjectMapper()
+                .writeValueAsString(seatsRequest))).andExpect(status().isCreated());
+
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "UserLastname0@test.com", roles = "USER")
+    void createCheckoutReservationValid() throws Exception {
+        SeatReservationRequestDto seatsRequest = new SeatReservationRequestDto();
+        List<SeatWithPerformanceAndStatusDto> seats = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            SeatWithPerformanceAndStatusDto seat = new SeatWithPerformanceAndStatusDto();
+            seat.setId((long) 56 + i);
+            seat.setNumber(i + 1);
+            seat.setRow(i + 1);
+            seat.setPerformanceId(94L);
+            seat.setUserId(31L);
+            seat.setType(SeatType.SEATING);
+            seats.add(seat);
+        }
+        seatsRequest.setSeats(seats);
+        mockMvc.perform(post("/api/v1/reservation?isCheckout=true")
             .contentType(MediaType.APPLICATION_JSON).content(new ObjectMapper()
                 .writeValueAsString(seatsRequest))).andExpect(status().isCreated());
 
@@ -120,7 +141,9 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(new ObjectMapper().writeValueAsString(seatsRequest)))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.message").exists()).andExpect(jsonPath("$.message").value(containsString("No more than 10 seats reserved")));
+            .andExpect(jsonPath("$.errors").exists())
+            .andExpect(jsonPath("$.errors").isArray())
+            .andExpect(jsonPath("$.errors[0]").value(containsString("Only 10 seats can be reserved at one time")));
 
     }
 
@@ -142,7 +165,7 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
         seats.add(seat);
         seatsRequest.setSeats(seats);
 
-        this.reservationService.createReservation(seats);
+        this.reservationService.createReservation(seats, false);
         //Act+Assert
         mockMvc.perform(post("/api/v1/reservation?isCheckout=false")
                 .contentType(MediaType.APPLICATION_JSON)
