@@ -20,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
 import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
 import java.util.List;
@@ -67,9 +66,9 @@ public class CheckoutService implements ICheckoutService {
         List<Seat> seatSectorMappings = seatRepository.findSeatIdToSectorId(sectorNames, seatIds);
         Map<Long, Long> seatIdToSectorId = seatSectorMappings.stream()
             .collect(Collectors.toMap(
-            Seat::getId,
+                Seat::getId,
                 seat -> seat.getSector().getId()
-          ));
+            ));
 
         List<Long> relevantSectorIds = seatIdToSectorId.values().stream().distinct().toList();
         List<Price> prices = priceRepository.findBySectorIdAndPerformanceID(relevantSectorIds, performanceId);
@@ -77,8 +76,8 @@ public class CheckoutService implements ICheckoutService {
         Map<Long, Float> sectorIdToPrice = prices.stream()
             .collect(Collectors.toMap(
                 p -> p.getSector().getId(),
-              Price::getPrice
-          ));
+                Price::getPrice
+            ));
 
         Map<Long, Float> seatIdToPrice = new HashMap<>();
         for (Map.Entry<Long, Long> entry : seatIdToSectorId.entrySet()) {

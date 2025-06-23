@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 
 public interface IEmailService {
 
@@ -19,4 +20,6 @@ public interface IEmailService {
      * @param verificationCode the needed verification code created by the backend
      */
     void sendVerificationCodeEmail(UserCreateDto userCreateDto, String verificationCode);
+
+    void sendPasswordResetEmail(UserRegisterResponseDto user, String passwordResetLink, String tempPassword);
 }

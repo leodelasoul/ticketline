@@ -27,7 +27,10 @@ export class HeaderComponent implements OnInit {
     this.router.events
       .pipe(
         filter(event => event instanceof NavigationEnd),
-        filter(() => !['/login', '/register', '/verification-success'].includes(this.router.url))
+        filter(() => {
+          const path = this.router.url.split('?')[0];
+          return !['/login', '/register', '/verification-success', '/forgot-password'].includes(path);
+        })
       )
       .subscribe(() => {
         this.userService

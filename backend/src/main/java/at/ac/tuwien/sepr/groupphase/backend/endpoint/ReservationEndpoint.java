@@ -67,7 +67,7 @@ public class ReservationEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("")
     public ResponseEntity<Long> createReservation(@Valid @RequestBody
-                                                     SeatReservationRequestDto reservedSeats) throws ValidationException {
+                                                  SeatReservationRequestDto reservedSeats) throws ValidationException {
         String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
         String callingUser = this.userService.getById(reservedSeats.getSeats().getFirst().getUserId()).getEmail();
         if (authUser.equals(callingUser)) {

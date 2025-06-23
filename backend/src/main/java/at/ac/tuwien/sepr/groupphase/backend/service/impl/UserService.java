@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
+import at.ac.tuwien.sepr.groupphase.backend.enums.UserVerificationType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.OnlyAdminException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
@@ -16,8 +17,10 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
+import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.transaction.Transactional;
+import org.apache.commons.text.RandomStringGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,14 +49,17 @@ public class UserService implements IUserService {
     private final UserMapper userMapper;
     private final VerificationCodeRepository verificationCodeRepository;
     private int loginAttempts = 0;
+    private final IEmailService emailService;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper, VerificationCodeRepository verificationCodeRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
+                       VerificationCodeRepository verificationCodeRepository, IEmailService emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
         this.verificationCodeRepository = verificationCodeRepository;
+        this.emailService = emailService;
     }
 
     @Override
@@ -150,15 +156,28 @@ public class UserService implements IUserService {
         user.setFirstName(userDto.getFirstName());
         user.setLastName(userDto.getLastName());
         user.setEmail(userDto.getEmail());
-        user.setAdmin(userDto.isAdmin());
-        user.setDateOfBirth(userDto.getDateOfBirth());
-        user.setBlocked(userDto.isBlocked());
-        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        if (userDto.getAdmin() != null) {
+            user.setAdmin(userDto.getAdmin());
         }
-
+        if (userDto.getBlocked() != null) {
+            user.setBlocked(userDto.getBlocked());
+        }
+        user.setDateOfBirth(userDto.getDateOfBirth());
+        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
+            if (!isBCryptHash(userDto.getPassword())) {
+                user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+            } else {
+                user.setPassword(userDto.getPassword());
+            }
+        }
         User updatedUser = userRepository.save(user);
         return userMapper.toUserDetailDto(updatedUser);
+    }
+
+    private boolean isBCryptHash(String password) {
+        return password != null
+            && password.length() == 60
+            && password.matches("^\\$2[abxy]\\$\\d{2}\\$.{53}$");
     }
 
     @Override
@@ -191,6 +210,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public UserDetailDto createUser(UserCreateDto userCreateDto) {
         LOGGER.debug("Create a new user with {}", userCreateDto.getEmail());
         userCreateDto.setPassword(passwordEncoder.encode(userCreateDto.getPassword()));
@@ -209,7 +229,8 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserDetailDto verify(String verificationCode) {
+    @Transactional
+    public UserVerificationType verifyUserCode(String verificationCode) throws NotFoundException {
         LOGGER.debug("verify a verification code: {}", verificationCode);
         if (verificationCode != null) {
             UUID uuid;
@@ -221,14 +242,22 @@ public class UserService implements IUserService {
             Optional<VerificationCode> data = this.verificationCodeRepository.findById(uuid);
             if (data.isPresent()) {
                 VerificationCode tempUserData = data.get();
+                if (this.userRepository.existsByEmail(tempUserData.getEmail())) {
+                    Long id = this.getByEmail(tempUserData.getEmail()).getId();
+                    UserUpdateDto userDto = this.userMapper.toUserUpdateDto(tempUserData, id);
+                    this.update(userDto);
+                    return UserVerificationType.PASSWORD_RESET;
+                }
                 UserCreateDto userDto = this.userMapper.toUserCreateDto(tempUserData);
-                return this.createUser(userDto);
+                this.createUser(userDto);
+                return UserVerificationType.REGISTER;
+            } else {
+                throw new NotFoundException("Verification Code not found");
             }
 
         } else {
             throw new UserCreateVerificationException("Verification code is null");
         }
-        return null;
     }
 
     @Override
@@ -245,6 +274,23 @@ public class UserService implements IUserService {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
         }
 
+    }
+
+    public UserRegisterResponseDto forgotPassword(UserDetailDto userDto) {
+        String tempPassword = new RandomStringGenerator.Builder()
+            .withinRange('0', 'z')
+            .filteredBy(Character::isLetterOrDigit)
+            .build()
+            .generate(10);
+
+        UserRegisterResponseDto userData = this.createVerificationCode(new UserCreateDto(userDto.getEmail(), tempPassword,
+            userDto.isAdmin(), userDto.getFirstName(), userDto.getLastName(), userDto.getDateOfBirth(),
+            userDto.isBlocked()));
+
+        String userVerificationCode = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
+
+        this.emailService.sendPasswordResetEmail(userData, userVerificationCode, tempPassword);
+        return userData;
     }
 
 }

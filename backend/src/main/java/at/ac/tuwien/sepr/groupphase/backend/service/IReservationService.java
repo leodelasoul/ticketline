@@ -39,7 +39,7 @@ public interface IReservationService {
      * }</pre>
      * </p>
      *
-     * @param seats      the list of seats to be reserved, all belonging to the same performance
+     * @param seats the list of seats to be reserved, all belonging to the same performance
      * @return the number of seats successfully reserved or purchased
      * @throws ValidationException if validation fails (e.g., seats are already reserved)
      */
