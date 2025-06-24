@@ -287,8 +287,8 @@ export class SeatingPlanComponent implements OnInit {
     });
 
     // Calculate width based on the number of columns, seat width, and margins
-    // 44px seat width + 4px margin (2px on each side) + 30px for row number
-    const calculatedWidth = maxCols > 0 ? maxCols * 48 + 30 : 300;
+    // 32px seat width + 20px for row number + 30 for padding
+    const calculatedWidth = maxCols > 0 ? maxCols * 32 + 20 + 30 : 300;
 
     // Padding
     return calculatedWidth + 30;
