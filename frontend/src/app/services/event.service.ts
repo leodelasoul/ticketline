@@ -50,6 +50,7 @@ export class EventService {
   }
 
   getImageById(id: number): Observable<Blob> {
+    console.log('Get image for event ' + id);
     return this.http.get(`${this.EventBaseUri}/${id}/image`, {
       responseType: 'blob' as const,
     });
@@ -71,5 +72,31 @@ export class EventService {
 
   getEventById(id: number): Observable<EventDto> {
     return this.http.get<EventDto>(`${this.EventBaseUri}/${id}`);
+  }
+
+  getFilteredEvents(
+    page: number,
+    size: number,
+    searchTerm?: string,
+    priceLower?: number,
+    priceUpper?: number
+  ): Observable<PaginatedResponse<EventListDto>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+
+    if (searchTerm) {
+      params = params.set('searchTerm', searchTerm);
+    }
+    if (priceLower != null) {
+      params = params.set('priceLower', priceLower);
+    }
+    if (priceUpper != null) {
+      params = params.set('priceUpper', priceUpper);
+    }
+
+    return this.http.get<PaginatedResponse<EventListDto>>(this.EventBaseUri + '/filter', { params });
+  }
+
+  getPriceRange(): Observable<{ min: number; max: number }> {
+    return this.http.get<{ min: number; max: number }>(this.EventBaseUri + '/price-range');
   }
 }

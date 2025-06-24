@@ -30,6 +30,7 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
 import { OrderComponent } from './components/order/order.component';
 import { SeenNewsComponent } from './components/news/seen-news/seen-news.component';
+import { NgxSliderModule } from '@angular-slider/ngx-slider';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
 @NgModule({
@@ -78,6 +79,7 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     RouterModule,
     BaseChartDirective,
     PaginationComponent,
+    NgxSliderModule,
   ],
   providers: [
     DatePipe,

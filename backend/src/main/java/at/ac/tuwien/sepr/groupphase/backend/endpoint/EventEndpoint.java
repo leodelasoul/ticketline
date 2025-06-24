@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
@@ -15,6 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -120,5 +122,39 @@ public class EventEndpoint {
 
         EventDetailDto event = eventService.getEventById(id);
         return ResponseEntity.ok(event);
+    }
+
+    /**
+     * Gets events based on given search criteria.
+     *
+     * @param searchTerm the keyword(s) that are searched through the events
+     * @param priceLower lower bound for the price range
+     * @param priceUpper upper bound for the price range
+     * @param pageable the pagination and sorting configuration.
+     * @return an ordered list of filtered events
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/filter")
+    public ResponseEntity<Page<EventListDto>> filterEvents(
+        @RequestParam(value = "searchTerm", required = false) String searchTerm,
+        @RequestParam(value = "priceLower", required = false) Double priceLower,
+        @RequestParam(value = "priceUpper", required = false) Double priceUpper,
+        @PageableDefault(size = 10, sort = {"performances.startTime", "id"}, direction = Sort.Direction.ASC) Pageable pageable
+    ) {
+        LOG.info("GET /api/v1/event/filter");
+        Page<EventListDto> page = eventService.filterEvents(searchTerm, priceLower, priceUpper, pageable);
+        return ResponseEntity.ok(page);
+    }
+
+    /**
+     * Gets the lowest and highest costing prices for the price slider.
+     *
+     * @return a dto that contains the lowest and highest price
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @GetMapping("/price-range")
+    public PriceRangeDto priceRange() {
+        LOG.info("GET /api/v1/event/price-range");
+        return eventService.getPriceRange();
     }
 }
