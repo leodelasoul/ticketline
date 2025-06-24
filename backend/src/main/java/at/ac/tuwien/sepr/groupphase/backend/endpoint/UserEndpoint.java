@@ -37,6 +37,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -117,7 +118,10 @@ public class UserEndpoint {
         LOGGER.debug("request body: {}", userDto);
 
         UserRegisterResponseDto userData = userService.createVerificationCode(userDto);
-        String verificationLink = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
+        String verificationLink = ServletUriComponentsBuilder.fromCurrentContextPath()
+            .path("/api/v1/user/verificationCode")
+            .queryParam("code", userData.getVerificationCode())
+            .toUriString();
         emailService.sendVerificationCodeEmail(userDto, verificationLink);
         return ResponseEntity.status(HttpStatus.CREATED).body(userData);
     }
@@ -137,8 +141,15 @@ public class UserEndpoint {
 
         UserVerificationType verificationAction = userService.verifyUserCode(code);
         String encodedAction = URLEncoder.encode(verificationAction.name(), StandardCharsets.UTF_8);
-        URI redirectUri = URI.create("http://localhost:4200/#/verification-success?action=" + encodedAction);
+        String frontendUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+            .replacePath("")
+            .replaceQuery("")
+            .build()
+            .toUriString();
 
+        frontendUrl = buildSecondLevelDomainname(frontendUrl);
+
+        URI redirectUri = URI.create(frontendUrl + "/#/verification-success?action=" + encodedAction);
         return ResponseEntity.status(HttpStatus.FOUND)
             .location(redirectUri)
             .build();
@@ -279,6 +290,15 @@ public class UserEndpoint {
             return new ResponseEntity<>(HttpStatus.OK);
         } else {
             throw new NotFoundException("Email not found");
+        }
+    }
+
+
+    private String buildSecondLevelDomainname(String backendUrl) {
+        if (backendUrl.contains("localhost")) { //development
+            return backendUrl.replace(":8080", ":4200");
+        } else { //prod
+            return "https://25ss-se-pr-inso-19-emmxu8wosbtror3uurxnx.apps.student.inso-w.at";
         }
     }
 

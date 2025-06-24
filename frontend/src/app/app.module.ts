@@ -69,10 +69,11 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     RouterLink,
     DecimalPipe,
     ToastrModule.forRoot({
-      enableHtml: true,
-      timeOut: 3000,
       positionClass: 'toast-top-right',
       preventDuplicates: true,
+      timeOut: 3000,
+      toastClass: 'ngx-toastr custom-toast',
+      enableHtml: true,
     }),
     RouterModule,
     BaseChartDirective,

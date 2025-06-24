@@ -102,3 +102,15 @@
   margin-top: 1.5rem;
   margin-bottom: 2rem;
 }
+#toast-container {
+  z-index: 9999 !important;
+  right: 17% !important;
+}
+
+.toast {
+  z-index: 9999 !important;
+}
+.custom-toast {
+  z-index: 9999 !important;
+  position: fixed !important;
+}
