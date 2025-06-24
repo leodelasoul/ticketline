@@ -23,7 +23,7 @@ import java.util.List;
 @Component
 public class InvoiceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final LocalDateTime TEST_INVOICE_DATE = LocalDateTime.now();
+    private static final LocalDateTime TEST_INVOICE_DATE = LocalDateTime.now().minusMinutes(3);
     private final InvoiceRepository invoiceRepository;
     private final OrderRepository orderRepository;
     private final ReservationRepository reservationRepository;
@@ -57,7 +57,7 @@ public class InvoiceDataGenerator {
             for (int i = 1; i <= orderRepository.count(); i++) {
                 Invoice invoice = Invoice.builder()
                     .invoiceNumber(i + 10000000L)
-                    .creationDate(TEST_INVOICE_DATE.plusDays(i / 10).plusHours(i / 3))
+                    .creationDate(TEST_INVOICE_DATE.minusMinutes(i % 20))
                     .order(orderRepository.getReferenceById((long) i))
                     .build();
                 LOGGER.debug("saving invoice {}", invoice);

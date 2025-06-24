@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import java.lang.invoke.MethodHandles;
@@ -66,12 +67,12 @@ public class ReservationEndpoint {
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("")
-    public ResponseEntity<Long> createReservation(@Valid @RequestBody
-                                                     SeatReservationRequestDto reservedSeats) throws ValidationException {
+    public ResponseEntity<Long> createReservation(@Valid @RequestBody SeatReservationRequestDto reservedSeats,
+                                                  @RequestParam(name = "isCheckout") boolean isCheckout) throws ValidationException {
         String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
         String callingUser = this.userService.getById(reservedSeats.getSeats().getFirst().getUserId()).getEmail();
         if (authUser.equals(callingUser)) {
-            return ResponseEntity.status(HttpStatus.CREATED).body(this.reservationService.createReservation(reservedSeats.getSeats()));
+            return ResponseEntity.status(HttpStatus.CREATED).body(this.reservationService.createReservation(reservedSeats.getSeats(), isCheckout));
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot reserve seats for different user");
     }

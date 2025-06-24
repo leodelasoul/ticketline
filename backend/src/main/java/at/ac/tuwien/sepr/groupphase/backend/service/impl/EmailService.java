@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ public class EmailService implements IEmailService {
         emailSender.send(message);
     }
 
+    @Override
     public void sendVerificationCodeEmail(UserCreateDto userData, String verificationCode) {
         String emailSubject = "User Registration Verification Link";
         String emailBody = String.format("Hello %s %s,\n\nPlease verify your account by clicking the link below:\n%s\n\nThank you for registering!",
@@ -33,7 +35,22 @@ public class EmailService implements IEmailService {
         this.sendEmail(userData.getEmail(), emailSubject, emailBody);
     }
 
+    @Override
+    public void sendPasswordResetEmail(UserRegisterResponseDto user, String passwordResetLink, String tempPassword) {
+        String emailSubject = "User Password Reset Link";
+        String emailBody = String.format("Hello %s %s,\n\nPlease verify the password link by clicking the link below:\n%s\n"
+                + "A temporal password has been created for you as such: \n"
+                + tempPassword
+                + "\nPlease change it immediately under 'Account' to your liking"
+                + "\nThank you for participation!"
+                + "\n\nBest regards,\n"
+                + "Ticketline",
+            user.getFirstName(), user.getLastName(), passwordResetLink);
+        this.sendEmail(user.getEmail(), emailSubject, emailBody);
 
+    }
+
+    @Override
     public void sendUserCreateEmail(UserCreateDto userDto, String tempPassword) {
         String emailSubject = "User Create By Admin";
         String emailBody = String.format(

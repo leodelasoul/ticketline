@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserUpdateDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.entity.VerificationCode;
 import org.springframework.stereotype.Component;
@@ -65,5 +66,16 @@ public class UserMapper {
             verificationCodeEntity.getDateOfBirth(),
             verificationCodeEntity.getBlocked()
         );
+    }
+
+    public UserUpdateDto toUserUpdateDto(VerificationCode verificationCodeEntity, Long userId) {
+        return UserUpdateDto.builder()
+            .id(userId)
+            .firstName(verificationCodeEntity.getFirstName())
+            .lastName(verificationCodeEntity.getLastName())
+            .email(verificationCodeEntity.getEmail())
+            .dateOfBirth(verificationCodeEntity.getDateOfBirth())
+            .password(verificationCodeEntity.getPassword())
+            .build();
     }
 }

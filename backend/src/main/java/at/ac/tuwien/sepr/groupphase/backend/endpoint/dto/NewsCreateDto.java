@@ -49,6 +49,4 @@ public class NewsCreateDto {
 
     @ExistEventId
     private Long eventId;
-
-    private byte[] image;
 }

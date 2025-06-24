@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.lang.invoke.MethodHandles;
 import java.util.Map;
 
@@ -34,11 +33,11 @@ public class CheckoutEndpoint {
     }
 
     /**
-   * Calculates the prices for all seats in the provided reservation group for the given performance.
-   *
-   * @param reservationInfoDto the DTO containing reservation group and performance info
-   * @return a map where each key is a seat ID and the value is its price for the selected performance
-   */
+     * Calculates the prices for all seats in the provided reservation group for the given performance.
+     *
+     * @param reservationInfoDto the DTO containing reservation group and performance info
+     * @return a map where each key is a seat ID and the value is its price for the selected performance
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("/getPriceForSeats")
     public Map<Long, Float> getPriceForSeats(@RequestBody ReservationInfoDto reservationInfoDto) {
@@ -47,11 +46,11 @@ public class CheckoutEndpoint {
     }
 
     /**
-   * Finalizes checkout for a complete reservation group, buying all reserved tickets for the user.
-   *
-   * @param checkoutDto the checkout DTO containing user, address, and reservation group details
-   * @return the ID of the created order
-   */
+     * Finalizes checkout for a complete reservation group, buying all reserved tickets for the user.
+     *
+     * @param checkoutDto the checkout DTO containing user, address, and reservation group details
+     * @return the ID of the created order
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("/createCheckout")
     public ResponseEntity<Long> createCheckoutFromReservation(@RequestBody @Valid CheckoutDto checkoutDto) {
@@ -66,11 +65,11 @@ public class CheckoutEndpoint {
     }
 
     /**
-   * Finalizes checkout for a single ticket within a reservation group.
-   *
-   * @param checkoutDto the checkout DTO containing user, address, reservation group, and the single seat to buy
-   * @return the ID of the created order
-   */
+     * Finalizes checkout for a single ticket within a reservation group.
+     *
+     * @param checkoutDto the checkout DTO containing user, address, reservation group, and the single seat to buy
+     * @return the ID of the created order
+     */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("/createCheckoutSingleTicket")
     public ResponseEntity<Long> createCheckoutFromSingleReservation(@RequestBody @Valid CheckoutDto checkoutDto) {

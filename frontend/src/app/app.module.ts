@@ -30,6 +30,7 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
 import { OrderComponent } from './components/order/order.component';
 import { SeenNewsComponent } from './components/news/seen-news/seen-news.component';
+import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
 @NgModule({
   declarations: [
@@ -52,6 +53,7 @@ import { SeenNewsComponent } from './components/news/seen-news/seen-news.compone
     AdminNewsComponent,
     OrderComponent,
     SeenNewsComponent,
+    ResetPasswordComponent,
   ],
 
   bootstrap: [AppComponent],

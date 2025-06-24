@@ -24,8 +24,9 @@ export class ReservationService {
     );
   }
 
-  reserveOrBuySeats(seats: SeatReservationRequestDto): Observable<number> {
-    return this.http.post<number>(`${this.ReservationBaseUri}`, seats);
+  reserveOrBuySeats(seats: SeatReservationRequestDto, isCheckout: boolean): Observable<number> {
+    const params = new HttpParams().set('isCheckout', isCheckout);
+    return this.http.post<number>(`${this.ReservationBaseUri}`, seats, { params });
   }
 
   cancelReservation(reservation: ReservationGroupDto): Observable<number> {

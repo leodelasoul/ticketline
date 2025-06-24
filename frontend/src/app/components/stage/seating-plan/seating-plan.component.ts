@@ -265,9 +265,12 @@ export class SeatingPlanComponent implements OnInit {
     });
 
     this.reservationService
-      .reserveOrBuySeats({
-        seats: this.selectedSeats as SeatWithPerformanceAndStatus[],
-      } as SeatReservationRequestDto)
+      .reserveOrBuySeats(
+        {
+          seats: this.selectedSeats as SeatWithPerformanceAndStatus[],
+        } as SeatReservationRequestDto,
+        false
+      )
       .subscribe({
         next: () => {
           console.log('Seats reserved successfully!');
@@ -292,7 +295,10 @@ export class SeatingPlanComponent implements OnInit {
     });
 
     this.reservationService
-      .reserveOrBuySeats({ seats: this.selectedSeats as SeatWithPerformanceAndStatus[] } as SeatReservationRequestDto)
+      .reserveOrBuySeats(
+        { seats: this.selectedSeats as SeatWithPerformanceAndStatus[] } as SeatReservationRequestDto,
+        true
+      )
       .subscribe({
         next: response => {
           const mappedSeats: SeatWithReservationIdDto[] = this.selectedSeats.map(seat => {

@@ -55,7 +55,7 @@ public class ReservationDataGenerator {
         int multiplier = 1;
         try {
             LOGGER.info("generating {} reservation entries", NUMBER_OF_RESERVATIONS_TO_GENERATE);
-            int selector = ReservationStatus.values().length;
+            int selector = 3;
             int counterOrder = 1;
             int counter = 1;
             for (int i = 0; i < performanceRepository.count(); i++) {

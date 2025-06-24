@@ -16,7 +16,6 @@ export interface NewsCreateDto {
   article: string;
   publishDate: string;
   eventId: number;
-  image?: string;
   expirationDate: string;
 }
 
@@ -27,7 +26,6 @@ export function convertFromNewsToCreateDto(news: News): NewsCreateDto {
     article: news.article,
     publishDate: news.publishDate,
     eventId: news.event?.id ?? null,
-    image: news.image?.length ? news.image : undefined,
     expirationDate: news.expirationDate,
   };
 }
