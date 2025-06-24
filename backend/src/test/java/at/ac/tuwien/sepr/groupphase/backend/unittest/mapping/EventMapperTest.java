@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
@@ -16,10 +17,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 class EventMapperTest {
 
@@ -204,5 +202,19 @@ class EventMapperTest {
 
         assertEquals(80.0f, result.getLowestPrice());
         assertEquals(2L, result.getNumberOfPerformances());
+    }
+
+    @Test
+    void toEventListDto_withNullEvent_returnsNull() {
+        assertNull(EventMapper.toEventListDto(null));
+    }
+
+    @Test
+    void toEventListDto_withPerformances_mapsAllFields() {
+        EventListDto dto = EventMapper.toEventListDto(testEvent);
+        assertNotNull(dto);
+        assertEquals(testEvent.getName(), dto.getName());
+        assertEquals(testEvent.getPerformances().size(), dto.getNumberOfPerformances());
+        assertTrue(dto.getLowestPrice() > 0);
     }
 }

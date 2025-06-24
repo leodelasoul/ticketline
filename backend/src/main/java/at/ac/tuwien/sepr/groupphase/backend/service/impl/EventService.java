@@ -5,19 +5,28 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
@@ -28,8 +37,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.Month;
 import java.time.YearMonth;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Collections;
 
 
 @Service
@@ -37,8 +49,13 @@ public class EventService implements IEventService {
 
     private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+    private final LocalDateTime timestamp = LocalDateTime.now();
+
     @Autowired
     private EventRepository eventRepository;
+
+    @Autowired
+    PriceRepository priceRepository;
 
     @Autowired
     private EventMapper eventMapper;
@@ -132,5 +149,109 @@ public class EventService implements IEventService {
             throw new NotFoundException("Event with ID " + id + " not found");
         }
         return eventMapper.toDetailDto(event);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EventListDto> filterEvents(String searchTerm, Double priceLower, Double priceUpper, Pageable pageable) {
+        LOG.info("Filtering event with {}, {}, {}", searchTerm, priceLower, priceUpper);
+        if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
+            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            throw new PaginationException("Page size must be between 1 and 100");
+        }
+        List<String> tokens = (searchTerm == null || searchTerm.isBlank())
+            ? List.of()
+            : Arrays.stream(searchTerm.trim().split("\\s+"))
+            .map(String::toLowerCase)
+            .toList();
+
+        Double low  = (priceLower != null && priceLower > 0)  ? priceLower  : null;
+        Double high = (priceUpper != null && priceUpper < 1000) ? priceUpper : null;
+
+        Specification<Event> spec = (root, query, cb) -> {
+            query.distinct(true);
+
+            Join<Event, Performance> perf = root.join("performances", JoinType.INNER);
+            Predicate pricePred = cb.conjunction();
+            if (low != null) {
+                pricePred = cb.and(pricePred,
+                    cb.ge(perf.join("prices", JoinType.LEFT).get("price"), low.floatValue()));
+            }
+            if (high != null) {
+                pricePred = cb.and(pricePred,
+                    cb.le(perf.join("prices", JoinType.LEFT).get("price"), high.floatValue()));
+            }
+
+            Predicate tokenPred = cb.conjunction();
+            for (String tok : tokens) {
+                String pattern = "%" + tok + "%";
+                Join<Performance, ?> artist = perf.join("artist", JoinType.LEFT);
+                tokenPred = cb.and(tokenPred, cb.or(
+                    cb.like(cb.lower(root.get("name")), pattern),
+                    cb.like(cb.lower(root.get("description")), pattern),
+                    cb.like(cb.lower(root.get("venue").get("name")), pattern),
+                    cb.like(cb.lower(root.get("venue").get("city")), pattern),
+                    cb.like(cb.lower(root.get("type").as(String.class)), pattern),
+                    cb.like(cb.lower(artist.get("name")), pattern),
+                    cb.like(cb.function(
+                        "TO_CHAR", String.class,
+                        perf.get("startTime"),
+                        cb.literal("YYYY-MM-DD")
+                    ), pattern)
+                ));
+            }
+            Predicate upcoming = cb.greaterThan(perf.get("startTime"), timestamp);
+            return cb.and(upcoming, pricePred, tokenPred);
+        };
+
+        Sort sort = Sort.by("performances.startTime").ascending()
+            .and(Sort.by("id").ascending());
+        pageable = PageRequest.of(pageable.getPageNumber(),
+            pageable.getPageSize(),
+            pageable.getSortOr(sort));
+
+        List<Event> events = eventRepository.findAll(spec);
+        List<EventListDto> eventsDto = events.stream()
+            .map(EventMapper::toEventListDto)
+            .filter(dto -> dto.getFirstPerformanceDate().isAfter(timestamp))
+            .sorted(Comparator.comparing(EventListDto::getFirstPerformanceDate))
+            .toList();
+        int total = eventsDto.size();
+        int pageNum = pageable.getPageNumber();
+        int pageSize = pageable.getPageSize();
+        int currentPageEntryCount = pageNum * pageSize;
+        int nextPageEntryCount = Math.min(currentPageEntryCount + pageSize, total);
+
+        List<EventListDto> content = (currentPageEntryCount < nextPageEntryCount)
+            ? eventsDto.subList(currentPageEntryCount, nextPageEntryCount)
+            : Collections.emptyList();
+
+        return new PageImpl<>(content, pageable, total);
+    }
+
+    public PriceRangeDto getPriceRange() {
+        List<Float> mm = priceRepository.findGlobalMinMaxPrices();
+
+        if (mm == null || mm.size() != 2) {
+            throw new IllegalStateException("Expected exactly two price bounds, got: " + mm);
+        }
+
+        Float rawMin = mm.get(0);
+        Float rawMax = mm.get(1);
+
+        if (rawMin == null || rawMax == null) {
+            throw new IllegalStateException("Database returned null for min or max price: " + mm);
+        }
+
+        double min = rawMin.doubleValue();
+        double max = rawMax.doubleValue();
+
+        if (max < min) {
+            throw new IllegalStateException(
+                String.format("Max price (%f) is less than min price (%f)", max, min)
+            );
+        }
+
+        return new PriceRangeDto(min, max);
     }
 }
