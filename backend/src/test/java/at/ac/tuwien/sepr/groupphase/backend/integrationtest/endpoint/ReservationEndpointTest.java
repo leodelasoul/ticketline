@@ -172,7 +172,7 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
                 .content(new ObjectMapper().writeValueAsString(seatsRequest)))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.message").exists())
-            .andExpect(jsonPath("$.globalerrors[0]").value(containsString("There cant be more than one active reservation for one seat and certain performance")));
+            .andExpect(jsonPath("$.errors[0]").value(containsString("There cant be more than one active reservation for one seat and certain performance")));
 
     }
 

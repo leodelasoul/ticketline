@@ -37,12 +37,13 @@ input[type='date'].form-control {
 .responsive-info-button,
 .responsive-warning-button,
 .responsive-danger-button,
+.responsive-secondary-button,
 .responsive-dark-button,
 .responsive-tree-button {
   @include button-variant($light, $light);
 }
 
-@each $color in (info, warning, danger, success) {
+@each $color in (info, warning, danger, success, secondary) {
   $value: map.get($theme-colors, $color);
   tr:hover .responsive-#{$color}-button {
     @include button-variant($value, $value);
