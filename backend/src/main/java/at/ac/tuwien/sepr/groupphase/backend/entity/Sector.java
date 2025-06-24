@@ -51,7 +51,7 @@ public class Sector {
     @OneToMany(mappedBy = "sector", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @BatchSize(size = 20)
     @EqualsAndHashCode.Exclude
-    private Set<Price> prices = new HashSet<>();
+    private Set<Price> prices;
 
     @Override
     public String toString() {

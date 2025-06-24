@@ -10,6 +10,7 @@ import { UserService } from 'src/app/services/user.service';
 import { User } from 'src/app/dtos/user';
 import { ToastrService } from 'ngx-toastr';
 import { SeatReservationRequestDto } from 'src/app/dtos/reservation';
+import { SeatWithReservationIdDto } from '../../../dtos/seat';
 
 @Component({
   selector: 'app-seating-plan',
@@ -488,53 +489,91 @@ export class SeatingPlanComponent implements OnInit {
         false
       )
       .subscribe({
-        next: response => {
-          console.log('Seats reserved successfully:', response);
+        next: () => {
+          console.log('Seats reserved successfully!');
           this.selectedSeats = [];
-          this.toastService.success(`${response} Seats reserved successfully!.`, 'Success', {
+          this.toastService.success('Seats reserved successfully!.', 'Success', {
             enableHtml: true,
             timeOut: 10000,
           });
           this.router.navigate(['/event']);
         },
         error: error => {
-          const errorMessages = [];
-          if (error.status === 400) {
-            if (error.error?.errors) {
-              for (const field in error.error.errors) {
-                // eslint-disable-next-line no-prototype-builtins
-                if (error.error.errors.hasOwnProperty(field)) {
-                  const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                  errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.errors[field]}`);
-                }
-              }
-            }
-            if (error.error?.globalerrors) {
-              for (const field in error.error?.globalerrors) {
-                // eslint-disable-next-line no-prototype-builtins
-                if (error.error.globalerrors.hasOwnProperty(field)) {
-                  const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-                  errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.globalerrors[field]}`);
-                }
-              }
-            }
-            this.toastService.error(`<div class="text-left">${errorMessages.join('<br>')}</div>`, 'Validation Errors', {
-              enableHtml: true,
-              timeOut: 10000,
-              closeButton: true,
-            });
-          } else {
-            this.toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
-              enableHtml: true,
-              timeOut: 5000,
-            });
-          }
+          this.handleError(error);
         },
       });
   }
 
   purchaseSeats(): void {
     console.log('Purchasing seats:', this.selectedSeats);
-    //TODO: implement the actual purchase logic
+
+    this.selectedSeats.forEach(seat => {
+      seat.userId = this.currentUser.id;
+    });
+
+    this.reservationService
+      .reserveOrBuySeats(
+        { seats: this.selectedSeats as SeatWithPerformanceAndStatus[] } as SeatReservationRequestDto,
+        true
+      )
+      .subscribe({
+        next: response => {
+          const mappedSeats: SeatWithReservationIdDto[] = this.selectedSeats.map(seat => {
+            const sector = this.stage!.sectors.find(sec => sec.seats.some(s => s.id === seat.id));
+
+            return {
+              seatId: seat.id,
+              columnNumber: seat.number,
+              rowNumber: seat.row,
+              seatType: seat.type,
+              sectorName: sector ? sector.name : '',
+              reservationId: -1, //not known
+              price: 0, //gets calculated in checkout
+            };
+          });
+          const stateData = {
+            seats: mappedSeats,
+            performanceId: this.performanceId,
+            reservationNumber: response,
+          };
+          this.selectedSeats = [];
+          this.router.navigate(['/checkout'], { state: { stateData } });
+        },
+        error: error => this.handleError(error),
+      });
+  }
+
+  private handleError(error: any): void {
+    const errorMessages = [];
+    if (error.status === 400) {
+      if (error.error?.errors) {
+        for (const field in error.error.errors) {
+          // eslint-disable-next-line no-prototype-builtins
+          if (error.error.errors.hasOwnProperty(field)) {
+            const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+            errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.errors[field]}`);
+          }
+        }
+      }
+      if (error.error?.globalerrors) {
+        for (const field in error.error?.globalerrors) {
+          // eslint-disable-next-line no-prototype-builtins
+          if (error.error.globalerrors.hasOwnProperty(field)) {
+            const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+            errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.globalerrors[field]}`);
+          }
+        }
+      }
+      this.toastService.error(`<div class="text-left">${errorMessages.join('<br>')}</div>`, 'Validation Errors', {
+        enableHtml: true,
+        timeOut: 10000,
+        closeButton: true,
+      });
+    } else {
+      this.toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
+        enableHtml: true,
+        timeOut: 5000,
+      });
+    }
   }
 }

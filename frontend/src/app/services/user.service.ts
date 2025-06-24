@@ -6,6 +6,7 @@ import { Globals } from '../global/globals';
 import { AuthService } from './auth.service';
 import { User, UserCreateDto, UserDetailDto, UserListDto, UserRegisterResponseDto, UserUpdateDto } from '../dtos/user';
 import { PaginatedResponse } from '../dtos/pagination';
+import { UserVerificationType } from '../enums/user.enum';
 
 @Injectable({
   providedIn: 'root',
@@ -95,5 +96,9 @@ export class UserService {
 
   delete(id: number): Observable<UserDetailDto> {
     return this.httpClient.delete<UserDetailDto>(`${this.userBaseUri}/${id}`, {});
+  }
+
+  passwordReset(email: string): Observable<UserVerificationType> {
+    return this.httpClient.post<UserVerificationType>(`${this.userBaseUri}/passwordReset` + `?email=${email}`, {});
   }
 }

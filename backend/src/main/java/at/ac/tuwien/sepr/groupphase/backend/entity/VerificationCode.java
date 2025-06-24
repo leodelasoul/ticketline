@@ -34,7 +34,7 @@ public class VerificationCode {
     @Column(nullable = false, length = MAX_NAME_LENGTH)
     private String lastName;
 
-    @Column(unique = true, nullable = false, length = MAX_EMAIL_LENGTH)
+    @Column(nullable = false, length = MAX_EMAIL_LENGTH)
     private String email;
 
     @Column(nullable = false)

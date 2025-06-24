@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.validators;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatReservationRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -12,10 +11,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Validator for checking if given Reservation has unique Performance and Seat, when reservation status is not cancelled.

@@ -13,16 +13,13 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ICheckoutService;
-import jakarta.persistence.LockModeType;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Service;
-
 import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +38,8 @@ public class CheckoutService implements ICheckoutService {
     private final InvoiceService invoiceService;
 
     @Autowired
-    public CheckoutService(ReservationRepository reservationRepository, SeatRepository seatRepository, PriceRepository priceRepository, CheckoutMapper checkoutMapper, OrderRepository orderRepository, InvoiceService invoiceService) {
+    public CheckoutService(ReservationRepository reservationRepository, SeatRepository seatRepository, PriceRepository priceRepository, CheckoutMapper checkoutMapper,
+                           OrderRepository orderRepository, InvoiceService invoiceService) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.priceRepository = priceRepository;
@@ -68,9 +66,9 @@ public class CheckoutService implements ICheckoutService {
         List<Seat> seatSectorMappings = seatRepository.findSeatIdToSectorId(sectorNames, seatIds);
         Map<Long, Long> seatIdToSectorId = seatSectorMappings.stream()
             .collect(Collectors.toMap(
-            Seat::getId,
+                Seat::getId,
                 seat -> seat.getSector().getId()
-          ));
+            ));
 
         List<Long> relevantSectorIds = seatIdToSectorId.values().stream().distinct().toList();
         List<Price> prices = priceRepository.findBySectorIdAndPerformanceID(relevantSectorIds, performanceId);
@@ -78,8 +76,8 @@ public class CheckoutService implements ICheckoutService {
         Map<Long, Float> sectorIdToPrice = prices.stream()
             .collect(Collectors.toMap(
                 p -> p.getSector().getId(),
-              Price::getPrice
-          ));
+                Price::getPrice
+            ));
 
         Map<Long, Float> seatIdToPrice = new HashMap<>();
         for (Map.Entry<Long, Long> entry : seatIdToSectorId.entrySet()) {
@@ -92,7 +90,6 @@ public class CheckoutService implements ICheckoutService {
         return seatIdToPrice;
     }
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Transactional
     @Override
     public Long buyReservedTickets(CheckoutDto checkoutDto, String email) {
@@ -107,7 +104,6 @@ public class CheckoutService implements ICheckoutService {
 
     @Override
     @Transactional
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
     public Long buySingleTicket(CheckoutDto checkoutDto, String email) {
         LOG.info("Processing single ticket checkout for reservationGroup {}",
             checkoutDto.getReservationInfo().getReservationNumber());
@@ -136,4 +132,5 @@ public class CheckoutService implements ICheckoutService {
 
         return allReservationNumbers.contains(reservationNumber);
     }
+
 }

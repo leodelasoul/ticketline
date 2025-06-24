@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-@Order(11)
+@Order(8)
 @ExtendWith(MockitoExtension.class)
 @ActiveProfiles({"test"})
 public class StageEndpointTest {

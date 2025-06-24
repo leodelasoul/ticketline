@@ -37,19 +37,15 @@
           [formatModel]="formatEvent.bind(this)"
           [(ngModel)]="selectedEvent"
           [ngModelOptions]="{ standalone: true }"
-          (blur)="selectedEventTouched = true"
+          [disabled]="isDateMode"
           id="searchEvent"
           name="searchEvent"
           textInputClass="form-control"
           valueNeedsToMatchSuggestion="false"
-          [disabled]="isDateMode"
+          (blur)="selectedEventTouched = true"
+          (focus)="selectedEventTouched = true"
+          (click)="selectedEventTouched = true"
         ></app-event-autocomplete>
-        <small
-          *ngIf="!selectedEvent && !isDateMode && (selectedEventTouched || !toggleTouched)"
-          class="form-text text-danger"
-        >
-          Event is required!
-        </small>
       </div>
 
       <div class="form-group flex-fill" [ngClass]="{ 'opacity-50': !isDateMode }">
@@ -70,8 +66,9 @@
 
     <small
       *ngIf="
-        (toggleTouched || (selectedEventTouched && !isDateMode) || (selectedDateTouched && isDateMode)) &&
-        ((isDateMode && !selectedDate) || (!isDateMode && !selectedEvent))
+        ((toggleTouched || (selectedEventTouched && !isDateMode) || (selectedDateTouched && isDateMode)) &&
+          ((isDateMode && !selectedDate) || (!isDateMode && !selectedEvent))) ||
+        (!isDateMode && !selectedEvent && selectedEventTouched)
       "
       class="form-text text-danger"
     >

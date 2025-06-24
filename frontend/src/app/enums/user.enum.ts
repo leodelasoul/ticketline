@@ -10,3 +10,8 @@ export enum ConfirmativeMethod {
   UNBLOCK = 'Unblock',
   DELETE = 'Delete',
 }
+
+export enum UserVerificationType {
+  REGISTER = 'REGISTER',
+  PASSWORD_RESET = 'PASSWORD_RESET',
+}

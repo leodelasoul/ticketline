@@ -11,7 +11,7 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.ReservationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
+import at.ac.tuwien.sepr.groupphase.backend.service.ICleanupSchedulerService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +21,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.BeanPropertyBindingResult;
 import java.lang.invoke.MethodHandles;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -42,14 +41,17 @@ public class ReservationService implements IReservationService {
     private final ReservationMapper reservationMapper;
     private final PriceRepository priceRepository;
     private final PerformanceRepository performanceRepository;
+    private final ICleanupSchedulerService cleanupSchedulerService;
 
 
     @Autowired
-    public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository) {
+    public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository,
+                              ICleanupSchedulerService cleanupSchedulerService) {
         this.reservationRepository = reservationRepository;
         this.reservationMapper = reservationMapper;
         this.priceRepository = priceRepository;
         this.performanceRepository = performanceRepository;
+        this.cleanupSchedulerService = cleanupSchedulerService;
     }
 
 
@@ -70,7 +72,6 @@ public class ReservationService implements IReservationService {
         }
 
         List<Reservation> reservations = reservationRepository.findAllByUserEmailAndReservationNumber(email, numbers);
-
 
 
         List<Long> seatIds = reservations.stream()
@@ -103,8 +104,7 @@ public class ReservationService implements IReservationService {
 
     @Transactional
     @Override
-    public int createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean isCheckout) throws ValidationException {
-        BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(seats, "seats");
+    public long createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean checkout) throws ValidationException {
         List<String> errors = new ArrayList<>();
 
         LocalDateTime now = LocalDateTime.now();
@@ -115,11 +115,6 @@ public class ReservationService implements IReservationService {
                 LOG.debug("Cant reserve seat for performance starting in 30 minutes for id:  {}", performance.get().getId());
                 errors.add("Cant reserve seat for performance starting in 30 minutes");
             }
-        }
-
-        if (seats.size() > 10) {
-            LOG.debug("Max size of 10 reservations breached with {} seats", seats.size());
-            errors.add("No more than 10 seats reserved");
         }
 
         Set<Long> uniqueSeatIds = new HashSet<>();
@@ -137,14 +132,32 @@ public class ReservationService implements IReservationService {
         if (!errors.isEmpty()) {
             throw new ValidationException("Validation errors", errors);
         }
-        int count = 0;
         long reservationNumber = this.reservationRepository.findMaxReservationNumber() + 1;
-        for (SeatWithPerformanceAndStatusDto seat : seats) {
-            this.reservationRepository.save(reservationNumber, isCheckout ? ReservationStatus.BOUGHT.name() : ReservationStatus.PICKUP.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
-            count++;
+        ReservationStatus status = ReservationStatus.PICKUP;
+        if (checkout) {
+            status = ReservationStatus.PENDING;
         }
-        return count;
+        for (SeatWithPerformanceAndStatusDto seat : seats) {
+            this.reservationRepository.save(reservationNumber, status.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
+        }
+        if (checkout) {
+            cleanupSchedulerService.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
+        }
+        return reservationNumber;
     }
+
+    @Override
+    @Transactional
+    public int delete(ReservationGroupDto reservations) {
+        if (reservations.getSeats().size() == 1) {
+            this.reservationRepository.deleteById(reservations.getSeats().getFirst().getReservationId());
+            return 1;
+        } else {
+            return this.reservationRepository.deleteAllByNumber(reservations.getReservationNumber());
+        }
+    }
+
+
 
 
 }

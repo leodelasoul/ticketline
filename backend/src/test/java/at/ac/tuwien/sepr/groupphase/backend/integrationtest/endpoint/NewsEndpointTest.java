@@ -48,7 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@Order(9)
+@Order(6)
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test"})
@@ -235,7 +235,7 @@ public class NewsEndpointTest {
     @WithMockUser(roles = "ADMIN")
     void createNews_AsAdminWithImage_ShouldReturn201() throws Exception {
         NewsCreateDto dto = new NewsCreateDto("Test Title", "Test Summary", "Test Article",
-            LocalDateTime.now(), LocalDateTime.now().plusDays(10), null, null);
+            LocalDateTime.now(), LocalDateTime.now().plusDays(10), null);
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -267,7 +267,7 @@ public class NewsEndpointTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void createNews_InvalidData_ShouldReturn400() throws Exception {
-        NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, LocalDateTime.now().plusDays(10), null, null);
+        NewsCreateDto invalidDto = new NewsCreateDto("", "", "", null, LocalDateTime.now().plusDays(10), null);
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
@@ -294,7 +294,6 @@ public class NewsEndpointTest {
             "Test Article",
             LocalDateTime.now(),
             LocalDateTime.now().plusDays(10),
-            null,
             null
         );
 

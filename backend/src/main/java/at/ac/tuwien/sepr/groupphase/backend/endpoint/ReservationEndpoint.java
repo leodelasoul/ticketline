@@ -2,11 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatReservationRequestDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
-import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,14 +16,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/reservation")
@@ -63,20 +62,37 @@ public class ReservationEndpoint {
      * main endpoint method for reservation and initial step for checkout functionality.
      *
      * @param reservedSeats sent seats
-     * @param isCheckout    wether called as checkout method
-     * @return amount of reserved/bought seats
+     * @return reservationNumber
      * @throws ValidationException throws custom handled validationexception
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @PostMapping("")
-    public ResponseEntity<Integer> createReservation(@Valid @RequestBody
-                                                     SeatReservationRequestDto reservedSeats, @RequestParam(name = "isCheckout") boolean isCheckout) throws ValidationException {
+    public ResponseEntity<Long> createReservation(@Valid @RequestBody SeatReservationRequestDto reservedSeats,
+                                                  @RequestParam(name = "isCheckout") boolean isCheckout) throws ValidationException {
         String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
         String callingUser = this.userService.getById(reservedSeats.getSeats().getFirst().getUserId()).getEmail();
         if (authUser.equals(callingUser)) {
             return ResponseEntity.status(HttpStatus.CREATED).body(this.reservationService.createReservation(reservedSeats.getSeats(), isCheckout));
         }
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot reserve seats for different user");
+    }
+
+
+    /**
+     * deletes a whole reservation or single seats.
+     *
+     * @param reservations a single seat or multiple
+     * @return the amount of canceled seats
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @DeleteMapping("")
+    public ResponseEntity<Integer> delete(@RequestBody @Valid ReservationGroupDto reservations) {
+        String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
+        String callingUser = this.userService.getById(reservations.getUserId()).getEmail();
+        if (authUser.equals(callingUser)) {
+            return ResponseEntity.status(HttpStatus.OK).body(this.reservationService.delete(reservations));
+        }
+        throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Reservation doesnt belong to user");
     }
 
 

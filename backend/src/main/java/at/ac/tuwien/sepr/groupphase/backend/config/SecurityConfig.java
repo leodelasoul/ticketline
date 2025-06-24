@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .requestMatchers("/health").permitAll()
                 .requestMatchers("/prepareShutdown").permitAll()
                 .requestMatchers("/api/v1/user/verificationCode").permitAll()
+                .requestMatchers("/api/v1/user/passwordReset").permitAll()
                 .requestMatchers("/api/v1/authentication").permitAll()
                 // Add these lines to allow static resources
                 .requestMatchers("/", "/index.html").permitAll()
