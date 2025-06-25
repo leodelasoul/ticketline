@@ -72,7 +72,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             body.put("errors", fieldErrors);
         }
         if (!globalErrors.isEmpty()) {
-            body.put("globalerrors", globalErrors);
+            body.put("errors", globalErrors);
         }
         if (!allErrors.isEmpty()) {
             body.put("errors", allErrors);

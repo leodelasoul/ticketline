@@ -459,5 +459,26 @@ public class EventEndpointTest {
             .andExpect(status().isForbidden());
     }
 
+    @Test
+    @WithMockUser(roles = {"USER"})
+    void filterEvents_withValidParams_returnsPagedResults() throws Exception {
+        mockMvc.perform(get("/api/v1/event/filter")
+                .param("searchTerm", "rock")
+                .param("priceLower", "20")
+                .param("priceUpper", "200")
+                .param("page", "0")
+                .param("size", "5"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content").exists())
+            .andExpect(jsonPath("$.pageable.pageSize").value(5));
+    }
 
+    @Test
+    @WithMockUser(roles = {"USER"})
+    void priceRange_endpointReturnsBounds() throws Exception {
+        mockMvc.perform(get("/api/v1/event/price-range"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.min").isNumber())
+            .andExpect(jsonPath("$.max").isNumber());
+    }
 }

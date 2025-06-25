@@ -546,21 +546,13 @@ export class SeatingPlanComponent implements OnInit {
   private handleError(error: any): void {
     const errorMessages = [];
     if (error.status === 400) {
-      if (error.error?.errors) {
-        for (const field in error.error.errors) {
+      if (error.error?.errors || error.error) {
+        const extractedError = error.error.errors ? error.error.errors : error.error;
+        for (const field in extractedError) {
           // eslint-disable-next-line no-prototype-builtins
-          if (error.error.errors.hasOwnProperty(field)) {
+          if (extractedError.hasOwnProperty(field)) {
             const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.errors[field]}`);
-          }
-        }
-      }
-      if (error.error?.globalerrors) {
-        for (const field in error.error?.globalerrors) {
-          // eslint-disable-next-line no-prototype-builtins
-          if (error.error.globalerrors.hasOwnProperty(field)) {
-            const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            errorMessages.push(`<strong>${formattedField}:</strong> ${error.error.globalerrors[field]}`);
+            errorMessages.push(`<strong>${formattedField}:</strong> ${extractedError[field]}`);
           }
         }
       }

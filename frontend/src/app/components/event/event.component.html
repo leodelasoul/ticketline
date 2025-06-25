@@ -1,6 +1,7 @@
 <!-- Show toggle only for admins -->
-<h1 class="fw-bold" *ngIf="isAdmin && isAdminView">Admin Event Management</h1>
-<h1 class="fw-bold" *ngIf="!isAdminView">Upcoming Events</h1>
+<h1 class="fw-bold">
+  {{ isAdmin && isAdminView ? 'Admin Event Management' : 'Upcoming Events' }}
+</h1>
 <div class="container" *ngIf="isAdmin">
   <button class="btn btn-primary" (click)="toggleView()">Switch to {{ isAdminView ? 'User' : 'Admin' }} View</button>
 </div>
@@ -183,7 +184,27 @@
 
 <div *ngIf="!isAdminView">
   <!-- Normal/User view with Upcoming -->
-
+  <div class="container mt-3 mb-2 d-flex align-items-center">
+    <div class="flex-grow-1 me-3">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search…"
+        maxlength="30"
+        [(ngModel)]="advancedSearchTerm"
+        (ngModelChange)="onFilterChanged()"
+      />
+    </div>
+    <div class="flex-grow-1 d-flex align-items-center">
+      <ngx-slider
+        [(value)]="priceLower"
+        [(highValue)]="priceUpper"
+        [options]="sliderOptions"
+        (userChangeEnd)="onSliderChangeEnd($event)"
+      ></ngx-slider>
+      <div class="ms-3 text-nowrap">€{{ priceLower | number: '1.0-0' }} – €{{ priceUpper | number: '1.0-0' }}</div>
+    </div>
+  </div>
   <div class="container mt-4">
     @for (event of events; track event.name) {
       <div class="card mb-3 mt-3 rounded-3 shadow border-0">
@@ -322,7 +343,7 @@
       </div>
     }
   </div>
-
+  <div *ngIf="events.length === 0" class="alert alert-warning">No events match your search criteria.</div>
   <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
     <div>
       <span class="me-3">{{ eventCount }}</span>
