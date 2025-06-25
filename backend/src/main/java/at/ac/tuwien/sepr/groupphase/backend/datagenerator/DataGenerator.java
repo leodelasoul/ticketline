@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.Invoi
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.NewsDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.OrderDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.PerformanceDataGenerator;
+import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.PresentationDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.PriceDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.ReservationDataGenerator;
 import at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators.SeatDataGenerator;
@@ -39,6 +40,7 @@ public class DataGenerator {
     private final ReservationDataGenerator reservationDataGenerator;
     private final UserDataGenerator userDataGenerator;
     private final ArtistDataGenerator artistDataGenerator;
+    private final PresentationDataGenerator presentationDataGenerator;
     public boolean dataGenerated = false;
 
     @Autowired
@@ -48,7 +50,7 @@ public class DataGenerator {
                          InvoiceDataGenerator invoiceDataGenerator, EventDataGenerator eventDataGenerator,
                          NewsDataGenerator newsDataGenerator, PerformanceDataGenerator performanceDataGenerator,
                          SeatDataGenerator seatDataGenerator, SeenNewsDataGenerator seenNewsDataGenerator,
-                         PriceDataGenerator priceDataGenerator, ReservationDataGenerator reservationDataGenerator) {
+                         PriceDataGenerator priceDataGenerator, ReservationDataGenerator reservationDataGenerator, PresentationDataGenerator presentationDataGenerator) {
         this.userDataGenerator = userDataGenerator;
         this.artistDataGenerator = artistDataGenerator;
         this.sectorDataGenerator = sectorDataGenerator;
@@ -63,6 +65,7 @@ public class DataGenerator {
         this.seenNewsDataGenerator = seenNewsDataGenerator;
         this.priceDataGenerator = priceDataGenerator;
         this.reservationDataGenerator = reservationDataGenerator;
+        this.presentationDataGenerator = presentationDataGenerator;
     }
 
 
@@ -95,6 +98,7 @@ public class DataGenerator {
             reservationDataGenerator.generateData();
             //Loading Invoices with cancellation Invoices based on orders and reservations
             invoiceDataGenerator.generateData();
+            presentationDataGenerator.generateData();
             dataGenerated = true;
         }
     }
