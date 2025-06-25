@@ -39,7 +39,7 @@ public class EmailService implements IEmailService {
     public void sendPasswordResetEmail(UserRegisterResponseDto user, String passwordResetLink, String tempPassword) {
         String emailSubject = "User Password Reset Link";
         String emailBody = String.format("Hello %s %s,\n\nPlease verify the password link by clicking the link below:\n%s\n"
-                + "A temporal password has been created for you as such: \n"
+                + "By clicking this link a temporal password has been created for you as such: \n"
                 + tempPassword
                 + "\nPlease change it immediately under 'Account' to your liking"
                 + "\nThank you for participation!"

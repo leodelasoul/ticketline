@@ -4,10 +4,12 @@ import { EventTypeEnum } from '../../enums/event-type.enum';
 import { AuthService } from '../../services/auth.service';
 import { PaginatedResponse, Pagination } from '../../dtos/pagination';
 import { EventListDto, EventSearchDto } from '../../dtos/event';
-import { debounceTime, from, Subject } from 'rxjs';
+import { debounceTime, from, distinctUntilChanged, Subject } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../services/error-formatter.service';
 import { Performance } from '../../dtos/performance';
+import { Options, ChangeContext, LabelType } from '@angular-slider/ngx-slider';
+import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-event',
@@ -16,7 +18,25 @@ import { Performance } from '../../dtos/performance';
   standalone: false,
 })
 export class EventComponent implements OnInit, OnDestroy {
-  events: EventListDto[];
+  events: EventListDto[] = [];
+
+  priceLower = 0;
+  priceUpper = 1000;
+  sliderOptions: Options = {
+    floor: 0,
+    ceil: 1000,
+    noSwitching: true,
+    translate: (value: number, label: LabelType): string => {
+      switch (label) {
+        case LabelType.Low:
+          return `€${value}`;
+        case LabelType.High:
+          return `€${value}`;
+        default:
+          return `€${value}`;
+      }
+    },
+  };
 
   pagination: Pagination = {
     page: 1,
@@ -34,6 +54,8 @@ export class EventComponent implements OnInit, OnDestroy {
     priceLowerThan: undefined,
   };
 
+  advancedSearchTerm = '';
+
   isAdmin = false;
   isAdminView = false;
   searchChangedObservable = new Subject<void>();
@@ -50,6 +72,8 @@ export class EventComponent implements OnInit, OnDestroy {
   expandedEventId: number | null = null;
   performances: Performance[] = [];
   loadingPerformances = false;
+  searchControl = new FormControl('');
+  priceChange$ = new Subject<void>();
 
   constructor(
     private eventService: EventService,
@@ -60,7 +84,33 @@ export class EventComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isAdmin = this.authService.isLoggedIn() && this.authService.getUserRole() === 'ADMIN';
+    if (this.authService.isLoggedIn()) {
+      this.eventService.getPriceRange().subscribe({
+        next: range => {
+          this.priceLower = range.min;
+          this.priceUpper = range.max;
+          this.sliderOptions = {
+            ...this.sliderOptions,
+            floor: range.min,
+            ceil: range.max,
+          };
+        },
+        error: err => {
+          console.error('Could not load price range', err);
+        },
+      });
+    }
 
+    this.searchControl.valueChanges.pipe(debounceTime(300), distinctUntilChanged()).subscribe({
+      next: () => {
+        this.loadEvents(1);
+      },
+    });
+    this.priceChange$.pipe(debounceTime(300)).subscribe({
+      next: () => {
+        this.loadEvents(1);
+      },
+    });
     this.loadEvents(1);
     this.searchChangedObservable.pipe(debounceTime(300)).subscribe({
       next: () => {
@@ -70,10 +120,24 @@ export class EventComponent implements OnInit, OnDestroy {
   }
 
   loadEvents(page: number): void {
+    const useFilter =
+      !this.isAdminView &&
+      (this.advancedSearchTerm.length > 0 ||
+        this.priceLower > this.sliderOptions.floor ||
+        this.priceUpper < this.sliderOptions.ceil) &&
+      this.authService.isLoggedIn();
+
     const backendCall = this.isAdminView
       ? this.eventService.search(page - 1, this.pagination.size, this.searchParams)
-      : this.eventService.getUpcomingEvents(page - 1, this.pagination.size);
-
+      : useFilter
+        ? this.eventService.getFilteredEvents(
+            page - 1,
+            this.pagination.size,
+            this.advancedSearchTerm,
+            this.priceLower,
+            this.priceUpper
+          )
+        : this.eventService.getUpcomingEvents(page - 1, this.pagination.size);
     backendCall.subscribe({
       next: (response: PaginatedResponse<EventListDto>) => {
         this.events = response.content;
@@ -91,7 +155,6 @@ export class EventComponent implements OnInit, OnDestroy {
         }
       },
       error: error => {
-        //console.error('Error loading users:', error);
         this.toastr.error(this.errorFormatter.format(error), 'Error loading events');
       },
     });
@@ -196,8 +259,8 @@ export class EventComponent implements OnInit, OnDestroy {
     this.searchChangedObservable.next();
   }
 
-  getDateOnly(datetime: string): string {
-    return datetime.split('T')[0];
+  getDateOnly(datetime: string | null): string {
+    return datetime ? datetime.split('T')[0] : '';
   }
 
   ngOnDestroy(): void {
@@ -244,5 +307,15 @@ export class EventComponent implements OnInit, OnDestroy {
 
   isPageActive(page: number): boolean {
     return page === this.pagination.page;
+  }
+
+  onFilterChanged(): void {
+    this.loadEvents(1);
+  }
+
+  onSliderChangeEnd(ctx: ChangeContext) {
+    this.priceLower = ctx.value;
+    this.priceUpper = ctx.highValue;
+    this.onFilterChanged();
   }
 }

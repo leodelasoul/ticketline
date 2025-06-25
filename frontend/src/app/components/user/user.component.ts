@@ -55,6 +55,8 @@ export class UserComponent implements OnInit {
         return this.unBlockUser(this.selectedUser);
       case ConfirmativeMethod.DELETE:
         return this.deleteUser(this.selectedUser);
+      case ConfirmativeMethod.PASSWORD_RESET:
+        return this.resetPassword(this.selectedUser);
       default:
         return null;
     }
@@ -115,6 +117,24 @@ export class UserComponent implements OnInit {
 
   searchChanged() {
     this.searchChangedObservable.next();
+  }
+
+  resetPassword(user: UserListDto) {
+    this.userService.passwordReset(user.email).subscribe({
+      next: () => {
+        this.toastr.success(`Password reset link sent to ${user.email}.`, 'Success', {
+          enableHtml: true,
+          timeOut: 10000,
+        });
+      },
+      error: error => {
+        console.error('Error sending password reset link:', error);
+        this.toastr.error('Error sending password reset link. Try again later.', 'Error', {
+          enableHtml: true,
+          timeOut: 10000,
+        });
+      },
+    });
   }
 
   unBlockUser(user: UserListDto) {

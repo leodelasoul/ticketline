@@ -5,9 +5,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.util.Pair;
+
 import java.util.List;
 
 public interface IEventService {
@@ -48,4 +51,22 @@ public interface IEventService {
      * @return detailed event information as EventDetailDto
      */
     EventDetailDto getEventById(Long id);
+
+    /**
+     * Gets events based on given search criteria.
+     *
+     * @param searchTerm the keyword(s) that are searched through the events
+     * @param priceLower lower bound for the price range
+     * @param priceUpper upper bound for the price range
+     * @param pageable the pagination and sorting configuration.
+     * @return an ordered list of filtered events
+     */
+    Page<EventListDto> filterEvents(String searchTerm, Double priceLower, Double priceUpper, Pageable pageable);
+
+    /**
+     * Gets the lowest and highest costing prices.
+     *
+     * @return a dto that contains the lowest and highest price
+     */
+    PriceRangeDto getPriceRange();
 }

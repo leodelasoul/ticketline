@@ -30,6 +30,7 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
 import { OrderComponent } from './components/order/order.component';
 import { SeenNewsComponent } from './components/news/seen-news/seen-news.component';
+import { NgxSliderModule } from '@angular-slider/ngx-slider';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
 @NgModule({
@@ -69,14 +70,16 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     RouterLink,
     DecimalPipe,
     ToastrModule.forRoot({
-      enableHtml: true,
-      timeOut: 3000,
       positionClass: 'toast-top-right',
       preventDuplicates: true,
+      timeOut: 3000,
+      toastClass: 'ngx-toastr custom-toast',
+      enableHtml: true,
     }),
     RouterModule,
     BaseChartDirective,
     PaginationComponent,
+    NgxSliderModule,
   ],
   providers: [
     DatePipe,

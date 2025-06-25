@@ -1,10 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.service;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.*;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
@@ -12,6 +8,7 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.EventService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +42,8 @@ class EventServiceTest {
     private final Event testEvent = new Event();
     @Mock
     private EventRepository eventRepository;
+    @Mock
+    private PriceRepository priceRepository;
     @Mock
     private EventMapper eventMapper;
     @InjectMocks
@@ -287,6 +286,21 @@ class EventServiceTest {
         assertEquals("Event with ID " + nonExistentId + " not found", exception.getMessage());
         verify(eventRepository, times(1)).findEventById(nonExistentId);
         verify(eventMapper, never()).toDetailDto(any());
+    }
+
+    @Test
+    void filterEvents_withPaginationLimits_throwsOnBadPageSize() {
+        Pageable badPage = PageRequest.of(0, 101);
+        assertThrows(PaginationException.class,
+            () -> eventService.filterEvents("any", 10.0, 50.0, badPage));
+    }
+
+    @Test
+    void getPriceRange_withValidRepositoryData_returnsDto() {
+        when(priceRepository.findGlobalMinMaxPrices()).thenReturn(List.of(5.0f, 500.0f));
+        PriceRangeDto range = eventService.getPriceRange();
+        assertEquals(5.0, range.getMin());
+        assertEquals(500.0, range.getMax());
     }
 
 }

@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -61,5 +62,20 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
         @Param("performanceId") Long performanceId
     );
 
-
+    /**
+     * Gets the lowest and highest costing prices.
+     *
+     * @return a list of minimum and maximum price found in the database
+     */
+    @Query(
+        value = """
+        SELECT MIN(price)    AS p
+          FROM prices
+        UNION ALL
+        SELECT MAX(price)    AS p
+          FROM prices
+        """,
+        nativeQuery = true
+    )
+    List<Float> findGlobalMinMaxPrices();
 }
