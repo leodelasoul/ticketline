@@ -8,14 +8,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.InvoiceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Invoice.
@@ -45,13 +43,13 @@ public class InvoiceDataGenerator {
         if (invoiceRepository.count() > 0) {
             LOGGER.info("Invoices already generated");
         } else {
-            List<Invoice> invoices = generateInvoices();
-            LOGGER.info("Successfully generated {} invoices", invoices.size());
+            int invoices = generateInvoices();
+            LOGGER.info("Successfully generated {} invoices", invoices);
         }
     }
 
-    private List<Invoice> generateInvoices() {
-        List<Invoice> invoices = new ArrayList<>();
+    private int generateInvoices() {
+        int count = 0;
         try {
             LOGGER.info("generating {} invoices entries", orderRepository.count());
             for (int i = 1; i <= orderRepository.count(); i++) {
@@ -62,13 +60,14 @@ public class InvoiceDataGenerator {
                     .build();
                 LOGGER.debug("saving invoice {}", invoice);
                 invoiceRepository.save(invoice);
-                invoices.add(invoice);
+                count++;
             }
             for (Reservation reservation : reservationRepository.findAll()) {
                 if (reservation.getOrder() != null
                     && invoiceRepository.findInvoicesByOrderId(reservation.getOrder().getId()).size() < 2
                     && reservation.getStatus() == ReservationStatus.CANCELLED) {
                     invoiceService.createInvoice(reservation.getOrder().getId());
+                    count++;
                 }
             }
 
@@ -76,7 +75,7 @@ public class InvoiceDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating invoices", e);
         }
-        return invoices;
+        return count;
     }
 }
 

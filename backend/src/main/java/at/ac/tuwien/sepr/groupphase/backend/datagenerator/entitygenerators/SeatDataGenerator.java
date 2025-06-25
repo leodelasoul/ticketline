@@ -5,13 +5,11 @@ import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Seat.
@@ -38,21 +36,21 @@ public class SeatDataGenerator {
         if (seatRepository.count() > 0) {
             LOGGER.info("Seats already generated");
         } else {
-            List<Seat> seatsSmall = generateSeatsSmall();
-            LOGGER.info("Successfully generated {} seats in small Stages", seatsSmall.size());
-            int total = seatsSmall.size();
-            List<Seat> seatsMedium = generateSeatsMedium();
-            LOGGER.info("Successfully generated {} seats in medium Stages", seatsMedium.size());
-            total += seatsMedium.size();
-            List<Seat> seatsBig = generateSeatsBig();
-            LOGGER.info("Successfully generated {} seats in big Stages", seatsBig.size());
-            total += seatsBig.size();
+            int seatsSmall = generateSeatsSmall();
+            LOGGER.info("Successfully generated {} seats in small Stages", seatsSmall);
+            int total = seatsSmall;
+            int seatsMedium = generateSeatsMedium();
+            LOGGER.info("Successfully generated {} seats in medium Stages", seatsMedium);
+            total += seatsMedium;
+            int seatsBig = generateSeatsBig();
+            LOGGER.info("Successfully generated {} seats in big Stages", seatsBig);
+            total += seatsBig;
             LOGGER.info("Successfully generated {} seats", total);
         }
     }
 
-    private List<Seat> generateSeatsSmall() {
-        List<Seat> seats = new ArrayList<>();
+    private int generateSeatsSmall() {
+        int count = 0;
         try {
             LOGGER.info("generating {} seats entries in {} small Stages", 100, stageRepository.count() / 2);
             for (long i = 0; i < stageRepository.count() / 2; i++) {
@@ -73,7 +71,7 @@ public class SeatDataGenerator {
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in small Stage", seat);
                         seatRepository.save(seat);
-                        seats.add(seat);
+                        count++;
                     }
                 }
 
@@ -81,11 +79,11 @@ public class SeatDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating seat", e);
         }
-        return seats;
+        return count;
     }
 
-    private List<Seat> generateSeatsMedium() {
-        List<Seat> seats = new ArrayList<>();
+    private int generateSeatsMedium() {
+        int count = 0;
         try {
             LOGGER.info("generating {} seats entries in {} medium Stages", 200, stageRepository.count() / 4);
             for (long i = stageRepository.count() / 2; i < (stageRepository.count() / 4) * 3; i++) {
@@ -105,7 +103,7 @@ public class SeatDataGenerator {
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in medium stage", seat);
                         seatRepository.save(seat);
-                        seats.add(seat);
+                        count++;
                     }
                 }
 
@@ -113,11 +111,11 @@ public class SeatDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating seat", e);
         }
-        return seats;
+        return count;
     }
 
-    private List<Seat> generateSeatsBig() {
-        List<Seat> seats = new ArrayList<>();
+    private int generateSeatsBig() {
+        int count = 0;
         try {
             LOGGER.info("generating {} seats entries in {} big Stages", 400, stageRepository.count() / 4);
             for (long i = (stageRepository.count() / 4) * 3; i < stageRepository.count(); i++) {
@@ -137,7 +135,7 @@ public class SeatDataGenerator {
                         Seat seat = seatBuild.build();
                         LOGGER.debug("Generated seat {} in big Stage", seat);
                         seatRepository.save(seat);
-                        seats.add(seat);
+                        count++;
                     }
                 }
 
@@ -145,7 +143,7 @@ public class SeatDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating seat", e);
         }
-        return seats;
+        return count;
     }
 }
 

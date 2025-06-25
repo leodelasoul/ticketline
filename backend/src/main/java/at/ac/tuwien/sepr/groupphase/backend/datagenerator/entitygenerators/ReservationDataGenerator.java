@@ -7,14 +7,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Reservation.
@@ -45,13 +43,13 @@ public class ReservationDataGenerator {
         if (reservationRepository.count() > 0) {
             LOGGER.info("Reservations already generated");
         } else {
-            List<Reservation> reservations = generateReservations();
-            LOGGER.info("Successfully generated {} reservations", reservations.size());
+            int reservations = generateReservations();
+            LOGGER.info("Successfully generated {} reservations", reservations);
         }
     }
 
-    private List<Reservation> generateReservations() {
-        List<Reservation> reservations = new ArrayList<>();
+    private int generateReservations() {
+        int count = 0;
         int multiplier = 1;
         try {
             LOGGER.info("generating {} reservation entries", NUMBER_OF_RESERVATIONS_TO_GENERATE);
@@ -82,7 +80,7 @@ public class ReservationDataGenerator {
                         Reservation reservation = reservationBuild.build();
                         LOGGER.debug("saving reservation {}", reservation);
                         reservationRepository.save(reservation);
-                        reservations.add(reservation);
+                        count++;
                     }
                     if ((ReservationStatus.values()[j / multiplier] == ReservationStatus.CANCELLED) || (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT)) {
                         counterOrder++;
@@ -94,7 +92,7 @@ public class ReservationDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating reservations", e);
         }
-        return reservations;
+        return count;
     }
 }
 

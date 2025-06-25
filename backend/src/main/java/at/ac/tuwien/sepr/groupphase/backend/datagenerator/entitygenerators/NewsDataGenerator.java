@@ -6,16 +6,15 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for News.
@@ -94,13 +93,13 @@ public class NewsDataGenerator {
             } catch (IOException e) {
                 LOGGER.error("Could not read test-data/example.png", e);
             }
-            List<News> news = generateNews();
-            LOGGER.info("Successfully generated {} news", news.size());
+            int news = generateNews();
+            LOGGER.info("Successfully generated {} news", news);
         }
     }
 
-    private List<News> generateNews() {
-        List<News> newsList = new ArrayList<>();
+    private int generateNews() {
+        int count = 0;
         try {
             LOGGER.info("generating {} newsList entries", NUMBER_OF_NEWS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_NEWS_TO_GENERATE; i++) {
@@ -108,7 +107,7 @@ public class NewsDataGenerator {
                 Event event = eventRepository.getReferenceById(i % (eventRepository.count() - 85) + 1);
                 List<Performance> performance = performanceRepository.getPerformanceByEvent(event);
                 LocalDateTime expirationDate;
-                if (!performance.isEmpty()) {
+                if (! performance.isEmpty()) {
                     expirationDate = performance.getFirst().getStartTime();
                     for (int j = 1; j < performance.size(); j++) {
                         Performance performance1 = performance.get(j);
@@ -132,11 +131,11 @@ public class NewsDataGenerator {
                 News news = newsBuild.build();
                 LOGGER.debug("saving news {}", news);
                 newsRepository.save(news);
-                newsList.add(news);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating news", e);
         }
-        return newsList;
+        return count;
     }
 }
