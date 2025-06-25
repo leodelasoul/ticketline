@@ -279,7 +279,7 @@
                         <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                         <jvmFlags>
                             <jvmFlag>-Xmx2g</jvmFlag>
-                            <jvmFlag>-Xms2g</jvmFlag>
+                            <jvmFlag>-Xms1g</jvmFlag>
                             <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
                         </jvmFlags>
                     </container>
