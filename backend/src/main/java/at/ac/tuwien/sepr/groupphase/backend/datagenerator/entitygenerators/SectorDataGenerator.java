@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SectorDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_SECTORS_TO_GENERATE = 10;
+    private static final int NUMBER_OF_SECTORS_TO_GENERATE = 4;
     private static final String TEST_SECTOR_NAME = "Sector";
     private final SectorRepository sectorRepository;
 

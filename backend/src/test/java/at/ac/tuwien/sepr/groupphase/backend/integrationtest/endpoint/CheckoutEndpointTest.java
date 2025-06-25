@@ -50,10 +50,10 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   private SeatRepository seatRepository;
 
   private static final String TEST_EMAIL = "AdminLastname0@test.com";
-  private static final Long TEST_RES_NUMBER = 118L;
-  private static final Long TEST_RES_NUMBER2 = 119L;
-  private static final Long TEST_PERF_ID = 40L;
-  private static final Long TEST_SEAT_ID = 4801L;
+  private static final Long TEST_RES_NUMBER = 4L;
+  private static final Long TEST_RES_NUMBER2 = 4L;
+  private static final Long TEST_PERF_ID = 2L;
+  private static final Long TEST_SEAT_ID = 52L;
   private static final String OTHER_EMAIL = "other.user@test.com";
   private static final Long OTHER_RES_NUMBER = 999L;
 
@@ -82,11 +82,11 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   void getPriceForSeats_returnsCorrectPrices() throws Exception {
     String jsonBody = """
       {
-        "performanceId": 40,
+        "performanceId": 1,
         "seats": [
           {
-            "seatId": 4801,
-            "sectorName": "Sector 0"
+            "seatId": 28,
+            "sectorName": "Sector 1"
           }
         ]
       }
@@ -97,7 +97,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
         .content(jsonBody))
       .andExpect(status().isOk())
       .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-      .andExpect(jsonPath("$.4801").value(org.hamcrest.Matchers.greaterThan(0.0)));
+      .andExpect(jsonPath("$.28").value(org.hamcrest.Matchers.greaterThan(0.0)));
   }
 
   @Test
@@ -116,12 +116,12 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "phoneNumber": "042754040000",
          "address": "Street 1",
          "reservationInfo": {
-           "reservationNumber": 118,
-           "performanceId": 40,
+           "reservationNumber": 4,
+           "performanceId": 2,
            "seats": [
              {
-               "seatId": 4801,
-               "columnNumber": 1,
+               "seatId": 52,
+               "columnNumber": 2,
                "rowNumber": 1,
                "seatType": "STANDING",
                "sectorName": "Sector 0"

@@ -106,25 +106,25 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedPrices() {
         List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(884);
+        assertThat(prices).hasSize(572);
     }
 
     @Test
     void getAllGeneratedReservations() {
         List<Reservation> reservations = reservationRepository.findAll();
-        assertThat(reservations).hasSize(1800);
+        assertThat(reservations).hasSize(1200);
     }
 
     @Test
     void getAllGeneratedSeats() {
         List<Seat> seats = seatRepository.findAll();
-        assertThat(seats).hasSize(12050);
+        assertThat(seats).hasSize(3050);
     }
 
     @Test
     void getAllGeneratedSectors() {
         List<Sector> sectors = sectorRepository.findAll();
-        assertThat(sectors).hasSize(12);
+        assertThat(sectors).hasSize(6);
     }
 
     @Test
@@ -136,7 +136,7 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedStages() {
         List<Stage> orders = stageRepository.findAll();
-        AssertionsForInterfaceTypes.assertThat(orders).hasSize(61);
+        AssertionsForInterfaceTypes.assertThat(orders).hasSize(31);
     }
 
     @Test

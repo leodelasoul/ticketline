@@ -44,7 +44,7 @@ public class PriceDataGenerator {
     private int generatePrice() {
         int count = 0;
         try {
-            LOGGER.info("generating {} price entries", 878);
+            LOGGER.info("generating {} price entries", 572);
             for (long j = 1; j < performanceRepository.count(); j++) {
                 Performance performance = performanceRepository.findPerformanceById(j);
                 for (Sector sector : seatRepository.findUsedSectors(performance.getStage().getId())) {

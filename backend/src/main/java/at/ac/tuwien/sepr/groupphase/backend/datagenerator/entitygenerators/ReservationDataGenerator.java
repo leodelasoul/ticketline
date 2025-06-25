@@ -58,7 +58,7 @@ public class ReservationDataGenerator {
             int counter = 1;
             for (int i = 0; i < performanceRepository.count(); i++) {
                 for (int j = 0; j < selector * multiplier; j++) {
-                    for (int k = 0; k < 3; k++) {
+                    for (int k = 0; k < 2; k++) {
                         Reservation.ReservationBuilder reservationBuild = Reservation.builder()
                             .number((long) counter)
                             .status(ReservationStatus.values()[(j / multiplier)])
@@ -70,12 +70,12 @@ public class ReservationDataGenerator {
                         } else {
                             reservationBuild.order(orderRepository.findOrderById((long) counterOrder));
                         }
-                        if (i % 57 < 30) {
-                            reservationBuild.seat(seatRepository.getReferenceById(((100L * (i % 57) + j * 3L) + k) + 1L));
-                        } else if (i % 57 < 45) {
-                            reservationBuild.seat(seatRepository.getReferenceById((3000 + ((i % 57) - 30) * 200L + j * 3L + k)));
+                        if (i % 30 < 10) {
+                            reservationBuild.seat(seatRepository.getReferenceById(((50L * (i % 30) + j * 3L) + k) + 1L));
+                        } else if (i % 30 < 20) {
+                            reservationBuild.seat(seatRepository.getReferenceById((500 + ((i % 30) - 10) * 100L + j * 3L + k)));
                         } else {
-                            reservationBuild.seat(seatRepository.getReferenceById((6000 + ((i % 57) - 45) * 400L + j * 3L + k)));
+                            reservationBuild.seat(seatRepository.getReferenceById((1500 + ((i % 30) - 20) * 150L + j * 3L + k)));
                         }
                         Reservation reservation = reservationBuild.build();
                         LOGGER.debug("saving reservation {}", reservation);
