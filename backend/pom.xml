@@ -148,7 +148,7 @@
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>javase</artifactId>
-            <version>3.3.0</version>
+            <version>3.5.3</version>
         </dependency>
     </dependencies>
 
@@ -278,8 +278,9 @@
                         </ports>
                         <creationTime>USE_CURRENT_TIMESTAMP</creationTime>
                         <jvmFlags>
+                            <jvmFlag>-Xmx2g</jvmFlag>
+                            <jvmFlag>-Xms2g</jvmFlag>
                             <jvmFlag>-Dspring.profiles.active=qa,generateData</jvmFlag>
-                            <jvmFlag>-Xmx128m</jvmFlag>
                         </jvmFlags>
                     </container>
                 </configuration>

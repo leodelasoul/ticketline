@@ -34,21 +34,21 @@ import java.util.List;
 @Service
 public class InvoiceService implements IInvoiceService {
 
+    private final InvoiceRepository invoiceRepository;
+    private final OrderRepository orderRepository;
+    private final ReservationRepository reservationRepository;
+    private final PriceRepository priceRepository;
+    private final InvoiceMapper invoiceMapper;
+    
     //Constant Strings for Invoice generation
-    private static final String COMPANY_LOGO = "Ticket System";
-    private static final String COMPANY_NAME = "TicketSystem GmbH";
+    private static final String COMPANY_LOGO = "TicketLine";
+    private static final String COMPANY_NAME = "TicketLine GmbH";
     private static final String COMPANY_STREET = "Musterstrasse 1/3";
     private static final String COMPANY_CITY = "1010 Wien";
     private static final String COMPANY_TELEFON = "+43 123 4567890";
     private static final String COMPANY_MAIL = "ticketline425@gmail.com";
     private static final String COMPANY_UID = "ATU12345678";
     private static final int UST = 13;
-    private final InvoiceRepository invoiceRepository;
-    private final OrderRepository orderRepository;
-    private final ReservationRepository reservationRepository;
-    private final PriceRepository priceRepository;
-    private final InvoiceMapper invoiceMapper;
-
 
     @Autowired
     public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository, InvoiceMapper invoiceMapper) {
@@ -133,7 +133,7 @@ public class InvoiceService implements IInvoiceService {
             }
         }
         if (cancellation) {
-            throw new NotFoundException("There is cancellation invoice for this order");
+            throw new NotFoundException("There is no cancellation invoice for this order");
         }
         throw new NotFoundException("There is no invoice for this order");
 
@@ -151,6 +151,12 @@ public class InvoiceService implements IInvoiceService {
         }
         List<Reservation> reservations = reservationRepository.findReservationsByOrder(order);
         InvoiceDetailDto invoice = getProperInvoice(orderId, cancellation);
+        if (invoice == null) {
+            throw new NotFoundException("Could not find invoice for this order");
+        }
+        if (reservations.isEmpty()) {
+            throw new NotFoundException("Could not find any reservations for this order");
+        }
 
         //PDF CREATION
         PDDocument document = new PDDocument();
@@ -249,6 +255,9 @@ public class InvoiceService implements IInvoiceService {
             rightX = page.getMediaBox().getWidth() - margin - 100;
             for (Reservation reservation : reservations) {
                 InvoiceReservationDetailDto dto = reservationRepository.findReservationDetail(reservation.getId());
+                if (dto == null) {
+                    throw new NotFoundException("Could not find reservation from this order");
+                }
                 cs.beginText();
                 cs.newLineAtOffset(margin, tableStartY);
                 cs.showText(dto.getEventName() + " | " + dto.getArtist() + " on " + dto.getPerformanceStart().format(DateTimeFormatter.ISO_LOCAL_DATE));
@@ -259,6 +268,9 @@ public class InvoiceService implements IInvoiceService {
                     .performanceId(dto.getPerformanceId())
                     .sectorId(dto.getSectorId())
                     .build()).getPrice();
+                if (price == 0) {
+                    throw new NotFoundException("Could not find price for ticket from this order");
+                }
                 cs.showText("EUR " + price);
                 cs.endText();
                 tableStartY -= 15;

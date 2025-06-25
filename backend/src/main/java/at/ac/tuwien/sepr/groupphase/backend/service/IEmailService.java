@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.UserRegisterResponseDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 
 public interface IEmailService {
 
@@ -22,4 +23,27 @@ public interface IEmailService {
     void sendVerificationCodeEmail(UserCreateDto userCreateDto, String verificationCode);
 
     void sendPasswordResetEmail(UserRegisterResponseDto user, String passwordResetLink, String tempPassword);
+
+    /**
+     * sends email with invoice confirming order.
+     *
+     * @param order order for which invoice should be sent.
+     */
+    void sendOrderConfirmationEmail(Order order);
+
+    /**
+     * sends email confirming reservation.
+     *
+     * @param userId id of a user to which an email should be sent
+     * @param reservationNumber reservation number belonging to given user, that should be confirmed
+     */
+    void sendReservationConfirmationEmail(long userId, long reservationNumber);
+
+    /**
+     * sends cancellation invoice for given order.
+     *
+     * @param orderId orderId for which cancellation invoice should be called
+     */
+    void sendOrderCancellationEmail(long orderId);
+
 }
