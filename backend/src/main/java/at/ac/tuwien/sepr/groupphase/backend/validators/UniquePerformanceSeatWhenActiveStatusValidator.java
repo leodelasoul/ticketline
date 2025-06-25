@@ -21,7 +21,6 @@ public class UniquePerformanceSeatWhenActiveStatusValidator implements Constrain
 
     @Autowired
     private ReservationRepository reservationRepository;
-    private PerformanceRepository performanceRepository;
 
     @Override
     public boolean isValid(SeatReservationRequestDto request, ConstraintValidatorContext context) {

@@ -13,6 +13,8 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ICheckoutService;
+import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
+import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,17 +37,19 @@ public class CheckoutService implements ICheckoutService {
     private final PriceRepository priceRepository;
     private final CheckoutMapper checkoutMapper;
     private final OrderRepository orderRepository;
-    private final InvoiceService invoiceService;
+    private final IInvoiceService invoiceService;
+    private final IEmailService emailService;
 
     @Autowired
     public CheckoutService(ReservationRepository reservationRepository, SeatRepository seatRepository, PriceRepository priceRepository, CheckoutMapper checkoutMapper,
-                           OrderRepository orderRepository, InvoiceService invoiceService) {
+                           OrderRepository orderRepository, IInvoiceService invoiceService, IEmailService emailService) {
         this.reservationRepository = reservationRepository;
         this.seatRepository = seatRepository;
         this.priceRepository = priceRepository;
         this.checkoutMapper = checkoutMapper;
         this.orderRepository = orderRepository;
         this.invoiceService = invoiceService;
+        this.emailService = emailService;
     }
 
     @Override
@@ -99,6 +103,7 @@ public class CheckoutService implements ICheckoutService {
         invoiceService.createInvoice(savedOrder.getId());
         Long reservationNumber = checkoutDto.getReservationInfo().getReservationNumber();
         reservationRepository.updateReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), reservationNumber, email);
+        emailService.sendOrderConfirmationEmail(savedOrder);
         return savedOrder.getId();
     }
 
@@ -117,6 +122,7 @@ public class CheckoutService implements ICheckoutService {
 
         Long seatId = checkoutDto.getSingleSeatId();
         reservationRepository.updateSingleReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), newReservationNumber, seatId, email, performanceId);
+        emailService.sendOrderConfirmationEmail(savedOrder);
         return savedOrder.getId();
     }
 
