@@ -12,6 +12,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ICleanupSchedulerService;
+import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,16 +43,18 @@ public class ReservationService implements IReservationService {
     private final PriceRepository priceRepository;
     private final PerformanceRepository performanceRepository;
     private final ICleanupSchedulerService cleanupSchedulerService;
+    private final IEmailService emailService;
 
 
     @Autowired
     public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository,
-                              ICleanupSchedulerService cleanupSchedulerService) {
+                              ICleanupSchedulerService cleanupSchedulerService, IEmailService emailService) {
         this.reservationRepository = reservationRepository;
         this.reservationMapper = reservationMapper;
         this.priceRepository = priceRepository;
         this.performanceRepository = performanceRepository;
         this.cleanupSchedulerService = cleanupSchedulerService;
+        this.emailService = emailService;
     }
 
 
@@ -142,6 +145,8 @@ public class ReservationService implements IReservationService {
         }
         if (checkout) {
             cleanupSchedulerService.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
+        } else {
+            emailService.sendReservationConfirmationEmail(seats.getFirst().getUserId(), reservationNumber);
         }
         return reservationNumber;
     }
