@@ -51,7 +51,7 @@ public class InvoiceDataGenerator {
     private int generateInvoices() {
         int count = 0;
         try {
-            LOGGER.info("generating {} invoices entries", orderRepository.count());
+            LOGGER.info("generating {} invoices entries", 450);
             for (int i = 1; i <= orderRepository.count(); i++) {
                 Invoice invoice = Invoice.builder()
                     .invoiceNumber(i + 10000000L)

@@ -20,7 +20,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ReservationDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1800;
+    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1200;
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
