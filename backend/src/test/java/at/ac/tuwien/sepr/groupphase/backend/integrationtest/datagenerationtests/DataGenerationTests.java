@@ -70,13 +70,13 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedArtists() {
         List<Artist> artists = artistRepository.findAll();
-        assertThat(artists).hasSize(60);
+        assertThat(artists).hasSize(63);
     }
 
     @Test
     void getAllGeneratedEvents() {
         List<Event> events = eventRepository.findAll();
-        assertThat(events).hasSize(60);
+        assertThat(events).hasSize(61);
     }
 
     @Test
@@ -100,13 +100,13 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedPerformances() {
         List<Performance> performances = performanceRepository.findAll();
-        assertThat(performances).hasSize(200);
+        assertThat(performances).hasSize(203);
     }
 
     @Test
     void getAllGeneratedPrices() {
         List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(878);
+        assertThat(prices).hasSize(884);
     }
 
     @Test
@@ -118,13 +118,13 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedSeats() {
         List<Seat> seats = seatRepository.findAll();
-        assertThat(seats).hasSize(12000);
+        assertThat(seats).hasSize(12050);
     }
 
     @Test
     void getAllGeneratedSectors() {
         List<Sector> sectors = sectorRepository.findAll();
-        assertThat(sectors).hasSize(10);
+        assertThat(sectors).hasSize(12);
     }
 
     @Test
@@ -136,18 +136,18 @@ public class DataGenerationTests extends BaseIntegrationTest {
     @Test
     void getAllGeneratedStages() {
         List<Stage> orders = stageRepository.findAll();
-        AssertionsForInterfaceTypes.assertThat(orders).hasSize(60);
+        AssertionsForInterfaceTypes.assertThat(orders).hasSize(61);
     }
 
     @Test
     void getAllGeneratedUsers() {
         List<User> users = userRepository.findAll();
-        assertThat(users).hasSize(1000);
+        assertThat(users).hasSize(1001);
     }
 
     @Test
     void getAllGeneratedVenues() {
         List<Venue> venues = venueRepository.findAll();
-        assertThat(venues).hasSize(25);
+        assertThat(venues).hasSize(26);
     }
 }
