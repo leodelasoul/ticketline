@@ -588,8 +588,6 @@ export class SeatingPlanComponent implements OnInit {
   }
 
   getTotalPrice(): number {
-    return this.selectedSeats.reduce((total, seat) => {
-      return total + this.getSeatPrice(seat);
-    }, 0);
+    return this.selectedSeats.reduce((total, seat) => total + this.getSeatPrice(seat), 0);
   }
 }

@@ -99,9 +99,7 @@
                 </span>
                 <div class="tooltip-text">
                   Seat: {{ seat.number }}, Row: {{ seat.row }}
-                  <span *ngIf="seat.reservationStatus !== null && seat.reservationStatus !== undefined">
-                    (Unavailable)
-                  </span>
+                  <span *ngIf="seat.reservationStatus !== null && seat.reservationStatus !== undefined"></span>
                 </div>
               </div>
               <div *ngIf="seat === 'ghost'" class="seat-with-tooltip ghost"></div>

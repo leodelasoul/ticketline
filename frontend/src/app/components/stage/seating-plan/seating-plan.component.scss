@@ -161,11 +161,8 @@
   cursor: not-allowed;
 }
 
-.seat-with-tooltip.unavailable::after {
-  content: '✕';
-  position: absolute;
-  font-size: 20px;
-  opacity: 0.7;
+.seat-with-tooltip.unavailable:hover {
+  color: rgb(255, 0, 0);
 }
 
 .seat-with-tooltip.selected {
@@ -175,6 +172,10 @@
   color: #28a745;
   transform: scale(1.05);
   z-index: 20;
+}
+
+.seat-with-tooltip.selected:hover {
+  color: #18c03f;
 }
 
 .seat-with-tooltip.ghost {
@@ -254,6 +255,46 @@
 
 .selected-standing-spots {
   margin-top: 10px;
+}
+
+.seat-legend {
+  margin-bottom: 20px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  margin-right: 15px;
+}
+
+.seat-sample {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  margin-right: 5px;
+}
+
+.seat-sample.available {
+  background-color: #6c757d;
+}
+
+.seat-sample.unavailable {
+  background-color: #dc3545;
+  position: relative;
+}
+
+.seat-sample.unavailable::after {
+  content: '✕';
+  position: absolute;
+  font-size: 14px;
+  color: white;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.seat-sample.selected {
+  background-color: #28a745;
 }
 
 .selected-seats-actions {
