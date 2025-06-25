@@ -576,4 +576,20 @@ export class SeatingPlanComponent implements OnInit {
       });
     }
   }
+
+  getSectorName(seat: any): string {
+    const sector = this.stage?.sectors.find(s => s.seats.some(seatItem => seatItem.id === seat.id));
+    return sector ? sector.name : 'Unknown Sector';
+  }
+
+  getSeatPrice(seat: any): number {
+    const sector = this.stage?.sectors.find(s => s.seats.some(seatItem => seatItem.id === seat.id));
+    return sector ? sector.price : 0;
+  }
+
+  getTotalPrice(): number {
+    return this.selectedSeats.reduce((total, seat) => {
+      return total + this.getSeatPrice(seat);
+    }, 0);
+  }
 }

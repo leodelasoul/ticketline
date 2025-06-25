@@ -111,16 +111,44 @@
         </div>
       </div>
     </div>
+  </div>
+  <!-- action buttons for selected seats -->
+  <div *ngIf="hasSelectedSeats()" class="selected-seats-actions">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Selected Seats: {{ selectedSeats.length }}</h5>
 
-    <!-- action buttons for selected seats -->
-    <div *ngIf="hasSelectedSeats()" class="selected-seats-actions mt-4">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">Selected Seats: {{ selectedSeats.length }}</h5>
-          <div class="d-flex justify-content-center mt-3">
-            <button class="btn btn-primary me-3" (click)="reserveSeats()">Reserve Seats</button>
-            <button class="btn btn-success" (click)="purchaseSeats()">Purchase Seats</button>
+        <!-- selected seats -->
+        <div class="selected-seats-list mt-3">
+          <div class="list-group">
+            <div *ngFor="let seat of selectedSeats" class="list-group-item list-group-item-action p-2 small">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <span class="mb-0 text-start">{{ getSectorName(seat) }}</span>
+                  <div>
+                    <small>
+                      <span *ngIf="seat.type === SeatType.SEATING">Row: {{ seat.row }}, Seat: {{ seat.number }}</span>
+                      <span *ngIf="seat.type === SeatType.STANDING">Standing Spot</span>
+                    </small>
+                  </div>
+                </div>
+                <span class="badge bg-secondary">{{ getSeatPrice(seat) | number: '1.2-2' }} €</span>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <!-- price sum -->
+        <div class="total-price mt-3 p-2 bg-light rounded">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="mb-0 text-start">Total:</span>
+            <span class="mb-0 text-start">{{ getTotalPrice() | number: '1.2-2' }} €</span>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+          <button class="btn btn-primary me-3" (click)="reserveSeats()">Reserve</button>
+          <button class="btn btn-success" (click)="purchaseSeats()">Purchase</button>
         </div>
       </div>
     </div>

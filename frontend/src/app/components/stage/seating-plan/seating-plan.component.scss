@@ -257,46 +257,51 @@
 }
 
 .selected-seats-actions {
-  max-width: 500px;
-  margin: 0 auto;
-}
-
-.seat-legend {
-  margin-bottom: 20px;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  margin-right: 15px;
-}
-
-.seat-sample {
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  margin-right: 5px;
-}
-
-.seat-sample.available {
-  background-color: #6c757d;
-}
-
-.seat-sample.unavailable {
-  background-color: #dc3545;
-  position: relative;
-}
-
-.seat-sample.unavailable::after {
-  content: '✕';
-  position: absolute;
-  font-size: 14px;
-  color: white;
+  position: fixed;
+  right: 20px;
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
+  max-width: 300px;
+  width: 300px;
+  z-index: 1000;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  animation: slideIn 0.3s ease-out;
 }
 
-.seat-sample.selected {
-  background-color: #28a745;
+.selected-seats-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.selected-seats-list .list-group-item {
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+
+.selected-seats-list .list-group-item:first-child {
+  border-top: none;
+}
+
+.selected-seats-list .list-group-item:last-child {
+  border-bottom: none;
+}
+
+.total-price {
+  font-size: 1.1rem;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
 }
