@@ -67,7 +67,7 @@ public class Seat {
     @OneToMany(mappedBy = "seat", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @BatchSize(size = 30)
     @EqualsAndHashCode.Exclude
-    private Set<Reservation> reservations = new HashSet<>();
+    private Set<Reservation> reservations;
 
     @Override
     public String toString() {

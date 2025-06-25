@@ -66,138 +66,139 @@ public class PresentationDataGenerator {
         LOGGER.info("Generating presentation data");
         if (userRepository.findUserByEmail("yachu.at@gmail.com") != null) {
             LOGGER.info("Presentation data is already generated");
-        }
-        // Creating example User
-        userService.createUser(UserCreateDto.builder()
-            .firstName("Jan")
-            .lastName("Bialy")
-            .email("yachu.at@gmail.com")
-            .password("Password")
-            .admin(false)
-            .blocked(false)
-            .dateOfBirth(LocalDate.of(2001, 4, 18))
-            .build());
+        } else {
+            // Creating example User
+            userService.createUser(UserCreateDto.builder()
+                .firstName("Jan")
+                .lastName("Bialy")
+                .email("yachu.at@gmail.com")
+                .password("Password")
+                .admin(false)
+                .blocked(false)
+                .dateOfBirth(LocalDate.of(2001, 4, 18))
+                .build());
 
-        //Creating 3 example Artist
-        Artist artist1 = artistRepository.save(Artist.builder()
-            .name("Linkin Park")
-            .build());
-        Artist artist2 = artistRepository.save(Artist.builder()
-            .name("Madonna")
-            .build());
-        Artist artist3 = artistRepository.save(Artist.builder()
-            .name("Twenty One Pilots")
-            .build());
+            //Creating 3 example Artist
+            Artist artist1 = artistRepository.save(Artist.builder()
+                .name("Linkin Park")
+                .build());
+            Artist artist2 = artistRepository.save(Artist.builder()
+                .name("Madonna")
+                .build());
+            Artist artist3 = artistRepository.save(Artist.builder()
+                .name("Twenty One Pilots")
+                .build());
 
-        //Creating example Venue
-        Venue venue = venueRepository.save(Venue.builder()
-            .name("Ernst Happel Stadion")
-            .street("Meiereistraße 7")
-            .zipCode("1020")
-            .city("Wien")
-            .country("Austria")
-            .build());
+            //Creating example Venue
+            Venue venue = venueRepository.save(Venue.builder()
+                .name("Ernst Happel Stadion")
+                .street("Meiereistraße 7")
+                .zipCode("1020")
+                .city("Wien")
+                .country("Austria")
+                .build());
 
-        //Creating example Event
-        Event event = eventRepository.save(Event.builder()
-            .name("Musical Kaleidoscope")
-            .description("An amazing festival with multiple amazing stars! Come and see it!")
-            .type(EventType.CONCERT)
-            .venue(venue)
-            .build());
-        //Creating example Stage
-        Stage stage = stageRepository.save(Stage.builder()
-            .name("Main Stage")
-            .venue(venue)
-            .build());
+            //Creating example Event
+            Event event = eventRepository.save(Event.builder()
+                .name("Musical Kaleidoscope")
+                .description("An amazing festival with multiple amazing stars! Come and see it!")
+                .type(EventType.CONCERT)
+                .venue(venue)
+                .build());
+            //Creating example Stage
+            Stage stage = stageRepository.save(Stage.builder()
+                .name("Main Stage")
+                .venue(venue)
+                .build());
 
-        //Creating 3 Individual Performances
-        Performance performance1 = performanceRepository.save(Performance.builder()
-            .event(event)
-            .artist(artist1)
-            .duration(120)
-            .genre("Nu-Metal")
-            .stage(stage)
-            .startTime(LocalDateTime.of(2025, 7, 1, 17, 0))
-            .build());
-        Performance performance2 = performanceRepository.save(Performance.builder()
-            .event(event)
-            .artist(artist2)
-            .duration(120)
-            .genre("Pop")
-            .stage(stage)
-            .startTime(LocalDateTime.of(2025, 7, 1, 19, 0))
-            .build());
-        Performance performance3 = performanceRepository.save(Performance.builder()
-            .event(event)
-            .artist(artist3)
-            .duration(120)
-            .genre("Alternative Rock")
-            .stage(stage)
-            .startTime(LocalDateTime.of(2025, 7, 1, 21, 0))
-            .build());
-        //Creating 2 Sectors
-        Sector sector1 = sectorRepository.save(Sector.builder()
-            .name("Standing Sector")
-            .build());
-        Sector sector2 = sectorRepository.save(Sector.builder()
-            .name("Seating Sector")
-            .build());
-        //Creating 2 tiers of Prices per Performance
-        priceRepository.save(Price.builder()
-            .performance(performance1)
-            .sector(sector1)
-            .price(70f)
-            .build());
-        priceRepository.save(Price.builder()
-            .performance(performance1)
-            .sector(sector2)
-            .price(130f)
-            .build());
-        priceRepository.save(Price.builder()
-            .performance(performance2)
-            .sector(sector1)
-            .price(90f)
-            .build());
-        priceRepository.save(Price.builder()
-            .performance(performance2)
-            .sector(sector2)
-            .price(180f)
-            .build());
-        priceRepository.save(Price.builder()
-            .performance(performance3)
-            .sector(sector1)
-            .price(50f)
-            .build());
-        priceRepository.save(Price.builder()
-            .performance(performance3)
-            .sector(sector2)
-            .price(110f)
-            .build());
+            //Creating 3 Individual Performances
+            Performance performance1 = performanceRepository.save(Performance.builder()
+                .event(event)
+                .artist(artist1)
+                .duration(120)
+                .genre("Nu-Metal")
+                .stage(stage)
+                .startTime(LocalDateTime.of(2025, 7, 1, 17, 0))
+                .build());
+            Performance performance2 = performanceRepository.save(Performance.builder()
+                .event(event)
+                .artist(artist2)
+                .duration(120)
+                .genre("Pop")
+                .stage(stage)
+                .startTime(LocalDateTime.of(2025, 7, 1, 19, 0))
+                .build());
+            Performance performance3 = performanceRepository.save(Performance.builder()
+                .event(event)
+                .artist(artist3)
+                .duration(120)
+                .genre("Alternative Rock")
+                .stage(stage)
+                .startTime(LocalDateTime.of(2025, 7, 1, 21, 0))
+                .build());
+            //Creating 2 Sectors
+            Sector sector1 = sectorRepository.save(Sector.builder()
+                .name("Standing Sector")
+                .build());
+            Sector sector2 = sectorRepository.save(Sector.builder()
+                .name("Seating Sector")
+                .build());
+            //Creating 2 tiers of Prices per Performance
+            priceRepository.save(Price.builder()
+                .performance(performance1)
+                .sector(sector1)
+                .price(70f)
+                .build());
+            priceRepository.save(Price.builder()
+                .performance(performance1)
+                .sector(sector2)
+                .price(130f)
+                .build());
+            priceRepository.save(Price.builder()
+                .performance(performance2)
+                .sector(sector1)
+                .price(90f)
+                .build());
+            priceRepository.save(Price.builder()
+                .performance(performance2)
+                .sector(sector2)
+                .price(180f)
+                .build());
+            priceRepository.save(Price.builder()
+                .performance(performance3)
+                .sector(sector1)
+                .price(50f)
+                .build());
+            priceRepository.save(Price.builder()
+                .performance(performance3)
+                .sector(sector2)
+                .price(110f)
+                .build());
 
-        //Creating Seating Plan
-        for (int j = 0; j < 5; j++) {
-            for (int i = 0; i < 10; i++) {
-                if (j < 2) {
-                    seatRepository.save(Seat.builder()
-                        .sector(sector1)
-                        .type(SeatType.STANDING)
-                        .stage(stage)
-                        .columnNumber(i + 1)
-                        .rowNumber(j + 1)
-                        .build());
-                } else {
-                    seatRepository.save(Seat.builder()
-                        .sector(sector2)
-                        .type(SeatType.SEATING)
-                        .stage(stage)
-                        .columnNumber(i + 1)
-                        .rowNumber(j + 1)
-                        .build());
+            //Creating Seating Plan
+            for (int j = 0; j < 5; j++) {
+                for (int i = 0; i < 10; i++) {
+                    if (j < 2) {
+                        seatRepository.save(Seat.builder()
+                            .sector(sector1)
+                            .type(SeatType.STANDING)
+                            .stage(stage)
+                            .columnNumber(i + 1)
+                            .rowNumber(j + 1)
+                            .build());
+                    } else {
+                        seatRepository.save(Seat.builder()
+                            .sector(sector2)
+                            .type(SeatType.SEATING)
+                            .stage(stage)
+                            .columnNumber(i + 1)
+                            .rowNumber(j + 1)
+                            .build());
+                    }
                 }
             }
+            LOGGER.info("Generated Reservation data Successfully");
         }
-        LOGGER.info("Generated Reservation data Successfully");
     }
 
 }
