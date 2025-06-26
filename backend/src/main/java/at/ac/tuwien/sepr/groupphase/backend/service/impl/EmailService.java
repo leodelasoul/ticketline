@@ -132,6 +132,8 @@ public class EmailService implements IEmailService {
             emailSender.send(message);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
+        } catch (MailException e) {
+            LOG.error("Mail Exception:" +  e.getMessage());
         }
     }
 
@@ -156,6 +158,8 @@ public class EmailService implements IEmailService {
             emailSender.send(message);
         } catch (MessagingException e) {
             throw new RuntimeException(e);
+        } catch (MailException e) {
+            LOG.error("Mail Exception:" +  e.getMessage());
         }
     }
 
