@@ -74,6 +74,10 @@ export class EventService {
     return this.http.get<EventDto>(`${this.EventBaseUri}/${id}`);
   }
 
+  createEvent(form: FormData): Observable<EventDto> {
+    return this.http.post<EventDto>(`${this.EventBaseUri}`, form);
+  }
+
   getFilteredEvents(
     page: number,
     size: number,

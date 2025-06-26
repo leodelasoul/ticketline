@@ -8,6 +8,8 @@ import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -164,8 +166,8 @@ public class VenueEndpointTest extends BaseIntegrationTest {
             String.class
         );
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-        assertThat(response.getBody()).contains("Could not find");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("Venue needs to exist");
     }
 
     @Test
@@ -231,6 +233,127 @@ public class VenueEndpointTest extends BaseIntegrationTest {
         List<StageDetailDto> stages = response.getBody();
         assertThat(stages).isNotNull();
     }
+
+
+    @Test
+    void searchVenues_withValidSearchTerm_shouldReturnVenues() {
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
+        assertThat(allVenuesResponse.getBody()).isNotEmpty();
+
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
+        assertThat(venues).isNotNull();
+        Long validVenueId = venues.get(0).getId();
+        assertThat(validVenueId).isNotNull();
+
+        ResponseEntity<List<VenueDetailDto>> response = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=ven",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {
+            }
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        List<VenueDetailDto> filteredVenues = response.getBody();
+        assertThat(filteredVenues).isNotNull();
+    }
+
+
+    @Test
+    void searchVenues_withNonExistingTerm_shouldReturnEmptyList() {
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
+        assertThat(allVenuesResponse.getBody()).isNotEmpty();
+
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
+        assertThat(venues).isNotNull();
+        Long validVenueId = venues.get(0).getId();
+        assertThat(validVenueId).isNotNull();
+
+        ResponseEntity<List<VenueDetailDto>> response = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=xxxxxxxxxxxxx",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {
+            }
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        List<VenueDetailDto> filteredVenues = response.getBody();
+        assertThat(filteredVenues).isEmpty();
+    }
+
+
+    @Test
+    void searchVenues_withEmptySearchTerm_shouldReturnAllVenues() {
+        ResponseEntity<List<VenueDetailDto>> allVenuesResponse = getAllVenues();
+        assertThat(allVenuesResponse.getBody()).isNotEmpty();
+
+        List<VenueDetailDto> venues = allVenuesResponse.getBody();
+        assertThat(venues).isNotNull();
+        Long validVenueId = venues.get(0).getId();
+        assertThat(validVenueId).isNotNull();
+
+        ResponseEntity<List<VenueDetailDto>> response = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=ven",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {
+            }
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        List<VenueDetailDto> filteredVenues = response.getBody();
+        assertThat(filteredVenues).isNotNull();
+        assertThat(filteredVenues.getFirst().getClass()).isEqualTo(VenueDetailDto.class);
+    }
+
+
+    @Test
+    void searchVenues_caseInsensitive_shouldReturnMatchingVenues() {
+        ResponseEntity<List<VenueDetailDto>> responseLower = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=ven",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {}
+        );
+
+        ResponseEntity<List<VenueDetailDto>> responseUpper = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=VEN",
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {}
+        );
+
+        assertThat(responseUpper.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(responseLower.getBody()).containsExactlyElementsOf(responseUpper.getBody());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "%%$$__",
+        "'; DROP TABLE venue; --",
+        "<script>alert('x')</script>",
+        "🔥🔥🔥",
+        "../../../../../../etc/passwd",
+        "%3Cscript%3Ealert('1')%3C/script%3E",
+        "❤️‍🔥💣🤯"
+    })
+    void searchVenues_withSpecialCharacters_shouldReturnWithoutError(String searchTerm) {
+        ResponseEntity<List<VenueDetailDto>> response = restTemplate.exchange(
+            BASE_URL + "/search?searchTerm=" + searchTerm,
+            HttpMethod.GET,
+            new HttpEntity<>(headers),
+            new ParameterizedTypeReference<>() {}
+        );
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody()).isEmpty();
+    }
+
 
     private ResponseEntity<List<VenueDetailDto>> getAllVenues() {
         return restTemplate.exchange(

@@ -12,7 +12,6 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @Order(2)
-
 public class PerformanceValidatorsTest extends BaseIntegrationTest {
 
     @Autowired

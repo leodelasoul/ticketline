@@ -30,6 +30,11 @@ import { AdminNewsComponent } from './components/news/admin-news/admin-news.comp
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
 import { OrderComponent } from './components/order/order.component';
 import { SeenNewsComponent } from './components/news/seen-news/seen-news.component';
+import { EventCreateComponent } from './components/event/event-create/event-create.component';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
 import { NgxSliderModule } from '@angular-slider/ngx-slider';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
 
@@ -54,6 +59,7 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     AdminNewsComponent,
     OrderComponent,
     SeenNewsComponent,
+    EventCreateComponent,
     ResetPasswordComponent,
   ],
 
@@ -79,6 +85,11 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     RouterModule,
     BaseChartDirective,
     PaginationComponent,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatChipsModule,
+    MatButtonModule,
     NgxSliderModule,
   ],
   providers: [
@@ -87,7 +98,7 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     provideHttpClient(withInterceptorsFromDi()),
     provideCharts(withDefaultRegisterables()),
   ],
-  exports: [ConfirmDeleteDialogComponent],
+  exports: [ConfirmDeleteDialogComponent, EventAutocompleteComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppModule {}

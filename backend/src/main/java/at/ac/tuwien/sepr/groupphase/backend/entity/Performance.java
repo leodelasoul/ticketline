@@ -49,14 +49,6 @@ public class Performance {
     @Column(length = MAX_GENRE_LENGTH)
     private String genre;
 
-    @Lob
-    @Column(columnDefinition = "BLOB")
-    @EqualsAndHashCode.Exclude
-    private byte[] image;
-
-    @Column(length = MAX_GENRE_LENGTH)
-    private String mimeType;
-
     @ManyToOne
     @JoinColumn(name = "stage_id", referencedColumnName = "id", nullable = false)
     private Stage stage;

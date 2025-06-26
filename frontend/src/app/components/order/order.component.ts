@@ -210,13 +210,7 @@ export class OrderComponent implements OnInit {
     this.orderService.cancelOrder(this.selectedReservationGroup.orderNumber).subscribe({
       next: (data: Blob) => {
         this.toastr.success('Order cancelled', 'Success');
-        this.loadReservationGroups(1);
-        const url = window.URL.createObjectURL(data);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'cancellationInvoice.pdf';
-        a.click();
-        window.URL.revokeObjectURL(url);
+        this.loadReservationGroups(this.pagination.page);
       },
 
       error: error => {

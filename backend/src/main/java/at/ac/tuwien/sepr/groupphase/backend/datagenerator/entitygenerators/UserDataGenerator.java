@@ -2,15 +2,13 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for User.
@@ -47,14 +45,14 @@ public class UserDataGenerator {
             LOGGER.info("Users already exist in database - skipping test data generation");
             return;
         }
-        List<User> admins = generateAdmin();
-        LOGGER.info("Successfully loaded {} test admins", admins.size());
-        List<User> users = generateUser();
-        LOGGER.info("Successfully loaded {} test users", users.size());
+        int admins = generateAdmin();
+        LOGGER.info("Successfully loaded {} test admins", admins);
+        int users = generateUser();
+        LOGGER.info("Successfully loaded {} test users", users);
     }
 
-    private List<User> generateAdmin() {
-        List<User> admins = new ArrayList<>();
+    private int generateAdmin() {
+        int count = 0;
         try {
             LOGGER.info("generating {} admins entries", NUMBER_OF_ADMINS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ADMINS_TO_GENERATE; i++) {
@@ -69,17 +67,17 @@ public class UserDataGenerator {
                     .build();
                 LOGGER.debug("Saving admin {}", admin);
                 userRepository.save(admin);
-                admins.add(admin);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating venue", e);
         }
-        return admins;
+        return count;
     }
 
 
-    private List<User> generateUser() {
-        List<User> users = new ArrayList<>();
+    private int generateUser() {
+        int count = 0;
         try {
             LOGGER.info("generating {} users entries", NUMBER_OF_USERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_USERS_TO_GENERATE; i++) {
@@ -94,11 +92,11 @@ public class UserDataGenerator {
                     .build();
                 LOGGER.debug("Saving user {}", user);
                 userRepository.save(user);
-                users.add(user);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating venue", e);
         }
-        return users;
+        return count;
     }
 }

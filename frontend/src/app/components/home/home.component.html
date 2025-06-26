@@ -13,12 +13,10 @@
 
 <div class="container z-0" style="position: relative; top: -50px">
   <div class="d-flex justify-content-center align-items-start" style="height: 450px">
-    <!-- Chart Section -->
     <div class="chart-container me-5" style="max-width: 500px; overflow: visible">
       <canvas baseChart [data]="chartData" [type]="chartType" [options]="chartOptions"></canvas>
     </div>
 
-    <!-- Form Section -->
     <form
       class="d-flex flex-column ms-4 justify-content-center"
       (submit)="loadEvents()"
@@ -84,7 +82,7 @@
               [src]="imageUrls.get(event.id) || fallbackImages.get(toEventTypeEnum(event.type))"
               class="card-img-top"
               alt="Event-image"
-              style="height: 180px; object-fit: cover"
+              style="height: 150px; object-fit: cover"
             />
             <div class="card-body p-2">
               <h5 class="card-title">{{ event.name }}</h5>

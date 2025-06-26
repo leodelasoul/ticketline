@@ -58,4 +58,10 @@ public class VenueService implements IVenueService {
         Venue updatedVenue = venueRepository.save(venue);
         return venueMapper.venueToVenueDto(updatedVenue);
     }
+
+    @Override
+    public List<VenueDetailDto> searchVenues(String searchTerm) {
+        LOGGER.debug("Search for venues with searchterm {}", searchTerm);
+        return venueMapper.venueToVenueDto(venueRepository.search(searchTerm));
+    }
 }

@@ -97,9 +97,10 @@ public class ReservationService implements IReservationService {
                 group -> group.stream()
                     .map(Reservation::getDate)
                     .max(Comparator.naturalOrder())
-                    .orElse(null)
+                    .orElse(null),
+                Comparator.reverseOrder()
             ))
-            .map(group -> reservationMapper.toReservationGroupDto(group, seatPriceMap))
+            .map(group -> reservationMapper.toReservationGroupDto(group))
             .toList();
 
         return new PageImpl<>(reservationGroupDtos, pageable, pageOfReservationNumbers.getTotalElements());

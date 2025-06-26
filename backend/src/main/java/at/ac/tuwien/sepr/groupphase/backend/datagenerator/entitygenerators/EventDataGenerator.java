@@ -5,15 +5,13 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Event.
@@ -24,7 +22,7 @@ public class EventDataGenerator {
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 60;
     private static final String TEST_EVENT_NAME = "Event";
     private static final String TEST_EVENT_DESCRIPTION = "Event Description";
-    private static final String mimeType = "image/png"; //be careful when chanign testimage, type is hardcoded
+    private static final String mimeType = "image/jpg"; //be careful when chanign testimage, type is hardcoded
     private static final String LOREMIPSUM = """
         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
@@ -50,18 +48,18 @@ public class EventDataGenerator {
         } else {
             LOGGER.info("Loading example image");
             try {
-                image = new ClassPathResource("test-data/example.png").getContentAsByteArray();
+                image = new ClassPathResource("test-data/example.jpg").getContentAsByteArray();
             } catch (IOException e) {
-                LOGGER.error("Could not read test-data/example.png", e);
+                LOGGER.error("Could not read test-data/example.jpg", e);
             }
 
-            List<Event> events = generateEvents();
-            LOGGER.info("Successfully generated {} events", events.size());
+            int events = generateEvents();
+            LOGGER.info("Successfully generated {} events", events);
         }
     }
 
-    private List<Event> generateEvents() {
-        List<Event> events = new ArrayList<>();
+    private int generateEvents() {
+        int count = 0;
         try {
             LOGGER.info("generating {} event entries", NUMBER_OF_EVENTS_TO_GENERATE);
             int selector = EventType.values().length;
@@ -78,12 +76,12 @@ public class EventDataGenerator {
                 Event event = eventBuilder.build();
                 LOGGER.debug("Generating event {}", event);
                 eventRepository.save(event);
-                events.add(event);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating events" + e.getMessage(), e);
         }
-        return events;
+        return count;
     }
 }
 
