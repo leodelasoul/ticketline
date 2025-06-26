@@ -6,16 +6,14 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CleanupSchedulerService;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Performance.
@@ -57,13 +55,13 @@ public class PerformanceDataGenerator {
             } catch (IOException e) {
                 LOGGER.error("Could not read test-data/example.png", e);
             }
-            List<Performance> performance = generatePerformance();
-            LOGGER.info("Successfully generated {} performance", performance.size());
+            int performance = generatePerformance();
+            LOGGER.info("Successfully generated {} performance", performance);
         }
     }
 
-    private List<Performance> generatePerformance() {
-        List<Performance> performances = new ArrayList<>();
+    private int generatePerformance() {
+        int count = 0;
         try {
             LOGGER.info("generating {} performance entries", NUMBER_OF_ORDERS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ORDERS_TO_GENERATE; i++) {
@@ -81,7 +79,7 @@ public class PerformanceDataGenerator {
 
                 LOGGER.debug("saving performance {}", performance);
                 performanceRepository.save(performance);
-                performances.add(performance);
+                count++;
                 //Adds schedule for each performance - //TODO: use in performance creation
                 cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
 
@@ -89,7 +87,7 @@ public class PerformanceDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating performance", e);
         }
-        return performances;
+        return count;
     }
 }
 

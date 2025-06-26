@@ -3,13 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Venue.
@@ -38,13 +36,13 @@ public class VenueDataGenerator {
         if (venueRepository.count() > 0) {
             LOGGER.info("Venues already generated");
         } else {
-            List<Venue> venues = generateVenues();
-            LOGGER.info("Successfully generated {} venues", venues.size());
+            int venues = generateVenues();
+            LOGGER.info("Successfully generated {} venues", venues);
         }
     }
 
-    private List<Venue> generateVenues() {
-        List<Venue> venues = new ArrayList<>();
+    private int generateVenues() {
+        int count = 0;
         try {
             LOGGER.info("generating {} venues entries", NUMBER_OF_VENUES_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_VENUES_TO_GENERATE; i++) {
@@ -57,12 +55,12 @@ public class VenueDataGenerator {
                     .build();
                 LOGGER.debug("saving venue {}", venue);
                 venueRepository.save(venue);
-                venues.add(venue);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating venue", e);
         }
-        return venues;
+        return count;
     }
 }
 

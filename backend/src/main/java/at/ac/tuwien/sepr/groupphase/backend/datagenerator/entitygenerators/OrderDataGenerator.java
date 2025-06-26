@@ -4,13 +4,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Order.
@@ -36,13 +34,13 @@ public class OrderDataGenerator {
         if (orderRepository.count() > 0) {
             LOGGER.info("Orders already generated");
         } else {
-            List<Order> orders = generateOrders();
-            LOGGER.info("Successfully generated {} orders", orders.size());
+            int orders = generateOrders();
+            LOGGER.info("Successfully generated {} orders", orders);
         }
     }
 
-    private List<Order> generateOrders() {
-        List<Order> orders = new ArrayList<>();
+    private int generateOrders() {
+        int count = 0;
         try {
             long counter = 1;
             long orderCounter = 0;
@@ -60,7 +58,7 @@ public class OrderDataGenerator {
                     .build();
                 LOGGER.debug("saving order {}", order);
                 orderRepository.save(order);
-                orders.add(order);
+                count++;
                 orderCounter++;
                 if (orderCounter == 6) {
                     counter++;
@@ -70,6 +68,6 @@ public class OrderDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating order", e);
         }
-        return orders;
+        return count;
     }
 }
