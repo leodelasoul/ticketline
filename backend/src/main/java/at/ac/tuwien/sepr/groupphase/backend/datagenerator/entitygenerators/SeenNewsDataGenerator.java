@@ -5,13 +5,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.SeenNews;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for SeenNews.
@@ -38,13 +36,13 @@ public class SeenNewsDataGenerator {
         if (seenNewsRepository.count() > 0) {
             LOGGER.info("Seen news already generated");
         } else {
-            List<SeenNews> seenNews = generateSeenNews();
-            LOGGER.info("Successfully generated {} seenNews", seenNews.size());
+            int seenNews = generateSeenNews();
+            LOGGER.info("Successfully generated {} seenNews", seenNews);
         }
     }
 
-    private List<SeenNews> generateSeenNews() {
-        List<SeenNews> seenNews = new ArrayList<>();
+    private int generateSeenNews() {
+        int count = 0;
         try {
             LOGGER.info("generating {} seenNews entries", NUMBER_OF_SEEN_NEWS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_SEEN_NEWS_TO_GENERATE; i++) {
@@ -54,12 +52,12 @@ public class SeenNewsDataGenerator {
                     .build();
                 LOGGER.debug("saving seenNews {}", seenNew);
                 seenNewsRepository.save(seenNew);
-                seenNews.add(seenNew);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating seenNews", e);
         }
-        return seenNews;
+        return count;
     }
 }
 

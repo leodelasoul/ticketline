@@ -7,14 +7,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Reservation.
@@ -22,7 +20,7 @@ import java.util.List;
 @Component
 public class ReservationDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1800;
+    private static final int NUMBER_OF_RESERVATIONS_TO_GENERATE = 1200;
     private final ReservationRepository reservationRepository;
     private final SeatRepository seatRepository;
     private final PerformanceRepository performanceRepository;
@@ -45,13 +43,13 @@ public class ReservationDataGenerator {
         if (reservationRepository.count() > 0) {
             LOGGER.info("Reservations already generated");
         } else {
-            List<Reservation> reservations = generateReservations();
-            LOGGER.info("Successfully generated {} reservations", reservations.size());
+            int reservations = generateReservations();
+            LOGGER.info("Successfully generated {} reservations", reservations);
         }
     }
 
-    private List<Reservation> generateReservations() {
-        List<Reservation> reservations = new ArrayList<>();
+    private int generateReservations() {
+        int count = 0;
         int multiplier = 1;
         try {
             LOGGER.info("generating {} reservation entries", NUMBER_OF_RESERVATIONS_TO_GENERATE);
@@ -60,7 +58,7 @@ public class ReservationDataGenerator {
             int counter = 1;
             for (int i = 0; i < performanceRepository.count(); i++) {
                 for (int j = 0; j < selector * multiplier; j++) {
-                    for (int k = 0; k < 3; k++) {
+                    for (int k = 0; k < 2; k++) {
                         Reservation.ReservationBuilder reservationBuild = Reservation.builder()
                             .number((long) counter)
                             .status(ReservationStatus.values()[(j / multiplier)])
@@ -72,17 +70,17 @@ public class ReservationDataGenerator {
                         } else {
                             reservationBuild.order(orderRepository.findOrderById((long) counterOrder));
                         }
-                        if (i % 57 < 30) {
-                            reservationBuild.seat(seatRepository.getReferenceById(((100L * (i % 57) + j * 3L) + k) + 1L));
-                        } else if (i % 57 < 45) {
-                            reservationBuild.seat(seatRepository.getReferenceById((3000 + ((i % 57) - 30) * 200L + j * 3L + k)));
+                        if (i % 30 < 10) {
+                            reservationBuild.seat(seatRepository.getReferenceById(((50L * (i % 30) + j * 3L) + k) + 1L));
+                        } else if (i % 30 < 20) {
+                            reservationBuild.seat(seatRepository.getReferenceById((500 + ((i % 30) - 10) * 100L + j * 3L + k)));
                         } else {
-                            reservationBuild.seat(seatRepository.getReferenceById((6000 + ((i % 57) - 45) * 400L + j * 3L + k)));
+                            reservationBuild.seat(seatRepository.getReferenceById((1500 + ((i % 30) - 20) * 150L + j * 3L + k)));
                         }
                         Reservation reservation = reservationBuild.build();
                         LOGGER.debug("saving reservation {}", reservation);
                         reservationRepository.save(reservation);
-                        reservations.add(reservation);
+                        count++;
                     }
                     if ((ReservationStatus.values()[j / multiplier] == ReservationStatus.CANCELLED) || (ReservationStatus.values()[j / multiplier] == ReservationStatus.BOUGHT)) {
                         counterOrder++;
@@ -94,7 +92,7 @@ public class ReservationDataGenerator {
         } catch (Exception e) {
             LOGGER.error("error generating reservations", e);
         }
-        return reservations;
+        return count;
     }
 }
 

@@ -2,13 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Artist.
@@ -34,14 +32,14 @@ public class ArtistDataGenerator {
         if (artistRepository.count() > 0) {
             LOGGER.info("Artists already generated");
         } else {
-            List<Artist> artists = generateArtists();
-            List<Artist> bands = generateBands();
-            LOGGER.info("Successfully generated {} artists and {} bands", artists.size(), bands.size());
+            int artists = generateArtists();
+            int bands = generateBands();
+            LOGGER.info("Successfully generated {} artists and {} bands", artists, bands);
         }
     }
 
-    private List<Artist> generateArtists() {
-        List<Artist> artists = new ArrayList<>();
+    private int generateArtists() {
+        int count = 0;
         try {
             LOGGER.info("generating {} artists entries", NUMBER_OF_ARTISTS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_ARTISTS_TO_GENERATE; i++) {
@@ -50,17 +48,16 @@ public class ArtistDataGenerator {
                     .build();
                 LOGGER.debug("saving artist {}", artist);
                 artistRepository.save(artist);
-                artists.add(artist);
-
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating artists", e);
         }
-        return artists;
+        return count;
     }
 
-    private List<Artist> generateBands() {
-        List<Artist> bands = new ArrayList<>();
+    private int generateBands() {
+        int count = 0;
         try {
             LOGGER.info("generating {} bands entries", NUMBER_OF_BANDS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_BANDS_TO_GENERATE; i++) {
@@ -69,12 +66,12 @@ public class ArtistDataGenerator {
                     .build();
                 LOGGER.debug("saving band {}", artist);
                 artistRepository.save(artist);
-                bands.add(artist);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating bands", e);
         }
-        return bands;
+        return count;
     }
 
 }

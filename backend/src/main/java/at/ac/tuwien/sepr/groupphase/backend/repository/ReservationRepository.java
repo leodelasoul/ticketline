@@ -292,4 +292,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     void deleteByNumberAndStatus(Long number, ReservationStatus status);
 
     void deleteByStatusAndPerformance(ReservationStatus status, Performance performance);
+
+    List<Reservation> findReservationsByUserAndNumber(User user, Long number);
 }

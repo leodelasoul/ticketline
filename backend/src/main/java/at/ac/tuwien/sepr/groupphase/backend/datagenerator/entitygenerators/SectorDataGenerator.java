@@ -2,13 +2,11 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Class for data generation for Sector.
@@ -16,7 +14,7 @@ import java.util.List;
 @Component
 public class SectorDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_SECTORS_TO_GENERATE = 10;
+    private static final int NUMBER_OF_SECTORS_TO_GENERATE = 4;
     private static final String TEST_SECTOR_NAME = "Sector";
     private final SectorRepository sectorRepository;
 
@@ -33,13 +31,13 @@ public class SectorDataGenerator {
         if (sectorRepository.count() > 0) {
             LOGGER.info("Sectors already generated");
         } else {
-            List<Sector> sectors = generateSectors();
-            LOGGER.info("Successfully generated {} sectors", sectors.size());
+            int sectors = generateSectors();
+            LOGGER.info("Successfully generated {} sectors", sectors);
         }
     }
 
-    private List<Sector> generateSectors() {
-        List<Sector> sectors = new ArrayList<>();
+    private int generateSectors() {
+        int count = 0;
         try {
             LOGGER.info("generating {} sector entries", NUMBER_OF_SECTORS_TO_GENERATE);
             for (int i = 0; i < NUMBER_OF_SECTORS_TO_GENERATE; i++) {
@@ -48,11 +46,11 @@ public class SectorDataGenerator {
                     .build();
                 LOGGER.debug("saving sector {}", sector);
                 sectorRepository.save(sector);
-                sectors.add(sector);
+                count++;
             }
         } catch (Exception e) {
             LOGGER.error("error generating sector", e);
         }
-        return sectors;
+        return count;
     }
 }

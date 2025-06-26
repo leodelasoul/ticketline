@@ -13,6 +13,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.OrderRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.CheckoutService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.InvoiceService;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +43,8 @@ class CheckoutServiceTest {
   private OrderRepository orderRepository;
   @Mock
   private InvoiceService invoiceService;
+  @Mock
+  private IEmailService emailService;
 
   @InjectMocks
   private CheckoutService checkoutService;
@@ -132,6 +135,7 @@ class CheckoutServiceTest {
     when(checkoutMapper.toOrder(checkoutDto)).thenReturn(unmappedOrder);
     when(orderRepository.save(unmappedOrder)).thenReturn(savedOrder);
 
+
     Long result = checkoutService.buyReservedTickets(checkoutDto, email);
 
     assertEquals(1000L, result, "Should return the saved order's ID");
@@ -140,6 +144,7 @@ class CheckoutServiceTest {
     verify(invoiceService, times(1)).createInvoice(1000L);
     verify(reservationRepository, times(1))
       .updateReservationToBought(ReservationStatus.BOUGHT, 1000L, 42L, email);
+    verify(emailService, times(1)).sendOrderConfirmationEmail(savedOrder);
   }
 
   @Test
@@ -164,6 +169,7 @@ class CheckoutServiceTest {
     verify(checkoutMapper).toOrder(checkoutDto);
     verify(orderRepository).save(unmappedOrder);
     verify(invoiceService).createInvoice(2000L);
+    verify(emailService, times(1)).sendOrderConfirmationEmail(savedOrder);
 
     verify(reservationRepository).updateSingleReservationToBought(
       ReservationStatus.BOUGHT,

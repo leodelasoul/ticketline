@@ -50,10 +50,10 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   private SeatRepository seatRepository;
 
   private static final String TEST_EMAIL = "AdminLastname0@test.com";
-  private static final Long TEST_RES_NUMBER = 118L;
-  private static final Long TEST_RES_NUMBER2 = 119L;
-  private static final Long TEST_PERF_ID = 40L;
-  private static final Long TEST_SEAT_ID = 4801L;
+  private static final Long TEST_RES_NUMBER = 1L;
+  private static final Long TEST_RES_NUMBER2 = 4L;
+  private static final Long TEST_PERF_ID = 1L;
+  private static final Long TEST_SEAT_ID = 1L;
   private static final String OTHER_EMAIL = "other.user@test.com";
   private static final Long OTHER_RES_NUMBER = 999L;
 
@@ -82,11 +82,11 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   void getPriceForSeats_returnsCorrectPrices() throws Exception {
     String jsonBody = """
       {
-        "performanceId": 40,
+        "performanceId": 1,
         "seats": [
           {
-            "seatId": 4801,
-            "sectorName": "Sector 0"
+            "seatId": 28,
+            "sectorName": "Sector 1"
           }
         ]
       }
@@ -97,7 +97,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
         .content(jsonBody))
       .andExpect(status().isOk())
       .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-      .andExpect(jsonPath("$.4801").value(org.hamcrest.Matchers.greaterThan(0.0)));
+      .andExpect(jsonPath("$.28").value(org.hamcrest.Matchers.greaterThan(0.0)));
   }
 
   @Test
@@ -116,11 +116,11 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "phoneNumber": "042754040000",
          "address": "Street 1",
          "reservationInfo": {
-           "reservationNumber": 118,
-           "performanceId": 40,
+           "reservationNumber": 1,
+           "performanceId": 1,
            "seats": [
              {
-               "seatId": 4801,
+               "seatId": 1,
                "columnNumber": 1,
                "rowNumber": 1,
                "seatType": "STANDING",
@@ -147,7 +147,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
     assertTrue(orderOpt.isPresent(), "Order has to be in the DB");
 
     List<Long> reservationNumbers = new ArrayList<>();
-    reservationNumbers.add(118L);
+    reservationNumbers.add(1L);
     List<?> reservations = reservationRepository.findAllByUserEmailAndReservationNumber("AdminLastname0@test.com", reservationNumbers);
 
     assertFalse(reservations.isEmpty(), "Reservations have to be in the DB");
@@ -174,7 +174,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   @Test
   @WithMockUser(roles = {"USER"}, username = "AdminLastname13@test.com")
   void createCheckoutFromReservation_savesOrderAndUpdatesReservationStatusToBought() throws Exception {
-    insertPickupReservation(TEST_RES_NUMBER2, "AdminLastname13@test.com", TEST_PERF_ID, TEST_SEAT_ID);
+    insertPickupReservation(TEST_RES_NUMBER2, "AdminLastname13@test.com", 2L, 51L);
 
     String jsonBody = """
       {
@@ -187,11 +187,11 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "phoneNumber": "042754040000",
          "address": "Street 1",
          "reservationInfo": {
-           "reservationNumber": 119,
-           "performanceId": 40,
+           "reservationNumber": 4,
+           "performanceId": 2,
            "seats": [
              {
-               "seatId": 4801,
+               "seatId": 51,
                "columnNumber": 1,
                "rowNumber": 1,
                "seatType": "STANDING",
@@ -200,7 +200,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
            ]
          }
        }
-            """;
+      """;
 
     String response = mockMvc.perform(post("/api/v1/checkout/createCheckout")
         .contentType(MediaType.APPLICATION_JSON)
@@ -226,7 +226,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
 
     List<Reservation> updated = reservationRepository.findReservationsByOrderId(orderId);
     assertFalse(updated.isEmpty());
-    assertEquals(4, updated.size()); //because already 3 exisits in the test data
+    assertEquals(1, updated.size()); //because already 3 exisits in the test data
     Reservation r = updated.getFirst();
     assertEquals(ReservationStatus.BOUGHT, r.getStatus());
     assertEquals(orderId, r.getOrder().getId());
@@ -237,10 +237,10 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   @WithMockUser(roles = {"USER"}, username = TEST_EMAIL)
   void createCheckoutSingleTicket_updatesOnlySelectedReservation_othersRemainPickup() throws Exception {
     insertPickupReservation(TEST_RES_NUMBER, TEST_EMAIL, TEST_PERF_ID, TEST_SEAT_ID);
-    Long otherSeat = 4802L;
+    Long otherSeat = 3L;
     insertPickupReservation(TEST_RES_NUMBER, TEST_EMAIL, TEST_PERF_ID, otherSeat);
 
-    String jsonBody = String.format("""
+    String jsonBody = """
       {
          "firstName": "Solo",
          "lastName": "Buyer",
@@ -251,13 +251,13 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "phoneNumber": "0666123456",
          "address": "One Street",
          "reservationInfo": {
-           "reservationNumber": 118,
-           "performanceId": 40,
+           "reservationNumber": 1,
+           "performanceId": 1,
            "seats": []
          },
-         "singleSeatId": 4801
+         "singleSeatId": 3
        }
-    """, TEST_EMAIL, TEST_RES_NUMBER, TEST_PERF_ID, TEST_PERF_ID, TEST_SEAT_ID);
+    """;
     String response = mockMvc.perform(post("/api/v1/checkout/createCheckoutSingleTicket")
         .contentType(MediaType.APPLICATION_JSON)
         .content(jsonBody))
@@ -282,7 +282,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   void createCheckoutSingleTicket_withValidSeat_returnsOrderId() throws Exception {
     insertPickupReservation(TEST_RES_NUMBER, TEST_EMAIL, TEST_PERF_ID, TEST_SEAT_ID);
 
-    String jsonBody = String.format("""
+    String jsonBody = """
       {
          "firstName": "Tester",
          "lastName": "One",
@@ -293,13 +293,13 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "phoneNumber": "0000000000000000",
          "address": "Test St 1",
          "reservationInfo": {
-           "reservationNumber": 118,
-           "performanceId": 40,
+           "reservationNumber": 1,
+           "performanceId": 1,
            "seats": []
          },
-         "singleSeatId": 4801
+         "singleSeatId": 1
        }
-            """, TEST_EMAIL, TEST_RES_NUMBER, TEST_PERF_ID, TEST_PERF_ID, TEST_SEAT_ID);
+      """;
 
     mockMvc.perform(post("/api/v1/checkout/createCheckoutSingleTicket")
         .contentType(MediaType.APPLICATION_JSON)
@@ -311,7 +311,7 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
   @Test
   @WithMockUser(roles = {"USER"}, username = TEST_EMAIL)
   void createCheckoutSingleTicket_whenSeatNotOwned_returnsForbidden() throws Exception {
-    String jsonBody = String.format("""
+    String jsonBody = """
       {
          "firstName": "FirstName",
          "lastName": "LastName",
@@ -323,12 +323,12 @@ public class CheckoutEndpointTest extends BaseIntegrationTest {
          "address": "No St",
          "reservationInfo": {
            "reservationNumber": 999,
-           "performanceId": 40,
+           "performanceId": 1,
            "seats": []
          },
-         "singleSeatId": 4801
+         "singleSeatId": 1
        }
-            """, OTHER_EMAIL, OTHER_RES_NUMBER, TEST_PERF_ID, TEST_PERF_ID, TEST_SEAT_ID);
+      """;
 
     mockMvc.perform(post("/api/v1/checkout/createCheckoutSingleTicket")
         .contentType(MediaType.APPLICATION_JSON)
