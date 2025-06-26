@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
@@ -10,6 +11,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Objects;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import org.springframework.stereotype.Component;
 
 @Component
 public class EventMapper {
@@ -142,4 +148,15 @@ public class EventMapper {
             .venueName(event.getVenue().getName())
             .build();
     }
+
+    public Event toEventEntity(EventCreateDto dto, Venue venue) {
+        //TODO change EventTYPE
+        return Event.builder()
+            .name(dto.getTitle())
+            .description(dto.getDescription())
+            .type(EventType.THEATER)
+            .venue(venue)
+            .build();
+    }
+
 }

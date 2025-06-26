@@ -14,12 +14,13 @@ export class SectorWithSeatsStatus {
   seats: SeatWithPerformanceAndStatus[];
 }
 
-export class SeatWithPerformanceAndStatus {
+export interface SeatWithPerformanceAndStatus {
   id: number;
   row: number;
   number: number;
   type: SeatType;
-  reservationStatus: ReservationStatus;
+  reservationStatus: ReservationStatus | null;
   performanceId: number;
   userId?: number;
+  ghostSeatAmount?: number;
 }

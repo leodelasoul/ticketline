@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
@@ -8,24 +9,34 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidMonth;
 import jakarta.validation.Valid;
+
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -58,20 +69,6 @@ public class EventEndpoint {
             .contentType(mediaType)
             .body(imageDto.getImage());
     }
-    /*
-    //TODO: Make this code active, or remove it
-    /**
-     * get a page of eventListDto for upcoming events.
-     *
-     * @param pageable send by the frontend to ask for a specfic page of all found events
-     * @return page with listDto of found events
-     */
-    //@PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    //@GetMapping()
-    //public Page<EventListDto> getUpcomingEventsPage(@PageableDefault(size = 20) Pageable pageable) {
-    //    LOG.info("GET /event – returning page {} of upcaming events", pageable.getPageNumber());
-    //    return eventService.getUpcomingEventsPage(pageable);
-    //}
 
 
     /**
@@ -124,13 +121,27 @@ public class EventEndpoint {
         return ResponseEntity.ok(event);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<EventDetailDto> createEvent(
+        @RequestPart(value = "image", required = false) MultipartFile image,
+        @RequestPart(value = "event", required = true) @Valid EventCreateDto dto) throws ConflictException {
+        LOG.info("POST /api/v1/event Create Event");
+        LOG.debug("create event dto : {}", dto);
+
+        EventDetailDto createdEvent = eventService.createEvent(dto, image);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdEvent);
+    }
+
+
     /**
      * Gets events based on given search criteria.
      *
      * @param searchTerm the keyword(s) that are searched through the events
      * @param priceLower lower bound for the price range
      * @param priceUpper upper bound for the price range
-     * @param pageable the pagination and sorting configuration.
+     * @param pageable   the pagination and sorting configuration.
      * @return an ordered list of filtered events
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")

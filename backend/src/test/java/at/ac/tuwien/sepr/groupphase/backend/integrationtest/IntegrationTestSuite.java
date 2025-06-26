@@ -7,7 +7,6 @@ import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.InvoiceEndp
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.LoginEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.NewsEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.OrderEndpointTest;
-import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.PerformanceEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.ReservationEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.StageEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.TicketEndpointTest;
@@ -23,7 +22,6 @@ import org.junit.platform.suite.api.Suite;
     LoginEndpointTest.class,
     UserEndpointTest.class,
     EventEndpointTest.class,
-    PerformanceEndpointTest.class,
     NewsEndpointTest.class,
     VenueEndpointTest.class,
     StageEndpointTest.class,

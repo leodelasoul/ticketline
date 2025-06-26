@@ -16,7 +16,7 @@ import static java.lang.annotation.ElementType.FIELD;
 @Target({FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ExistSectorId {
-    String message() default "Assigned Order needs to exist";
+    String message() default "Assigned Sector needs to exist";
 
     Class<?>[] groups() default {};
 

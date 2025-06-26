@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Venue } from '../dtos/venue';
 import { Stage } from '../dtos/stage';
@@ -60,5 +60,10 @@ export class VenueService {
    */
   updateVenue(venue: Venue): Observable<Venue> {
     return this.httpClient.put<Venue>(`${this.venueBaseUri}/${venue.id}`, venue);
+  }
+
+  search(searchTerm: string): Observable<Venue[]> {
+    const params = new HttpParams().set('searchTerm', searchTerm);
+    return this.httpClient.get<Venue[]>(`${this.venueBaseUri}/search`, { params });
   }
 }

@@ -2,14 +2,20 @@ package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import org.springframework.stereotype.Component;
 
 /**
  * Mapper for converting between Performance entities and DTOs.
@@ -17,21 +23,6 @@ import java.util.stream.Collectors;
 @Component
 public class PerformanceMapper {
 
-    /**
-     * Converts a Performance entity to an ImageDto.
-     *
-     * @param performance the performance entity to convert
-     * @return the image data transfer object
-     */
-    public ImageDto toImageDto(Performance performance) {
-        if (performance == null) {
-            return null;
-        }
-        return ImageDto.builder()
-            .image(performance.getImage())
-            .mimeType(performance.getMimeType())
-            .build();
-    }
 
     /**
      * Converts a Performance entity to a PerformanceMinimalDto.
@@ -86,6 +77,18 @@ public class PerformanceMapper {
             .eventId(performance.getEvent().getId())
             .artist(artistDto)
             .prices(priceDtos)
+            .build();
+    }
+
+    public Performance toPerformanceEntity(PerformanceCreateDto dto, Artist artist, Stage stage, Event event) {
+
+        return Performance.builder()
+            .startTime(dto.getStartTime())
+            .duration(dto.getDuration())
+            .genre(dto.getGenre())
+            .artist(artist)
+            .stage(stage)
+            .event(event)
             .build();
     }
 }

@@ -1,7 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 import java.util.List;
 
@@ -35,4 +40,20 @@ public interface VenueRepository extends JpaRepository<Venue, Long> {
     @Override
     @NonNull
     <S extends Venue> S save(@NonNull S venue);
+
+
+    /**
+     * returns list of filtered venues.
+     *
+     * @param searchTerm to search the venues name, city, street, country and zipcode with.
+     * @return list of found venues
+     */
+    @Query("""
+        SELECT v FROM Venue v WHERE (:searchTerm IS NULL OR LOWER(v.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+                                LOWER(v.street) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+                                LOWER(v.city) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+                                LOWER(v.country) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR
+                                LOWER(v.zipCode) LIKE LOWER(CONCAT('%', :searchTerm, '%')))
+        """)
+    List<Venue> search(@Param("searchTerm") String searchTerm);
 }

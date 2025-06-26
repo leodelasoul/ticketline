@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { StageWithSectorsAndSeats, Stage } from '../dtos/stage';
 import { Globals } from '../global/globals';
 import { StageWithSectorsAndSeatsStatus } from '../dtos/stage-with-seats-status';
+import { Sector } from '../dtos/sector';
 
 @Injectable({
   providedIn: 'root',
@@ -36,5 +37,15 @@ export class StageService {
     return this.httpClient.get<StageWithSectorsAndSeatsStatus>(
       `${this.stageBaseUri}/with-seats-status?performanceId=${performanceId}`
     );
+  }
+
+  /**
+   * Get all sectors of a stage
+   *
+   * @param id the ID of the stage to fetch the sectors from
+   * @returns Observable with sectors of given stage
+   */
+  getSectorsOfStageId(id: number): Observable<Sector[]> {
+    return this.httpClient.get<Sector[]>(`${this.stageBaseUri}/${id}/sectors`);
   }
 }

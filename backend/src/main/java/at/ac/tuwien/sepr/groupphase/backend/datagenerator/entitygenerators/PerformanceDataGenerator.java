@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
@@ -9,6 +10,7 @@ import at.ac.tuwien.sepr.groupphase.backend.service.impl.CleanupSchedulerService
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,13 +26,11 @@ public class PerformanceDataGenerator {
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusMinutes(35);
-    private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
     private final PerformanceRepository performanceRepository;
     private final StageRepository stageRepository;
     private final EventRepository eventRepository;
     private final ArtistRepository artistRepository;
     private final CleanupSchedulerService cleanupSchedulerService;
-    private byte[] image;
 
 
     @Autowired
@@ -48,13 +48,8 @@ public class PerformanceDataGenerator {
     public void generateData() {
         if (performanceRepository.count() > 0) {
             LOGGER.info("Performance already generated");
+            generateSchedulers();
         } else {
-            LOGGER.info("Loading example image");
-            try {
-                image = new ClassPathResource("test-data/example.png").getContentAsByteArray();
-            } catch (IOException e) {
-                LOGGER.error("Could not read test-data/example.png", e);
-            }
             int performance = generatePerformance();
             LOGGER.info("Successfully generated {} performance", performance);
         }
@@ -72,9 +67,7 @@ public class PerformanceDataGenerator {
                     .event(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
                     .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
                     .stage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1));
-                if (i % 10 == 0) {
-                    performanceBuilder.image(image).mimeType(mimeType);
-                }
+
                 Performance performance = performanceBuilder.build();
 
                 LOGGER.debug("saving performance {}", performance);
@@ -82,12 +75,18 @@ public class PerformanceDataGenerator {
                 count++;
                 //Adds schedule for each performance - //TODO: use in performance creation
                 cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
-
             }
         } catch (Exception e) {
             LOGGER.error("error generating performance", e);
         }
         return count;
+    }
+
+    private void generateSchedulers() {
+        List<Performance> performances = performanceRepository.findAll();
+        for (Performance performance : performances) {
+            cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+        }
     }
 }
 

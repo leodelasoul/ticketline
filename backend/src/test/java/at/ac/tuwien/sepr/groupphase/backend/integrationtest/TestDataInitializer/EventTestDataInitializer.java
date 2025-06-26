@@ -192,8 +192,6 @@ public class EventTestDataInitializer {
             .startTime(LocalDateTime.now().plusDays(2))
             .duration(80)
             .genre("rock")
-            .image(image1)
-            .mimeType("image/jpeg")
             .stage(stage1)
             .event(event1)
             .artist(artist1)

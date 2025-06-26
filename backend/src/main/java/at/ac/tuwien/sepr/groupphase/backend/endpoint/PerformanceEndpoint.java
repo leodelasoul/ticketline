@@ -25,17 +25,5 @@ public class PerformanceEndpoint {
         this.performanceService = performanceService;
     }
 
-    @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
-    @GetMapping("/{id}/image")
-    public ResponseEntity<byte[]> getPerformanceImage(@PathVariable("id") Long id) {
-        LOG.info("GET api/v1/performance/{}/image", id);
-
-        ImageDto imageDto = performanceService.getImageById(id);
-        MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
-
-        return ResponseEntity.ok()
-            .contentType(mediaType)
-            .body(imageDto.getImage());
-    }
 
 }

@@ -1,7 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
+import java.util.List;
+
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 /**
@@ -30,5 +35,17 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
      * @return the saved artist entity
      */
     Artist save(Artist artist);
+
+
+    /**
+     * returns a list of filtered artist.
+     *
+     * @param searchTerm to search in the name of artists
+     * @return list of matching artists
+     */
+    @Query("""
+        SELECT a FROM Artist a WHERE (:searchTerm IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')))
+        """)
+    List<Artist> search(@Param("searchTerm") String searchTerm);
 
 }
