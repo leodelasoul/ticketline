@@ -308,6 +308,16 @@
                               <strong>Artist:</strong>
                               {{ performance.artist.name }}
                             </p>
+                            <button
+                              class="btn btn-success btn-lg w-100 py-3 mt-2 shadow-lg"
+                              style="font-size: 1.5rem; transform: scale(1.05); transition: all 0.2s"
+                              [routerLink]="['/performance', performance.id, 'stage']"
+                              onmouseover="this.style.transform='scale(1.1)'"
+                              onmouseout="this.style.transform='scale(1.05)'"
+                            >
+                              <i class="bi bi-ticket-perforated-fill me-2"></i>
+                              BOOK TICKETS NOW!
+                            </button>
                           </div>
                           <div class="col-md-6">
                             <p class="mb-2"><strong>Prices:</strong></p>

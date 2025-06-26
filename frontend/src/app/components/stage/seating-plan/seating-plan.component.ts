@@ -27,7 +27,6 @@ export class SeatingPlanComponent implements OnInit {
   SeatType = SeatType;
   ReservationStatus = ReservationStatus;
 
-  // Add properties for seat selection
   selectedSeats: SeatWithPerformanceAndStatus[] = [];
   performanceId: number | null = null;
   currentUser: User;
@@ -82,31 +81,130 @@ export class SeatingPlanComponent implements OnInit {
         continue;
       }
 
-      // Find max row and column numbers
+      const seatsByRow = new Map<number, SeatWithPerformanceAndStatus[]>();
+
+      // Find max row number
       let maxRow = 0;
-      let maxCol = 0;
+
       for (const seat of sector.seats) {
         maxRow = Math.max(maxRow, seat.row);
-        maxCol = Math.max(maxCol, seat.number);
+
+        if (!seatsByRow.has(seat.row)) {
+          seatsByRow.set(seat.row, []);
+        }
+        seatsByRow.get(seat.row)?.push(seat);
       }
 
-      // Create empty grid
+      // Sort seats in a row by seat number
+      seatsByRow.forEach((seats, row) => {
+        seats.sort((a, b) => a.number - b.number);
+      });
+
+      // Find the maximum number of seats in row
+      let maxSeatsInRow = 0;
+      seatsByRow.forEach(seats => {
+        const seatsByPosition = new Map<number, SeatWithPerformanceAndStatus[]>();
+
+        for (const seat of seats) {
+          if (!seatsByPosition.has(seat.number)) {
+            seatsByPosition.set(seat.number, []);
+          }
+          seatsByPosition.get(seat.number)?.push(seat);
+        }
+
+        // Calculate space needed for this row
+        let totalSpaceNeeded = 0;
+
+        seatsByPosition.forEach((positionSeats, positionNumber) => {
+          // Count normal seats and ghost seats
+          const regularSeats = positionSeats.filter(seat => seat.type !== SeatType.GHOST);
+          const ghostSeats = positionSeats.filter(seat => seat.type === SeatType.GHOST);
+
+          // space for regular seats
+          if (regularSeats.length > 0) totalSpaceNeeded++;
+
+          // space for each ghost seat
+          totalSpaceNeeded += ghostSeats.length;
+        });
+
+        maxSeatsInRow = Math.max(maxSeatsInRow, totalSpaceNeeded);
+      });
+
+      // Initial empty grid
       const grid: (SeatWithPerformanceAndStatus | null)[][] = [];
       for (let i = 0; i <= maxRow; i++) {
         grid[i] = [];
-        for (let j = 0; j <= maxCol; j++) {
+        for (let j = 0; j < maxSeatsInRow; j++) {
           grid[i][j] = null;
         }
       }
 
-      // Fill grid with seats
-      for (const seat of sector.seats) {
-        grid[seat.row][seat.number] = seat;
-      }
+      // Fill the grid by by filling rows with seats
+      seatsByRow.forEach((seats, rowIndex) => {
+        const seatsByPosition = new Map<number, SeatWithPerformanceAndStatus[]>();
+
+        for (const seat of seats) {
+          if (!seatsByPosition.has(seat.number)) {
+            seatsByPosition.set(seat.number, []);
+          }
+          seatsByPosition.get(seat.number)?.push(seat);
+        }
+
+        // Calc each position and create array of seats
+        const processedSeats: (SeatWithPerformanceAndStatus | null)[] = [];
+
+        // Get position keys and sort them numerically
+        const positionKeys = Array.from(seatsByPosition.keys()).sort((a, b) => a - b);
+
+        for (const posKey of positionKeys) {
+          const positionSeats = seatsByPosition.get(posKey) || [];
+
+          // Separate regular seats and ghost seats
+          const regularSeats = positionSeats.filter(seat => seat.type !== SeatType.GHOST);
+          const ghostSeats = positionSeats.filter(seat => seat.type === SeatType.GHOST);
+
+          if (regularSeats.length > 0) {
+            const mainSeat = regularSeats[0];
+
+            // Add the regular seat
+            processedSeats.push(mainSeat);
+
+            // Add ghost seats right after the regular seat with the same number
+            const matchingGhostSeats = ghostSeats.filter(ghostSeat => ghostSeat.number === mainSeat.number);
+            processedSeats.push(...matchingGhostSeats);
+
+            // Add ghost seats to their correct positions
+            const remainingGhostSeats = ghostSeats.filter(ghostSeat => ghostSeat.number !== mainSeat.number);
+            remainingGhostSeats.forEach(ghostSeat => {
+              const insertIndex = ghostSeat.number - 1;
+              if (insertIndex >= 0 && insertIndex < processedSeats.length) {
+                processedSeats.splice(insertIndex, 0, ghostSeat);
+              } else {
+                processedSeats.push(ghostSeat);
+              }
+            });
+          } else if (ghostSeats.length > 0) {
+            // If only ghost seats at this position, add them to their correct positions
+            ghostSeats.forEach(ghostSeat => {
+              const insertIndex = ghostSeat.number - 1;
+              if (insertIndex >= 0 && insertIndex < processedSeats.length) {
+                processedSeats.splice(insertIndex, 0, ghostSeat);
+              } else {
+                processedSeats.push(ghostSeat);
+              }
+            });
+          }
+        }
+
+        // Place seats in the grid sequential
+        for (let colIndex = 0; colIndex < processedSeats.length; colIndex++) {
+          grid[rowIndex][colIndex] = processedSeats[colIndex];
+        }
+      });
 
       this.sectorGrids.set(sector.id, {
         rows: maxRow + 1,
-        cols: maxCol + 1,
+        cols: maxSeatsInRow,
         grid,
       });
     }
@@ -125,7 +223,7 @@ export class SeatingPlanComponent implements OnInit {
       entries.push({ key, value });
     });
 
-    // Sort entries by sector ID to ensure consistent display order
+    // Sort entries by sector ID, ensures consistent display order
     return entries.sort((a, b) => a.key - b.key);
   }
 
@@ -140,8 +238,8 @@ export class SeatingPlanComponent implements OnInit {
       'seat-with-tooltip': true,
       seating: seat.type === SeatType.SEATING,
       standing: seat.type === SeatType.STANDING,
+      ghost: seat.type === SeatType.GHOST,
       selected: this.isSeatSelected(seat),
-      available: !isUnavailable,
       unavailable: isUnavailable,
     };
   }
@@ -186,24 +284,24 @@ export class SeatingPlanComponent implements OnInit {
     let maxCols = 0;
 
     this.sectorGrids.forEach(sectorGrid => {
-      maxCols = Math.max(maxCols, sectorGrid.cols - 1);
+      maxCols = Math.max(maxCols, sectorGrid.cols);
     });
 
     // Calculate width based on the number of columns, seat width, and margins
-    // 40px seat width + 4px margin (2px on each side) + 30px for row number
-    const calculatedWidth = maxCols > 0 ? maxCols * 44 + 30 : 300;
+    // 32px seat width + 20px for row number + 30 for padding
+    const calculatedWidth = maxCols > 0 ? maxCols * 32 + 20 + 30 : 300;
 
-    // Add some padding to ensure there's enough space
+    // Padding
     return calculatedWidth + 30;
   }
 
   shouldRenderSeatContainer(row: (SeatWithPerformanceAndStatus | null)[], colIndex: number): boolean {
-    // If this column has a seat, render it
+    // If column has a seat, render it
     if (row[colIndex] !== null) {
       return true;
     }
 
-    // If this is column 0 and there's no seat, check if there are any seats in higher columns
+    // If this is column 0 and no seat, check if there are any seats in higher columns
     if (colIndex === 0) {
       return row.some((seat, idx) => idx > 0 && seat !== null);
     }
@@ -212,47 +310,166 @@ export class SeatingPlanComponent implements OnInit {
     const hasSeatBefore = row.some((seat, idx) => idx < colIndex && seat !== null);
     const hasSeatAfter = row.some((seat, idx) => idx > colIndex && seat !== null);
 
-    // Only render empty spaces between actual seats
+    // Only render empty spaces between seats
     return hasSeatBefore && hasSeatAfter;
   }
 
-  getCompactRow(row: (SeatWithPerformanceAndStatus | null)[]): (SeatWithPerformanceAndStatus | null)[] {
-    // Find the first non-null seat in the row
-    const firstSeatIndex = row.findIndex(seat => seat !== null);
-
-    // If there are no seats in the row, return an empty array
-    if (firstSeatIndex === -1) {
+  getCompactRow(row: (SeatWithPerformanceAndStatus | null)[]): (SeatWithPerformanceAndStatus | null | 'ghost')[] {
+    if (!row || row.length === 0) {
       return [];
     }
 
-    // Find the last non-null seat in the row
-    const lastSeatIndex = row.lastIndexOf(row.filter(seat => seat !== null).pop());
+    const result: (SeatWithPerformanceAndStatus | null | 'ghost')[] = [];
 
-    // Return only the portion of the row from the first seat to the last seat
-    return row.slice(firstSeatIndex, lastSeatIndex + 1);
+    // Ghost seats with number 0 at the start of a row
+    let startIndex = 0;
+    for (let i = 0; i < row.length; i++) {
+      const seat = row[i];
+      if (seat && seat.type === SeatType.GHOST && seat.number === 0) {
+        // Add ghost markers for seats with number 0
+        result.push('ghost');
+      } else {
+        startIndex = i;
+        break;
+      }
+    }
+
+    // Find the first non-null seat index
+    let firstSeatIndex = startIndex;
+    while (firstSeatIndex < row.length && row[firstSeatIndex] === null) {
+      firstSeatIndex++;
+    }
+
+    // If the row is all nulls after handling ghosts, return current state
+    if (firstSeatIndex === row.length) {
+      return result;
+    }
+
+    // Find the last non-null seat index
+    let lastSeatIndex = row.length - 1;
+    while (lastSeatIndex >= 0 && row[lastSeatIndex] === null) {
+      lastSeatIndex--;
+    }
+
+    // Process the part of row that contains seats
+    for (let i = firstSeatIndex; i <= lastSeatIndex; i++) {
+      const seat = row[i];
+
+      if (seat) {
+        // Add regular seat
+        result.push(seat);
+
+        // If this seat has ghost seats, add the number of ghost markers after it
+        if (seat.ghostSeatAmount && typeof seat.ghostSeatAmount === 'number') {
+          for (let j = 0; j < seat.ghostSeatAmount; j++) {
+            result.push('ghost');
+          }
+        }
+      } else {
+        // Empty spaces between seats
+        result.push(null);
+      }
+    }
+
+    return result;
   }
 
   toggleSeatSelection(seat: SeatWithPerformanceAndStatus): void {
     if (!seat) return;
 
-    // Don't allow selection of seats that are unavailable
-    if (seat.reservationStatus !== null && seat.reservationStatus !== undefined) {
+    // No selection for unavailable- or Ghost-Seats
+    if ((seat.reservationStatus !== null && seat.reservationStatus !== undefined) || seat.type === SeatType.GHOST) {
       return;
     }
 
     const index = this.selectedSeats.findIndex(s => s.id === seat.id);
     if (index !== -1) {
-      // Seat already selected, remove it
+      // Seat already selected => remove it
       this.selectedSeats.splice(index, 1);
     } else {
-      // Seat not selected, add it
+      // Seat not selected => add it
       this.selectedSeats.push(seat);
     }
     console.log('Selected seats:', this.selectedSeats);
   }
 
+  selectNextBestStandingSeat(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) return;
+
+    const availableStandingSeats = sector.seats.filter(
+      seat => seat.type === SeatType.STANDING && seat.reservationStatus === null
+    );
+    if (availableStandingSeats.length === 0) return;
+
+    const nextBestSeat = availableStandingSeats[0];
+    this.toggleSeatSelection(nextBestSeat);
+  }
+
   isSeatSelected(seat: SeatWithPerformanceAndStatus): boolean {
     return this.selectedSeats.some(s => s.id === seat.id);
+  }
+
+  getSelectedStandingSpotCount(sectorId: number): number {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return 0;
+    }
+
+    return this.selectedSeats.filter(
+      selectedSeat =>
+        sector.seats.some(sectorSeat => sectorSeat.id === selectedSeat.id) && selectedSeat.type === SeatType.STANDING
+    ).length;
+  }
+
+  selectStandingSpot(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return;
+    }
+
+    // Get next available standing spot in sector
+    const availableStandingSpots = sector.seats.filter(
+      seat =>
+        seat.type === SeatType.STANDING &&
+        (seat.reservationStatus === null || seat.reservationStatus === undefined) &&
+        !this.selectedSeats.some(selected => selected.id === seat.id)
+    );
+
+    if (availableStandingSpots.length > 0) {
+      // Select the first available standing spot
+      this.toggleSeatSelection(availableStandingSpots[0]);
+    } else {
+      this.toastService.info('No more standing spots available in this sector', 'Information');
+    }
+  }
+
+  getAvailableStandingSpotCount(sectorId: number): number {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return 0;
+    }
+
+    return sector.seats.filter(
+      seat =>
+        seat.type === SeatType.STANDING && (seat.reservationStatus === null || seat.reservationStatus === undefined)
+    ).length;
+  }
+
+  unselectAllStandingSpots(sectorId: number, event: Event): void {
+    // Prevent click event from spamming the parent
+    event.stopPropagation();
+
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) {
+      return;
+    }
+
+    // Find selected standing seats in sector
+    const sectorSeatIds = sector.seats.filter(seat => seat.type === SeatType.STANDING).map(seat => seat.id);
+
+    // Remove all selected seats that belong to sector
+    this.selectedSeats = this.selectedSeats.filter(selectedSeat => !sectorSeatIds.includes(selectedSeat.id));
   }
 
   hasSelectedSeats(): boolean {
@@ -350,5 +567,19 @@ export class SeatingPlanComponent implements OnInit {
         timeOut: 5000,
       });
     }
+  }
+
+  getSectorName(seat: any): string {
+    const sector = this.stage?.sectors.find(s => s.seats.some(seatItem => seatItem.id === seat.id));
+    return sector ? sector.name : 'Unknown Sector';
+  }
+
+  getSeatPrice(seat: any): number {
+    const sector = this.stage?.sectors.find(s => s.seats.some(seatItem => seatItem.id === seat.id));
+    return sector ? sector.price : 0;
+  }
+
+  getTotalPrice(): number {
+    return this.selectedSeats.reduce((total, seat) => total + this.getSeatPrice(seat), 0);
   }
 }
