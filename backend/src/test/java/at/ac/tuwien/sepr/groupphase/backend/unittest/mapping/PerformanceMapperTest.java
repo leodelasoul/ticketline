@@ -64,8 +64,6 @@ class PerformanceMapperTest {
         testPerformance.setStartTime(LocalDateTime.of(2023, 6, 15, 19, 30));
         testPerformance.setDuration(120);
         testPerformance.setGenre("Rock");
-        testPerformance.setImage(testImage);
-        testPerformance.setMimeType(testMimeType);
 
         List<Price> prices = new ArrayList<>();
 
@@ -87,21 +85,7 @@ class PerformanceMapperTest {
         testPerformance.setPrices(prices);
     }
 
-    @Test
-    void toImageDto_withValidPerformance_returnsCorrectImageDto() {
-        ImageDto result = performanceMapper.toImageDto(testPerformance);
 
-        assertNotNull(result);
-        assertArrayEquals(testImage, result.getImage());
-        assertEquals(testMimeType, result.getMimeType());
-    }
-
-    @Test
-    void toImageDto_withNullPerformance_returnsNull() {
-        ImageDto result = performanceMapper.toImageDto(null);
-
-        assertNull(result);
-    }
 
     @Test
     void toMinimalDto_withValidPerformance_returnsCorrectMinimalDto() {

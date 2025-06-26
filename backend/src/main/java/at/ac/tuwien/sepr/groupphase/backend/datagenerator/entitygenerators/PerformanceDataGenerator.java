@@ -26,13 +26,11 @@ public class PerformanceDataGenerator {
     private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusMinutes(35);
-    private static final String mimeType = "image/png"; //be careful, type is hardcoded change when
     private final PerformanceRepository performanceRepository;
     private final StageRepository stageRepository;
     private final EventRepository eventRepository;
     private final ArtistRepository artistRepository;
     private final CleanupSchedulerService cleanupSchedulerService;
-    private byte[] image;
 
 
     @Autowired
@@ -52,12 +50,6 @@ public class PerformanceDataGenerator {
             LOGGER.info("Performance already generated");
             generateSchedulers();
         } else {
-            LOGGER.info("Loading example image");
-            try {
-                image = new ClassPathResource("test-data/example.png").getContentAsByteArray();
-            } catch (IOException e) {
-                LOGGER.error("Could not read test-data/example.png", e);
-            }
             int performance = generatePerformance();
             LOGGER.info("Successfully generated {} performance", performance);
         }
@@ -75,9 +67,7 @@ public class PerformanceDataGenerator {
                     .event(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
                     .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
                     .stage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1));
-                if (i % 10 == 0) {
-                    performanceBuilder.image(image).mimeType(mimeType);
-                }
+
                 Performance performance = performanceBuilder.build();
 
                 LOGGER.debug("saving performance {}", performance);

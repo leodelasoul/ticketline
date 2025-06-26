@@ -17,9 +17,15 @@ import jakarta.activation.DataSource;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.util.ByteArrayDataSource;
+
+import java.lang.invoke.MethodHandles;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -33,6 +39,9 @@ public class EmailService implements IEmailService {
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
+
+    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
 
     @Value("${spring.mail.username}")
     private String senderEmail;
@@ -48,12 +57,16 @@ public class EmailService implements IEmailService {
 
 
     private void sendEmail(String toEmail, String subject, String body) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(senderEmail);
-        message.setTo(toEmail);
-        message.setSubject(subject);
-        message.setText(body);
-        emailSender.send(message);
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(senderEmail);
+            message.setTo(toEmail);
+            message.setSubject(subject);
+            message.setText(body);
+            emailSender.send(message);
+        } catch (MailException e) {
+            LOG.error("Mail Exception:" +  e.getMessage());
+        }
     }
 
     @Override

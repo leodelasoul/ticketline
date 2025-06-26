@@ -1,14 +1,18 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.News;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.data.util.Pair;
 
 import java.util.List;
@@ -69,4 +73,14 @@ public interface IEventService {
      * @return a dto that contains the lowest and highest price
      */
     PriceRangeDto getPriceRange();
+
+    /**
+     * Creates and saves a new news entry in the system, optionally with an image.
+     *
+     * @param eventCreateDto the data transfer object containing the details of the event and its performances to be created;
+     *                      must not be null and must fulfill all validation constraints
+     * @param image       an optional image file to be associated with the event; can be null
+     * @return the entity with a generated ID and all associated fields
+     */
+    EventDetailDto createEvent(EventCreateDto eventCreateDto, MultipartFile image) throws ConflictException;
 }

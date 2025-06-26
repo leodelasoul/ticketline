@@ -1,20 +1,48 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventCreateDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithPriceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ImageProcessingException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.EventMapper;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.Month;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
@@ -31,17 +59,10 @@ import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.Month;
-import java.time.YearMonth;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
 import java.util.Collections;
+import org.springframework.web.multipart.MultipartFile;
 
 
 @Service
@@ -51,14 +72,42 @@ public class EventService implements IEventService {
 
     private final LocalDateTime timestamp = LocalDateTime.now();
 
-    @Autowired
-    private EventRepository eventRepository;
+    private final EventRepository eventRepository;
+    private final VenueRepository venueRepository;
+    private final StageRepository stageRepository;
+    private final ArtistRepository artistRepository;
+    private final SectorRepository sectorRepository;
+    private final EventMapper eventMapper;
+    private final PerformanceMapper performanceMapper;
+    private final PerformanceRepository performanceRepository;
+    private final PriceRepository priceRepository;
+    private final CleanupSchedulerService cleanupSchedulerService;
+
+
 
     @Autowired
-    PriceRepository priceRepository;
-
-    @Autowired
-    private EventMapper eventMapper;
+    public EventService(
+        EventRepository eventRepository,
+        VenueRepository venueRepository,
+        StageRepository stageRepository,
+        ArtistRepository artistRepository,
+        SectorRepository sectorRepository,
+        EventMapper eventMapper,
+        PerformanceMapper performanceMapper,
+        PerformanceRepository performanceRepository,
+        PriceRepository priceRepository, CleanupSchedulerService cleanupSchedulerService
+    ) {
+        this.eventRepository = eventRepository;
+        this.venueRepository = venueRepository;
+        this.stageRepository = stageRepository;
+        this.artistRepository = artistRepository;
+        this.sectorRepository = sectorRepository;
+        this.eventMapper = eventMapper;
+        this.performanceMapper = performanceMapper;
+        this.performanceRepository = performanceRepository;
+        this.priceRepository = priceRepository;
+        this.cleanupSchedulerService = cleanupSchedulerService;
+    }
 
 
     @Override
@@ -150,6 +199,81 @@ public class EventService implements IEventService {
         }
         return eventMapper.toDetailDto(event);
     }
+
+    @Transactional
+    @Override
+    public EventDetailDto createEvent(EventCreateDto eventCreateDto, MultipartFile image) throws ConflictException {
+        LOG.trace("Create({})", eventCreateDto);
+
+        Venue venue = venueRepository.findById(eventCreateDto.getVenue().getId())
+            .orElseThrow(() -> new NotFoundException("Venue not found"));
+
+        List<String> conflictErrors = new ArrayList<>();
+
+        for (PerformanceCreateDto performanceDto : eventCreateDto.getPerformances()) {
+            LocalDateTime startTime = performanceDto.getStartTime();
+            LocalDateTime endTime = startTime.plusMinutes(performanceDto.getDuration());
+
+            int conflicts = performanceRepository.countConflictingPerformances(startTime, endTime);
+
+            if (conflicts > 0) {
+                String artistName = performanceDto.getArtist().getName();
+                String stageName = performanceDto.getStage().getName();
+
+                String message = String.format(
+                    "Performance by %s starting at %s has %d time conflicts at stage: %s.",
+                    artistName, startTime, conflicts, stageName
+                );
+                conflictErrors.add(message);
+            }
+        }
+
+        if (!conflictErrors.isEmpty()) {
+            throw new ConflictException("Time conflict", conflictErrors);
+        }
+
+        Event event = eventMapper.toEventEntity(eventCreateDto, venue);
+
+        if (image != null && !image.isEmpty()) {
+            String mimeType = image.getContentType();
+            if (mimeType != null && mimeType.startsWith("image/")) {
+                try {
+                    event.setImage(image.getBytes());
+                    event.setMimeType(mimeType);
+                } catch (IOException e) {
+                    throw new ImageProcessingException("Failed to read the uploaded image", e);
+                }
+            } else {
+                throw new ImageProcessingException("Uploaded file is not an image");
+            }
+        }
+
+        Event createdEvent = eventRepository.save(event);
+
+        for (PerformanceCreateDto performanceDto : eventCreateDto.getPerformances()) {
+            Stage stage = stageRepository.findStageById(performanceDto.getStage().getId());
+            Artist artist = artistRepository.findById(performanceDto.getArtist().getId()).get();
+
+            Performance performance = performanceMapper.toPerformanceEntity(performanceDto, artist, stage, event);
+            performanceRepository.save(performance);
+            cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+
+
+            for (SectorWithPriceDto sectorWithPriceDto : performanceDto.getSectorsWithPrices()) {
+                Sector sector = sectorRepository.findSectorById(sectorWithPriceDto.getId());
+                Price price = Price.builder()
+                    .sector(sector)
+                    .performance(performance)
+                    .price(sectorWithPriceDto.getPrice())
+                    .build();
+                priceRepository.save(price);
+            }
+        }
+
+        return eventMapper.toDetailDto(createdEvent);
+    }
+
+
 
     @Override
     @Transactional(readOnly = true)

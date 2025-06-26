@@ -3,6 +3,7 @@ logging:
   level:
     root: INFO
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
+
   pattern:
     level: r=%X{r} ip=%X{ip} u=%X{u} %5p
 
