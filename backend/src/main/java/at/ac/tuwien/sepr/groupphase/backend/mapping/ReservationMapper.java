@@ -9,22 +9,28 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
+import org.springframework.stereotype.Component;
+
 @Component
 public class ReservationMapper {
 
     private final VenueMapper venueMapper;
     private final SeatMapper seatMapper;
+    private final PriceRepository priceRepository;
 
-    public ReservationMapper(VenueMapper venueMapper, SeatMapper seatMapper) {
+    public ReservationMapper(VenueMapper venueMapper, SeatMapper seatMapper, PriceRepository priceRepository) {
         this.venueMapper = venueMapper;
         this.seatMapper = seatMapper;
+        this.priceRepository = priceRepository;
+
     }
 
     /**
      * Map a group of Reservation entities that all share the same reservation number
      * into one ReservationGroupDto, collecting all the seats.
      */
-    public ReservationGroupDto toReservationGroupDto(List<Reservation> group, Map<Long, Float> priceMap) {
+    public ReservationGroupDto toReservationGroupDto(List<Reservation> group) {
         if (group == null || group.isEmpty()) {
             return null;
         }
@@ -32,6 +38,19 @@ public class ReservationMapper {
         Reservation first = group.get(0);
         var perf = first.getPerformance();
         var event = perf.getEvent();
+
+        List<Long> seatIds = group.stream()
+            .map(r -> r.getSeat().getId())
+            .collect(Collectors.toList());
+
+        List<Object[]> rawResults = priceRepository.findSeatIdAndPriceBySeatIdsAndPerformance(seatIds, perf.getId());
+
+        Map<Long, Float> priceMap = rawResults.stream()
+            .collect(Collectors.toMap(
+                row -> (Long) row[0],
+                row -> (Float) row[1]
+            ));
+
 
 
         VenueDetailDto venueDto = venueMapper.venueToVenueDto(event.getVenue());

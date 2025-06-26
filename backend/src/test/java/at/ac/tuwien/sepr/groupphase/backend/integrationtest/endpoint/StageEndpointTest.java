@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.StageEndpoint;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.service.ISectorService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
@@ -30,12 +32,21 @@ public class StageEndpointTest {
     @Mock
     private IStageService stageService;
 
+    @Mock
+    private ISectorService sectorService;
+
     @InjectMocks
     private StageEndpoint stageEndpoint;
+
 
     private StageDetailDto stageDetailDto1;
     private StageDetailDto stageDetailDto2;
     private List<StageDetailDto> stageDetailDtoList;
+    private SectorDto sectorDto1;
+    private SectorDto sectorDto2;
+    private List<SectorDto> sectorDtoList;
+
+
 
     @BeforeEach
     void setUp() {
@@ -50,6 +61,16 @@ public class StageEndpointTest {
         stageDetailDto2.setVenueId(3L);
 
         stageDetailDtoList = Arrays.asList(stageDetailDto1, stageDetailDto2);
+
+        sectorDto1 = new SectorDto();
+        sectorDto1.setId(1L);
+        sectorDto1.setName("Sector 1");
+
+        sectorDto2 = new SectorDto();
+        sectorDto2.setId(2L);
+        sectorDto2.setName("Sector 2");
+
+        sectorDtoList = Arrays.asList(sectorDto1, sectorDto2);
     }
 
     @SuppressWarnings("null")
@@ -98,4 +119,45 @@ public class StageEndpointTest {
 
         assertEquals("Stage not found", exception.getMessage());
     }
+
+    @Test
+    void getSectorsByStageId_withValidId_shouldReturnSectors() {
+        when(sectorService.getSectorsOfStageId(1L)).thenReturn(sectorDtoList);
+
+        ResponseEntity<List<SectorDto>> response = stageEndpoint.getSectorsOfStageId(1L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(sectorDtoList, response.getBody());
+    }
+
+    @Test
+    void getSectorsByStageId_withNullId_shouldThrowBadRequestException() {
+        when(sectorService.getSectorsOfStageId(null))
+            .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stage ID must not be null"));
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> stageEndpoint.getSectorsOfStageId(null)
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("Stage ID must not be null", exception.getReason());
+    }
+
+    @Test
+    void getSectorsByStageId_withNonExistentId_shouldThrowNotFoundException() {
+        when(sectorService.getSectorsOfStageId(999L))
+            .thenThrow(new NotFoundException("Could not find stage with id 999"));
+
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> stageEndpoint.getSectorsOfStageId(999L)
+        );
+
+        assertEquals("Could not find stage with id 999", exception.getMessage());
+    }
+
+
+
+
 }

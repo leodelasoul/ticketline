@@ -1,26 +1,36 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
+
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistVenueId;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.ToString;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
 
+@ToString
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@EqualsAndHashCode
 public class VenueDetailDto {
 
     @NotNull(message = "Venue ID must not be null")
+    @ExistVenueId
     private Long id;
 
     @NotBlank(message = "Name must not be blank")

@@ -22,7 +22,7 @@ public class EventDataGenerator {
     private static final int NUMBER_OF_EVENTS_TO_GENERATE = 60;
     private static final String TEST_EVENT_NAME = "Event";
     private static final String TEST_EVENT_DESCRIPTION = "Event Description";
-    private static final String mimeType = "image/png"; //be careful when chanign testimage, type is hardcoded
+    private static final String mimeType = "image/jpg"; //be careful when chanign testimage, type is hardcoded
     private static final String LOREMIPSUM = """
         Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
         tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
@@ -48,9 +48,9 @@ public class EventDataGenerator {
         } else {
             LOGGER.info("Loading example image");
             try {
-                image = new ClassPathResource("test-data/example.png").getContentAsByteArray();
+                image = new ClassPathResource("test-data/example.jpg").getContentAsByteArray();
             } catch (IOException e) {
-                LOGGER.error("Could not read test-data/example.png", e);
+                LOGGER.error("Could not read test-data/example.jpg", e);
             }
 
             int events = generateEvents();

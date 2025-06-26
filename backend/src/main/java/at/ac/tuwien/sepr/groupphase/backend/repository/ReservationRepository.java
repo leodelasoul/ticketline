@@ -173,10 +173,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @return a page of distinct reservation numbers associated with the user
      */
     @Query("""
-          SELECT DISTINCT r.number
+          SELECT r.number
           FROM Reservation r
           WHERE r.user.email = :email AND r.status != 'PENDING'
-          ORDER BY r.number
+          GROUP BY r.number
+          ORDER BY MAX(r.date) DESC
         """)
     Page<Long> findDistinctReservationNumbersByUserEmail(
         @Param("email") String email,

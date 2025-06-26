@@ -1,0 +1,269 @@
+<div class="mt-4 container mb-5">
+  <div class="row p-2 mb-4">
+    <h1 class="fw-bold">Create a new Event</h1>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" [formGroup]="eventForm" class="p-4 rounded shadow-sm bg-secondary bg-opacity-10">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="form-group mb-3">
+          <label class="required-label form-label" for="name">Name</label>
+          <input
+            class="form-control"
+            formControlName="title"
+            id="name"
+            type="text"
+            [ngClass]="{ 'is-invalid': eventForm.get('title').invalid && eventForm.get('title').touched }"
+            required
+          />
+          <small
+            *ngIf="eventForm.get('title')?.invalid && eventForm.get('title')?.touched"
+            class="form-text text-danger"
+          >
+            Title is required!
+          </small>
+        </div>
+        <div class="form-group mb-3">
+          <label for="eventType" class="form-label required-label">Event Type</label>
+          <select
+            id="eventType"
+            name="eventType"
+            class="form-select"
+            formControlName="eventType"
+            [ngClass]="{ 'is-invalid': eventForm.get('eventType').invalid && eventForm.get('eventType').touched }"
+            required
+          >
+            <option *ngFor="let type of eventTypes" [value]="type">
+              {{ type.charAt(0) + type.slice(1).toLowerCase() }}
+            </option>
+          </select>
+          <small
+            *ngIf="eventForm.get('eventType')?.invalid && eventForm.get('eventType')?.touched"
+            class="form-text text-danger"
+          >
+            Event type is required!
+          </small>
+        </div>
+        <div class="form-group flex-fill mb-3">
+          <label class="required-label form-label" for="venue">Venue</label>
+          <app-event-autocomplete
+            [suggestions]="searchVenueSuggestions.bind(this)"
+            [formatModel]="formatVenue.bind(this)"
+            [formControl]="eventForm.get('venue')"
+            (blur)="selectedVenueTouched = true"
+            id="venue"
+            textInputClass="form-control"
+            valueNeedsToMatchSuggestion="false"
+          ></app-event-autocomplete>
+          <small *ngIf="!selectedVenue && selectedVenueTouched" class="form-text text-danger">Event is required!</small>
+        </div>
+        <div class="form-group mb-3">
+          <label class="form-label" for="image">Image Upload</label>
+          <input
+            #imageInput
+            (change)="onFileSelected($event)"
+            class="form-control"
+            id="image"
+            type="file"
+            accept="image/*"
+          />
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div *ngIf="imagePreview" class="image-wrapper mt-4">
+          <div class="image-container">
+            <img [src]="imagePreview" alt="Preview" class="img-preview" />
+            <button type="button" class="btn btn-danger mt-2" (click)="removeImage()">Remove Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="required-label form-label" for="description">Description</label>
+      <textarea
+        class="form-control"
+        formControlName="description"
+        id="description"
+        rows="4"
+        [ngClass]="{ 'is-invalid': eventForm.get('description').invalid && eventForm.get('description').touched }"
+      ></textarea>
+      <small
+        *ngIf="eventForm.get('description')?.hasError('required') && eventForm.get('description')?.touched"
+        class="form-text text-danger"
+      >
+        Description is required!
+      </small>
+      <small *ngIf="eventForm.get('description')?.hasError('maxlength')" class="form-text text-danger">
+        Description can be at most 1000 characters.
+      </small>
+    </div>
+
+    <hr class="my-3 mx-3 border-top border-2 opacity-75" />
+
+    <mat-label class="mt-3 form-label">Performances</mat-label>
+    <mat-chip-set #chipGrid aria-label="Performance Creation">
+      @for (performanceGroup of performances.controls; track $index) {
+        <mat-chip
+          (click)="selectedIndex = $index"
+          (removed)="removePerformance($index)"
+          [ngClass]="$index === selectedIndex ? 'active-chip' : ''"
+        >
+          Performance {{ $index + 1 }}
+          <button *ngIf="performances.length > 1" matChipRemove [attr.aria-label]="'remove Performance' + $index">
+            <i class="bi bi-x"></i>
+          </button>
+        </mat-chip>
+      }
+      <mat-chip (click)="addPerformance()">
+        <i class="bi bi-plus-circle"></i>
+        Add Performance
+      </mat-chip>
+    </mat-chip-set>
+
+    <div [formGroup]="performances.at(selectedIndex)">
+      <div class="row mb-3">
+        <div class="form-group flex-fill col-md-6">
+          <label class="required-label form-label" for="searchArtist">Artist</label>
+          <app-event-autocomplete
+            [suggestions]="searchArtistSuggestions.bind(this)"
+            [formatModel]="formatArtist.bind(this)"
+            [formControl]="performances.at(selectedIndex).get('artist')"
+            (blur)="selectedVenueTouched = true"
+            id="searchArtist"
+            name="searchArtist"
+            textInputClass="form-control"
+            valueNeedsToMatchSuggestion="false"
+          ></app-event-autocomplete>
+          <small
+            *ngIf="
+              performances.at(selectedIndex).get('artist')?.invalid &&
+              performances.at(selectedIndex).get('artist')?.touched
+            "
+            class="form-text text-danger"
+          >
+            Artist is required!
+          </small>
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="required-label form-label" for="genre">Genre</label>
+          <input type="text" id="genre" formControlName="genre" class="form-control" />
+          <small
+            *ngIf="
+              performances.at(selectedIndex).get('genre')?.hasError('required') &&
+              performances.at(selectedIndex).get('genre')?.touched
+            "
+            class="form-text text-danger"
+          >
+            Genre is required!
+          </small>
+          <small
+            *ngIf="performances.at(selectedIndex).get('genre')?.hasError('maxlength')"
+            class="form-text text-danger"
+          >
+            Genre can be at most 100 characters.
+          </small>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="form-group col-md-6">
+          <label class="required-label form-label" for="startTime">Start Time</label>
+          <input type="datetime-local" id="startTime" formControlName="startTime" class="form-control" />
+        </div>
+
+        <div class="form-group col-md-6">
+          <label class="required-label form-label" for="duration">Duration (in minutes)</label>
+          <input type="number" id="duration" formControlName="duration" class="form-control" />
+          <small
+            *ngIf="
+              performances.at(selectedIndex).get('duration')?.hasError('required') &&
+              performances.at(selectedIndex).get('duration')?.touched
+            "
+            class="form-text text-danger"
+          >
+            Duration is required!
+          </small>
+          <small *ngIf="performances.at(selectedIndex).get('duration')?.hasError('min')" class="form-text text-danger">
+            Duration must be at least 1 minute.
+          </small>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="form-group col-16 col-md-6">
+          <label class="required-label form-label" for="stage">Stage</label>
+          <select
+            id="stage"
+            formControlName="stage"
+            class="form-select"
+            [formControl]="performances.at(selectedIndex).get('stage')"
+            (change)="loadSectorsForSelectedStage(selectedIndex)"
+          >
+            @for (stage of stagesOfSelectedVenue; track stage.id) {
+              <option [ngValue]="stage">{{ stage.name }}</option>
+            }
+          </select>
+
+          <small *ngIf="!eventForm.get('venue')?.value" class="form-text text-danger">
+            Please select a Venue first!
+          </small>
+          <small
+            *ngIf="eventForm.get('venue')?.value && stagesOfSelectedVenue?.length === 0"
+            class="form-text text-danger"
+          >
+            There are no Stages yet for this Venue, please choose a different one!
+          </small>
+          <small
+            *ngIf="
+              performances.at(selectedIndex).get('stage')?.invalid &&
+              performances.at(selectedIndex).get('stage')?.touched
+            "
+            class="form-text text-danger"
+          >
+            Stage is required!
+          </small>
+        </div>
+
+        <div class="form-group col-6" formArrayName="sectorsWithPrices">
+          <div class="row mb-3">
+            <div
+              class="col-md-4 col-sm-6 mb-3"
+              *ngFor="
+                let sectorGroup of performances.at(selectedIndex).get('sectorsWithPrices')['controls'];
+                let i = index
+              "
+              [formGroupName]="i"
+            >
+              <label class="required-label form-label">Price for {{ sectorGroup.get('sectorName').value }}</label>
+              <div class="input-group">
+                <span class="input-group-text">€</span>
+                <input
+                  type="number"
+                  class="form-control"
+                  formControlName="price"
+                  placeholder="0,00"
+                  min="0.01"
+                  step="0.01"
+                  [ngClass]="{ 'is-invalid': sectorGroup.get('price').invalid && sectorGroup.get('price').touched }"
+                  (blur)="formatPrice(sectorGroup)"
+                />
+              </div>
+              <div
+                *ngIf="sectorGroup.get('price').invalid && sectorGroup.get('price').touched"
+                class="invalid-feedback d-block"
+              >
+                Price is required and must be positive.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-success px-5 w-25" [disabled]="!eventForm.valid" type="submit">Submit</button>
+    </div>
+  </form>
+</div>

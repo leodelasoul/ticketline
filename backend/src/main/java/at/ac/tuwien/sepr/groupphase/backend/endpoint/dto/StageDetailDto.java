@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistEventId;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistStageId;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -20,6 +21,7 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LEN
 public class StageDetailDto {
 
     @NotNull(message = "Stage Id can't be null")
+    @ExistStageId
     private Long id;
 
     @NotNull(message = "Stage name must not be null")
@@ -28,6 +30,5 @@ public class StageDetailDto {
     private String name;
 
     @NotNull(message = "Venue ID must not be null")
-    @ExistEventId
     private Long venueId;
 }

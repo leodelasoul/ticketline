@@ -6,6 +6,8 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -61,6 +63,17 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      * @return a list of performances linked to the given event
      */
     List<Performance> getPerformanceByEvent(Event event);
+
+    @Query(value = """
+        SELECT COUNT(*)
+        FROM performances p
+        WHERE (
+          (:startTime >= p.start_time AND :startTime <= DATEADD('MINUTE', p.duration, p.start_time))
+          OR (:endTime >= p.start_time AND :endTime <= DATEADD('MINUTE', p.duration, p.start_time))
+        )
+        """, nativeQuery = true)
+    int countConflictingPerformances(@Param("startTime") LocalDateTime startTime,
+                                     @Param("endTime") LocalDateTime endTime);
 
 
 }

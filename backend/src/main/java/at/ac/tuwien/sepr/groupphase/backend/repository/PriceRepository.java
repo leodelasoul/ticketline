@@ -53,9 +53,8 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
             SELECT s.id, p.price
             FROM Seat s
             JOIN s.sector sec
-            JOIN Price p ON p.sector = sec
+            JOIN Price p ON p.sector = sec AND p.performance.id = :performanceId
             WHERE s.id IN :seatIds
-              AND p.performance.id = :performanceId
         """)
     List<Object[]> findSeatIdAndPriceBySeatIdsAndPerformance(
         @Param("seatIds") List<Long> seatIds,

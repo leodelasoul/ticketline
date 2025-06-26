@@ -1,8 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.ISectorService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,9 +25,11 @@ public class StageEndpoint {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IStageService stageService;
+    private final ISectorService sectorService;
 
-    public StageEndpoint(IStageService stageService) {
+    public StageEndpoint(IStageService stageService, ISectorService sectorService) {
         this.stageService = stageService;
+        this.sectorService = sectorService;
     }
 
     /**
@@ -72,6 +76,25 @@ public class StageEndpoint {
         LOGGER.debug("Successfully retrieved stage with ID {}: {}", id, stageWithSectorsAndSeats);
         return ResponseEntity.ok(stageWithSectorsAndSeats);
     }
+
+    /**
+     * Get sectors by stage ID.
+     *
+     * @param id the stage ID to get its sectors from
+     * @return the sectors dtos
+     * @throws ResponseStatusException with HTTP status 404 if stage is not found
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/{id}/sectors")
+    public ResponseEntity<List<SectorDto>> getSectorsOfStageId(@PathVariable("id") Long id) {
+        LOGGER.info("GET /api/v1/stage/{}/sectors", id);
+        LOGGER.debug("Attempting to retrieve sectors of stage with ID {}", id);
+        List<SectorDto> sectors = sectorService.getSectorsOfStageId(id);
+        LOGGER.debug("Successfully retrieved sectors of stage with ID {}: {}", id, sectors);
+        return ResponseEntity.ok(sectors);
+    }
+
+
 
     /**
      * Get the stage with all its sectors and seats including reservation status for a specific performance.
