@@ -8,13 +8,9 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
-import org.springframework.stereotype.Component;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import java.time.LocalDateTime;
 import java.util.Objects;
-
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -44,7 +40,7 @@ public class EventMapper {
         LocalDateTime lastPerformanceDate = null;
         Long numberOfPerformances = 0L;
 
-        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
+        if (event.getPerformances() != null && ! event.getPerformances().isEmpty()) {
             numberOfPerformances = (long) event.getPerformances().size();
 
             // Find first and last performance dates
@@ -108,10 +104,10 @@ public class EventMapper {
 
         Float lowestPrice = null;
         LocalDateTime firstDate = null;
-        LocalDateTime lastDate  = null;
+        LocalDateTime lastDate = null;
         Long count = 0L;
 
-        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
+        if (event.getPerformances() != null && ! event.getPerformances().isEmpty()) {
             count = (long) event.getPerformances().size();
 
             firstDate = event.getPerformances().stream()
@@ -150,11 +146,10 @@ public class EventMapper {
     }
 
     public Event toEventEntity(EventCreateDto dto, Venue venue) {
-        //TODO change EventTYPE
         return Event.builder()
             .name(dto.getTitle())
             .description(dto.getDescription())
-            .type(EventType.THEATER)
+            .type(dto.getEventType())
             .venue(venue)
             .build();
     }

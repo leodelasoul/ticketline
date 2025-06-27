@@ -98,6 +98,7 @@ public class DataGenerator {
             reservationDataGenerator.generateData();
             //Loading Invoices with cancellation Invoices based on orders and reservations
             invoiceDataGenerator.generateData();
+            //Generating nicer, readable data for presentation
             presentationDataGenerator.generateData();
             dataGenerated = true;
         }

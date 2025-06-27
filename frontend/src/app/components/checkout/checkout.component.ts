@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { CheckoutService } from '../../services/checkout.service';
+import { OrderService } from '../../services/order.service';
 import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 import { ReservationInfoDto } from '../../dtos/reservation';
@@ -45,7 +45,7 @@ export class CheckoutComponent implements OnInit {
   directPurchaseBool: boolean;
 
   constructor(
-    private checkoutService: CheckoutService,
+    private checkoutService: OrderService,
     private toastr: ToastrService,
     private router: Router,
     private userService: UserService

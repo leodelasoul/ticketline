@@ -1,22 +1,14 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Invoice;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import java.util.List;
 
 /**
  * Repository for Invoice entity.
  */
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
-
-    /**
-     * Finds an invoice by ID.
-     *
-     * @param id the invoice ID to search for
-     * @return the invoice entity with the given ID
-     */
-    Invoice findInvoiceById(Long id);
 
     /**
      * Retrieves all invoices from the database.

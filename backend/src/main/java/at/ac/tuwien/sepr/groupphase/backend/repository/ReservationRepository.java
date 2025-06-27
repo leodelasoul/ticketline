@@ -4,10 +4,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.InvoiceReservationDetai
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
-import jakarta.validation.constraints.NotNull;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -16,8 +16,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Repository for Reservation entity.
@@ -46,7 +44,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     Reservation save(Reservation reservation);
 
-
+    //TODO: COmment
     @Modifying
     @Transactional
     @Query(value = """
@@ -64,14 +62,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);
 
-    //TODO: something with this code (dead)
-    /**
-     * Removes Reservation with a given User.
-     *
-     * @param user to remove Reservations by
-     */
-    void removeReservationByUser(@NotNull(message = "user can't be null") User user);
-
     /**
      * Finds all reservations associated with the specified order.
      *
@@ -87,10 +77,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      * @return a list of reservations associated with the given order ID
      */
     List<Reservation> findReservationsByOrderId(Long orderId);
-
-    //TODO: something with this code (dead)
-    List<Reservation> findReservationByPerformanceAndSeat(Performance performance, Seat seat);
-
 
     /**
      * Retrieves reservation detail information used for invoice generation.
@@ -112,22 +98,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         WHERE r.id = :reservation
         """)
     InvoiceReservationDetailDto findReservationDetail(@Param("reservation") Long id);
-
-
-    /**
-     * Retrieves all orders made by a user identified by their email.
-     *
-     * @param email the email of the user
-     * @return a list of {@link Order} entities placed by the specified user
-     */
-    @Query("""
-        SELECT o
-        FROM Reservation r
-        JOIN Order o ON r.order = o
-        JOIN User u ON r.user = u
-        WHERE u.email = :email
-        """)
-    List<Order> findOrderByUserEmail(@Param("email") String email);
 
     /**
      * Checks whether a reservation with the given ID exists and has the status 'BOUGHT'.
@@ -187,7 +157,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     /**
      * Retrieves all reservations for a user by email, filtered by a list of reservation numbers.
-     * Additionally fetches related performance, event, artist, venue, seat, and sector details.
+     * Additionally, fetches related performance, event, artist, venue, seat, and sector details.
      *
      * @param email   the email of the user
      * @param numbers the list of reservation numbers to filter by
@@ -213,17 +183,6 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
         @Param("numbers") List<Long> numbers
     );
 
-    @Modifying
-    @Transactional
-    @Query("""
-            DELETE FROM Reservation r
-            WHERE r.status = 'PICKUP'
-              AND r.performance.id IN (
-                  SELECT p.id FROM Performance p
-                  WHERE p.startTime < :cutoff
-              )
-        """)
-    int clearUnboughtBefore(@Param("cutoff") LocalDateTime cutoff);
 
     /**
      * Updates the reservation status to 'CANCELLED' for all reservations belonging to the specified order.
@@ -286,13 +245,73 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     @Query("SELECT MAX(number) FROM Reservation")
     Long findMaxReservationNumber();
 
+    //TODO: Comment
     int deleteAllByNumber(Long number);
 
+    //TODO: Comment
     boolean existsByNumber(Long number);
 
+    /**
+     * Deletes reservation with given reservation number and status.
+     *
+     * @param number reservation number of reservations to delete
+     * @param status reservation status of reservations to delete
+     */
     void deleteByNumberAndStatus(Long number, ReservationStatus status);
 
+    /**
+     * Deletes reservation with given performance and status.
+     *
+     * @param status      reservation status of reservations to delete
+     * @param performance performance of reservations to delete
+     */
     void deleteByStatusAndPerformance(ReservationStatus status, Performance performance);
 
+    /**
+     * Finds all reservations with given user and reservation number.
+     *
+     * @param user   user of reservations to retrieve
+     * @param number reservation number of reservations to retrieve
+     * @return list of reservations with given user and reservation number
+     */
     List<Reservation> findReservationsByUserAndNumber(User user, Long number);
+
+    /**
+     * Deletes all reservations with given status.
+     *
+     * @param status status of reservations to delete
+     */
+    void deleteReservationsByStatus(ReservationStatus status);
+
+    /**
+     * Retrieves User email for given reservation number.
+     *
+     * @param reservationNumber reservation number for which email should be retrieved
+     * @return retrieved email
+     */
+    @Query(
+        """
+                SELECT u.email
+                FROM Reservation r JOIN User u ON r.user = u
+                WHERE r.number = :number
+                GROUP BY u.email
+            """
+    )
+    String findEmailByReservationNumber(@Param("number") Long reservationNumber);
+
+    /**
+     * Retrieves User email for given order id.
+     *
+     * @param orderId order id for which email should be retrieved
+     * @return retrieved email
+     */
+    @Query(
+        """
+                SELECT u.email
+                FROM Reservation r JOIN User u ON r.user = u
+                WHERE r.order.id = :orderId
+                GROUP BY u.email
+            """
+    )
+    String findEmailByOrderId(@Param("orderId") Long orderId);
 }

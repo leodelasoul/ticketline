@@ -69,85 +69,71 @@ public class DataGenerationTests extends BaseIntegrationTest {
 
     @Test
     void getAllGeneratedArtists() {
-        List<Artist> artists = artistRepository.findAll();
-        assertThat(artists).hasSize(63);
+        assertThat(artistRepository.count()).isEqualTo(63);
     }
 
     @Test
     void getAllGeneratedEvents() {
-        List<Event> events = eventRepository.findAll();
-        assertThat(events).hasSize(61);
+        assertThat(eventRepository.count()).isEqualTo(61);
     }
 
     @Test
     void getAllGeneratedInvoices() {
-        List<Invoice> invoices = invoiceRepository.findAll();
-        assertThat(invoices).hasSize(450);
+        assertThat(invoiceRepository.count()).isEqualTo(450);
     }
 
     @Test
     void getAllGeneratedNews() {
-        List<News> news = newsRepository.findAll();
-        assertThat(news).hasSize(30);
+        assertThat(newsRepository.count()).isEqualTo(30);
     }
 
     @Test
     void getAllGeneratedOrders() {
-        List<at.ac.tuwien.sepr.groupphase.backend.entity.Order> orders = orderRepository.findAll();
-        assertThat(orders).hasSize(300);
+        assertThat(orderRepository.count()).isEqualTo(300);
     }
 
     @Test
     void getAllGeneratedPerformances() {
-        List<Performance> performances = performanceRepository.findAll();
-        assertThat(performances).hasSize(203);
+        assertThat(performanceRepository.count()).isEqualTo(203);
     }
 
     @Test
     void getAllGeneratedPrices() {
-        List<Price> prices = priceRepository.findAll();
-        assertThat(prices).hasSize(572);
+        assertThat(priceRepository.count()).isEqualTo(572);
     }
 
     @Test
     void getAllGeneratedReservations() {
-        List<Reservation> reservations = reservationRepository.findAll();
-        assertThat(reservations).hasSize(1200);
+        assertThat(reservationRepository.count()).isEqualTo(1200);
     }
 
     @Test
     void getAllGeneratedSeats() {
-        List<Seat> seats = seatRepository.findAll();
-        assertThat(seats).hasSize(3050);
+        assertThat(seatRepository.count()).isEqualTo(3050);
     }
 
     @Test
     void getAllGeneratedSectors() {
-        List<Sector> sectors = sectorRepository.findAll();
-        assertThat(sectors).hasSize(6);
+        assertThat(sectorRepository.count()).isEqualTo(6);
     }
 
     @Test
     void getAllGeneratedSeenNews() {
-        List<SeenNews> seenNews = seenNewsRepository.findAll();
-        assertThat(seenNews).hasSize(10);
+        assertThat(seenNewsRepository.count()).isEqualTo(10);
     }
 
     @Test
     void getAllGeneratedStages() {
-        List<Stage> orders = stageRepository.findAll();
-        AssertionsForInterfaceTypes.assertThat(orders).hasSize(31);
+        assertThat(stageRepository.count()).isEqualTo(31);
     }
 
     @Test
     void getAllGeneratedUsers() {
-        List<User> users = userRepository.findAll();
-        assertThat(users).hasSize(1001);
+        assertThat(userRepository.count()).isEqualTo(1001);
     }
 
     @Test
     void getAllGeneratedVenues() {
-        List<Venue> venues = venueRepository.findAll();
-        assertThat(venues).hasSize(26);
+        assertThat(venueRepository.count()).isEqualTo(26);
     }
 }

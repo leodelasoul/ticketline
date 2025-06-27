@@ -2,8 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-
 import java.util.List;
 
 /**
@@ -32,7 +30,7 @@ public interface IVenueService {
      *
      * @param venueDetailDto the venue to update
      * @return the updated venue
-     * @throws NotFoundException   if the venue is not found
+     * @throws NotFoundException if the venue is not found
      */
     VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException;
 

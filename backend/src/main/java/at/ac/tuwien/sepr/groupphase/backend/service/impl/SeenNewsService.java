@@ -12,18 +12,18 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class SeenNewsService implements ISeenNewsService {
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final SeenNewsRepository seenNewsRepository;
     private final UserRepository userRepository;
     private final NewsRepository newsRepository;
@@ -39,6 +39,7 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public void markAsSeen(String email, Long newsId) {
+        LOGGER.debug("Marking as seen: newsID {} with email {}", newsId, email);
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
             throw new NotFoundException("User not found");
@@ -55,6 +56,7 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public Set<Long> getSeenNewsIds(String email) {
+        LOGGER.debug("Getting seen news ids for email {}", email);
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
             throw new NotFoundException("User not found");
@@ -68,7 +70,7 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public List<NewsDetailDto> getSeenNews(String email) {
-        LOG.debug("Fetching seen news for user with email: {}", email);
+        LOGGER.debug("Fetching seen news for user with email: {}", email);
 
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
@@ -91,7 +93,7 @@ public class SeenNewsService implements ISeenNewsService {
 
     @Override
     public ImageDto getImageByNewsId(Long newsId) {
-        LOG.debug("Retrieving image for news ID {}", newsId);
+        LOGGER.debug("Retrieving image for news ID {}", newsId);
         News news = newsRepository.findById(newsId)
             .orElseThrow(() -> new NotFoundException("News not found"));
 

@@ -30,15 +30,6 @@ public interface IInvoiceService {
     InvoiceDetailDto createInvoice(Long orderId);
 
     /**
-     * Verifies that the person requesting Invoice generation is the Owner of the Order.
-     *
-     * @param email   an authenticated Email, of person creating request
-     * @param orderId order id used to determine owner.
-     * @return True when caller is owner of Order
-     */
-    boolean verifyCaller(String email, Long orderId);
-
-    /**
      * Gets the Invoice for given order.
      *
      * @param orderId id of order for which invoice should be generated

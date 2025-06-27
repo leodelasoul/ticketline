@@ -16,6 +16,10 @@ import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import java.lang.invoke.MethodHandles;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -38,10 +42,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import java.lang.invoke.MethodHandles;
-import java.net.URI;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 
 
 @RestController
@@ -72,7 +72,6 @@ public class UserEndpoint {
         LOGGER.info("GET /api/v1/user/blocked");
         LOGGER.debug("request parameters: {}", email);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
             boolean blocked = userService.isBlocked(email);
             return ResponseEntity.ok(blocked);
@@ -115,7 +114,6 @@ public class UserEndpoint {
     @PostMapping(value = "/verificationCode")
     public ResponseEntity<UserRegisterResponseDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/verificationCode");
-        LOGGER.debug("request body: {}", userDto);
 
         UserRegisterResponseDto userData = userService.createVerificationCode(userDto);
         String verificationLink = ServletUriComponentsBuilder.fromCurrentContextPath()
@@ -180,7 +178,6 @@ public class UserEndpoint {
     @PostMapping()
     public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user");
-        LOGGER.debug("request body: {}", userDto);
         String tempPassword = userDto.getPassword();
         UserDetailDto user = userService.createUser(userDto);
         emailService.sendUserCreateEmail(userDto, tempPassword);
@@ -268,6 +265,7 @@ public class UserEndpoint {
      * @return a retruned dto of the updated fields
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @PutMapping({"{id}"})
     public ResponseEntity<UserDetailDto> update(@PathVariable("id") long id, @RequestBody @Valid UserUpdateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/" + "{}", id);
@@ -283,7 +281,7 @@ public class UserEndpoint {
     @PostMapping("/passwordReset")
     public ResponseEntity<Void> forgotPassword(@RequestParam(name = "email") @NotBlank @Email String email) {
         LOGGER.info("GET " + "/api/v1/user/passwordReset");
-        LOGGER.debug("Password reset requested for email: {}", email);
+        LOGGER.debug("request parameters: {}", email);
         UserDetailDto user = userService.getByEmail(email);
         if (user != null) {
             this.userService.forgotPassword(user);

@@ -4,13 +4,12 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithReservationIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
-import org.springframework.stereotype.Component;
+import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-
-import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import org.springframework.stereotype.Component;
+
 
 @Component
 public class ReservationMapper {
@@ -50,7 +49,6 @@ public class ReservationMapper {
                 row -> (Long) row[0],
                 row -> (Float) row[1]
             ));
-
 
 
         VenueDetailDto venueDto = venueMapper.venueToVenueDto(event.getVenue());

@@ -1,17 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_SEATS_NUMBER;
+
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.List;
-
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_SEATS_NUMBER;
 
 @Getter
 @Setter
