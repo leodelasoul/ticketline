@@ -904,4 +904,38 @@ export class EditorComponent implements OnInit {
 
     this.generateSectorGrids();
   }
+
+  addStandingSpot(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats) return;
+
+    const newSpot = {
+      id: this.getNextSeatId(),
+      row: 0,
+      number: sector.seats.length,
+      type: this.SeatType.STANDING,
+      sectorId: sectorId,
+      performanceId: null,
+      reservationStatus: null,
+      userId: null,
+      price: 0,
+    };
+
+    sector.seats.push(newSpot);
+
+    this.generateSectorGrids();
+
+    this.toastService.success('Standing spot added successfully', 'Success');
+  }
+
+  removeStandingSpot(sectorId: number): void {
+    const sector = this.findSector(sectorId);
+    if (!sector || !sector.seats || sector.seats.length <= 1) return;
+
+    sector.seats.pop();
+
+    this.generateSectorGrids();
+
+    this.toastService.success('Standing spot removed successfully', 'Success');
+  }
 }

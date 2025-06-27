@@ -122,6 +122,22 @@
                   Standing Area
                 </h6>
                 <p class="card-text standing-count">{{ getStandingSpotCount(sectorEntry.key) }} standing spots</p>
+
+                <!-- Standing spot management buttons -->
+                <div class="standing-spot-controls mt-2" *ngIf="!isPreviewMode">
+                  <button class="btn btn-sm btn-outline-primary me-2" (click)="addStandingSpot(sectorEntry.key)">
+                    <i class="bi bi-plus-circle"></i>
+                    Add Spot
+                  </button>
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="removeStandingSpot(sectorEntry.key)"
+                    [disabled]="getStandingSpotCount(sectorEntry.key) <= 1"
+                  >
+                    <i class="bi bi-dash-circle"></i>
+                    Remove Spot
+                  </button>
+                </div>
               </div>
             </div>
           </div>
