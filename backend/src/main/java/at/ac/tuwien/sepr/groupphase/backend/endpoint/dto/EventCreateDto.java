@@ -1,5 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_DESCRIPTION_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_NAME_LENGTH;
+
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.StagesBelongToVenue;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidEventType;
@@ -8,17 +11,13 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-
-import java.util.List;
-
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_DESCRIPTION_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_NAME_LENGTH;
 
 @ToString
 @Getter

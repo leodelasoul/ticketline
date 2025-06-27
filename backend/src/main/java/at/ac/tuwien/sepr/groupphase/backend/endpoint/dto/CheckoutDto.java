@@ -1,5 +1,13 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_CITY_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_COUNTRY_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_PHONE_NUMBER_LENGTH;
+import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
+
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,14 +19,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_CITY_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_COUNTRY_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EMAIL_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_PHONE_NUMBER_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
 
 @Getter
 @Setter

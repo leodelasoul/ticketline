@@ -6,6 +6,8 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeat
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISectorService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IStageService;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -16,8 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/stage")
@@ -71,9 +71,7 @@ public class StageEndpoint {
     @GetMapping("/{id}/with-sectors-and-seats")
     public ResponseEntity<StageWithSectorsAndSeatsDto> getStageWithSectorsAndSeats(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/stage/{}/with-sectors-and-seats", id);
-        LOGGER.debug("Attempting to retrieve stage with ID {} including sectors and seats", id);
         StageWithSectorsAndSeatsDto stageWithSectorsAndSeats = stageService.getStageWithSectorsAndSeats(id);
-        LOGGER.debug("Successfully retrieved stage with ID {}: {}", id, stageWithSectorsAndSeats);
         return ResponseEntity.ok(stageWithSectorsAndSeats);
     }
 
@@ -88,12 +86,9 @@ public class StageEndpoint {
     @GetMapping("/{id}/sectors")
     public ResponseEntity<List<SectorDto>> getSectorsOfStageId(@PathVariable("id") Long id) {
         LOGGER.info("GET /api/v1/stage/{}/sectors", id);
-        LOGGER.debug("Attempting to retrieve sectors of stage with ID {}", id);
         List<SectorDto> sectors = sectorService.getSectorsOfStageId(id);
-        LOGGER.debug("Successfully retrieved sectors of stage with ID {}: {}", id, sectors);
         return ResponseEntity.ok(sectors);
     }
-
 
 
     /**
@@ -108,10 +103,7 @@ public class StageEndpoint {
     public ResponseEntity<StageWithSectorsAndSeatsStatusDto> getStageWithSeatsStatusByPerformance(
         @RequestParam("performanceId") Long performanceId) {
         LOGGER.info("GET /api/v1/stage/with-seats-status?performanceId={}", performanceId);
-        LOGGER.debug("Attempting to retrieve stage including sectors, seats and reservation status for performance {}",
-            performanceId);
         StageWithSectorsAndSeatsStatusDto stageWithSeatsStatus = stageService.getStageWithSeatsStatusByPerformance(performanceId);
-        LOGGER.debug("Successfully retrieved stage with seat status for performance {}", performanceId);
         return ResponseEntity.ok(stageWithSeatsStatus);
     }
 }

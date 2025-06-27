@@ -10,6 +10,10 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import jakarta.validation.Valid;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,15 +36,11 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/v1/news")
 public class NewsEndpoint {
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final INewsService newsService;
     private final ISeenNewsService seenNewsService;
 
@@ -59,12 +59,12 @@ public class NewsEndpoint {
     @GetMapping
     public List<NewsListDto> getLatestNews() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        LOG.info("GET api/v1/news");
-        LOG.debug("For User: {}", auth.getName());
+        LOGGER.info("GET api/v1/news");
+        LOGGER.debug("For User: {}", auth.getName());
         List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
         Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
         return newsDtoList.stream()
-            .filter(news -> !seenIds.contains(news.getId()))
+            .filter(news -> ! seenIds.contains(news.getId()))
             .limit(10)
             .collect(Collectors.toList());
     }
@@ -79,8 +79,8 @@ public class NewsEndpoint {
     @GetMapping("/{id}")
     public NewsDetailDto getNewsDetail(@PathVariable("id") Long id) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        LOG.info("GET api/v1/news/{}", id);
-        LOG.debug("For User: {}", auth.getName());
+        LOGGER.info("GET api/v1/news/{}", id);
+        LOGGER.debug("For User: {}", auth.getName());
         NewsDetailDto newsDetailDto = newsService.getNewsDetailDtoById(id);
         seenNewsService.markAsSeen(auth.getName(), id);
         return newsDetailDto;
@@ -101,8 +101,8 @@ public class NewsEndpoint {
         @RequestPart("news") @Valid NewsCreateDto newsCreateDto,
         @RequestPart(value = "picture", required = false) MultipartFile picture) {
 
-        LOG.info("POST /api/v1/news");
-        LOG.debug("request parameters: {}", newsCreateDto);
+        LOGGER.info("POST /api/v1/news");
+        LOGGER.debug("request parameters: {}", newsCreateDto);
 
         NewsCreateDto createdNews = newsService.create(newsCreateDto, picture);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdNews);
@@ -117,7 +117,7 @@ public class NewsEndpoint {
     @GetMapping(value = "/{id}/image", produces = {MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_JPEG_VALUE})
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     public ResponseEntity<byte[]> getImage(@PathVariable("id") Long id) {
-        LOG.info("GET api/v1/news/{}/image", id);
+        LOGGER.info("GET api/v1/news/{}/image", id);
         byte[] image = newsService.getImageById(id);
         return ResponseEntity
             .ok()
@@ -132,7 +132,7 @@ public class NewsEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteNews(@PathVariable("id") Long id) {
-        LOG.info("DELETE api/v1/news/{}", id);
+        LOGGER.info("DELETE api/v1/news/{}", id);
         newsService.deleteNews(id);
         return ResponseEntity.noContent().build();
     }
@@ -148,8 +148,8 @@ public class NewsEndpoint {
     public ResponseEntity<Page<NewsListDto>> searchNews(
         @Valid NewsSearchDto searchParameters,
         @PageableDefault(size = 20, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        LOG.info("GET api/v1/news/search");
-        LOG.debug("request parameters: {}", searchParameters);
+        LOGGER.info("GET api/v1/news/search");
+        LOGGER.debug("request parameters: {}", searchParameters);
         Page<NewsListDto> result = newsService.searchNews(searchParameters, pageable);
         return ResponseEntity.ok(result);
     }
@@ -164,7 +164,7 @@ public class NewsEndpoint {
     public ResponseEntity<List<NewsDetailDto>> getSeenNews() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String email = auth.getName();
-        LOG.info("GET api/v1/news/seen");
+        LOGGER.info("GET api/v1/news/seen");
 
         List<NewsDetailDto> seenNews = seenNewsService.getSeenNews(email);
         return ResponseEntity.ok(seenNews);
@@ -179,8 +179,7 @@ public class NewsEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/image/{newsId}")
     public ResponseEntity<byte[]> getSeenNewsImage(@PathVariable("newsId") Long newsId) {
-        LOG.info("GET api/v1/news/image/{}", newsId);
-        LOG.debug("Attempting to get image for newsId={}", newsId);
+        LOGGER.info("GET api/v1/news/image/{}", newsId);
 
         ImageDto imageDto = seenNewsService.getImageByNewsId(newsId);
         if (imageDto == null || imageDto.getImage() == null || imageDto.getImage().length == 0) {

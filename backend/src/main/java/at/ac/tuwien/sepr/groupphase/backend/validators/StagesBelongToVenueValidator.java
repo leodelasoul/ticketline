@@ -7,7 +7,6 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 
-
 public class StagesBelongToVenueValidator implements ConstraintValidator<StagesBelongToVenue, EventCreateDto> {
 
 
@@ -20,7 +19,7 @@ public class StagesBelongToVenueValidator implements ConstraintValidator<StagesB
         Long venueId = eventCreateDto.getVenue().getId();
 
         for (PerformanceCreateDto performanceCreateDto : eventCreateDto.getPerformances()) {
-            if (!venueId.equals(performanceCreateDto.getStage().getVenueId())) {
+            if (! venueId.equals(performanceCreateDto.getStage().getVenueId())) {
                 return false;
             }
         }

@@ -6,16 +6,12 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class StageMapper {
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(StageMapper.class);
 
     private final SectorRepository sectorRepository;
 
@@ -82,27 +78,18 @@ public class StageMapper {
 
         // Fetch sectors for this stage from the repository
         List<Sector> sectors = sectorRepository.findByStageId(stage.getId());
-        LOGGER.debug("Found {} sectors for stage ID {}", sectors != null ? sectors.size() : 0, stage.getId());
 
-        if (sectors != null && !sectors.isEmpty()) {
+        if (sectors != null && ! sectors.isEmpty()) {
             List<StageWithSectorsAndSeatsDto.SectorWithSeatsDto> sectorDtos = sectors.stream()
                 .map(sector -> {
-                    LOGGER.debug("Processing sector ID {}, name: {}", sector.getId(), sector.getName());
                     StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = sectorToSectorWithSeatsDto(sector);
 
                     // Filter seats to only include those belonging to this stage
                     if (sectorDto != null && sectorDto.getSeats() != null) {
                         List<StageWithSectorsAndSeatsDto.SeatDto> stageSeats = sectorDto.getSeats().stream()
-                            .filter(seat -> {
-                                boolean matches = stage.getSeats().stream()
-                                    .anyMatch(stageSeat -> stageSeat.getId().equals(seat.getId()));
-                                LOGGER.debug("Seat ID {} belongs to stage {}: {}", seat.getId(), stage.getId(), matches);
-                                return matches;
-                            })
+                            .filter(seat -> stage.getSeats().stream()
+                                .anyMatch(stageSeat -> stageSeat.getId().equals(seat.getId())))
                             .collect(Collectors.toList());
-
-                        LOGGER.debug("Filtered seats for sector {}: {} out of {} seats belong to stage {}",
-                            sector.getId(), stageSeats.size(), sectorDto.getSeats().size(), stage.getId());
 
                         sectorDto.setSeats(stageSeats);
                     }
@@ -111,7 +98,6 @@ public class StageMapper {
                 .collect(Collectors.toList());
 
             stageDto.setSectors(sectorDtos);
-            LOGGER.debug("Set {} sectors with their seats to stage DTO", sectorDtos.size());
         }
 
         return stageDto;
@@ -128,26 +114,17 @@ public class StageMapper {
             return null;
         }
 
-        LOGGER.debug("Converting sector to DTO: ID={}, Name={}", sector.getId(), sector.getName());
 
-        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto =
-            new StageWithSectorsAndSeatsDto.SectorWithSeatsDto();
+        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = new StageWithSectorsAndSeatsDto.SectorWithSeatsDto();
         sectorDto.setId(sector.getId());
         sectorDto.setName(sector.getName());
 
         if (sector.getSeats() != null) {
-            LOGGER.debug("Sector {} has {} seats", sector.getId(), sector.getSeats().size());
-            sectorDto.setSeats(sector.getSeats().stream()
-                .map(seat -> {
-                    LOGGER.debug("Processing seat: ID={}, Row={}, Column={}",
-                        seat.getId(), seat.getRowNumber(), seat.getColumnNumber());
-                    return seatToSeatDto(seat);
-                })
-                .collect(Collectors.toList()));
-        } else {
-            LOGGER.debug("Sector {} has no seats", sector.getId());
-        }
 
+            sectorDto.setSeats(sector.getSeats().stream()
+                .map(this::seatToSeatDto)
+                .collect(Collectors.toList()));
+        }
         return sectorDto;
     }
 
