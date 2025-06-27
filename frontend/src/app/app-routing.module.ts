@@ -23,6 +23,8 @@ import { SeatingPlanComponent } from './components/stage/seating-plan/seating-pl
 import { EventCreateComponent } from './components/event/event-create/event-create.component';
 import { EditorComponent } from './components/stage/editor/editor.component';
 import { VenueCreateComponent } from './components/venue/venue-create/venue-create.component';
+import { VenueStageConfirmComponent } from './components/venue-stage/confirm/confirm.component';
+import { WorkflowStartComponent } from './components/venue-stage/workflow-start/workflow-start.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -98,6 +100,15 @@ const routes: Routes = [
     path: 'venue/create',
     canActivate: mapToCanActivate([AdminGuard]),
     component: VenueCreateComponent,
+  },
+  {
+    path: 'venue-stage/confirm',
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: VenueStageConfirmComponent,
+  },
+  {
+    path: 'venue-stage/create',
+    component: WorkflowStartComponent,
   },
 ];
 

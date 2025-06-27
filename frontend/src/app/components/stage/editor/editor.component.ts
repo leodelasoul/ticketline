@@ -1,17 +1,19 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StageService } from '../../../services/stage.service';
+import { VenueStageWorkflowService } from '../../../services/venue-stage-workflow.service';
 import {
   SeatWithPerformanceAndStatus,
   SectorWithSeatsStatus,
   StageWithSectorsAndSeatsStatus,
 } from '../../../dtos/stage-with-seats-status';
 import { SeatType } from '../../../enums/seat-type';
-import { CommonModule } from '@angular/common';
 import { ReservationStatus } from '../../../enums/reservation-status.enum';
 import { ToastrService } from 'ngx-toastr';
 import { StageWithSectorsAndSeats } from 'src/app/dtos/stage';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { Venue } from 'src/app/dtos/venue';
 
 @Component({
   selector: 'app-stage-editor',
@@ -38,13 +40,16 @@ export class EditorComponent implements OnInit {
   activeSeatMenu: SeatWithPerformanceAndStatus | null = null;
   menuPosition = { top: 0, left: 0 };
   previousSeatInRow: SeatWithPerformanceAndStatus | null = null;
+  isWorkflowMode = false;
+  venueFromWorkflow: Venue | null = null;
 
   constructor(
     private route: ActivatedRoute,
     private stageService: StageService,
     private router: Router,
     private toastService: ToastrService,
-    private formBuilder: FormBuilder
+    private formBuilder: FormBuilder,
+    private workflowService: VenueStageWorkflowService
   ) {
     this.stageForm = this.formBuilder.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -54,6 +59,27 @@ export class EditorComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.route.queryParams.subscribe(params => {
+      this.isWorkflowMode = params['workflow'] === 'true';
+
+      if (this.isWorkflowMode) {
+        // Get venue from workflow
+        this.workflowService.getVenue().subscribe(venue => {
+          if (venue) {
+            this.venueFromWorkflow = venue;
+            this.stageForm.patchValue({
+              venueId: venue.id || 0,
+              venueName: venue.name || '',
+            });
+          } else {
+            // No venue in workflow, redirect back to venue creation
+            this.toastService.warning('Please create a venue first', 'Workflow Error');
+            this.router.navigate(['/venue/create'], { queryParams: { workflow: 'true' } });
+          }
+        });
+      }
+    });
+
     this.route.params.subscribe(params => {
       if (params[':stageId']) {
         this.stageId = +params[':stageId'];
@@ -604,33 +630,40 @@ export class EditorComponent implements OnInit {
 
     this.loading = true;
 
-    // Create or update operation
-    if (this.stageId) {
-      // Update existing stage
-      this.stageService.updateStage(stageToSave).subscribe({
-        next: updatedStage => {
-          this.loading = false;
-          this.toastService.success('Stage updated successfully', 'Success');
-          this.router.navigate(['/stages']);
-        },
-        error: error => {
-          this.loading = false;
-          this.handleError(error);
-        },
-      });
+    if (this.isWorkflowMode) {
+      // In workflow mode, store stage in workflow service and proceed to final confirmation
+      this.workflowService.setStage(stageToSave);
+      this.router.navigate(['/venue-stage/confirm']);
+      this.loading = false;
     } else {
-      // Create new stage
-      this.stageService.createStage(stageToSave).subscribe({
-        next: createdStage => {
-          this.loading = false;
-          this.toastService.success('Stage created successfully', 'Success');
-          this.router.navigate(['/stages']);
-        },
-        error: error => {
-          this.loading = false;
-          this.handleError(error);
-        },
-      });
+      // Normal mode - create or update operation
+      if (this.stageId) {
+        // Update existing stage
+        this.stageService.updateStage(stageToSave).subscribe({
+          next: updatedStage => {
+            this.loading = false;
+            this.toastService.success('Stage updated successfully', 'Success');
+            this.router.navigate(['/stages']);
+          },
+          error: error => {
+            this.loading = false;
+            this.handleError(error);
+          },
+        });
+      } else {
+        // Create new stage
+        this.stageService.createStage(stageToSave).subscribe({
+          next: createdStage => {
+            this.loading = false;
+            this.toastService.success('Stage created successfully', 'Success');
+            this.router.navigate(['/stages']);
+          },
+          error: error => {
+            this.loading = false;
+            this.handleError(error);
+          },
+        });
+      }
     }
   }
 
@@ -935,5 +968,14 @@ export class EditorComponent implements OnInit {
     this.generateSectorGrids();
 
     this.toastService.success('Standing spot removed successfully', 'Success');
+  }
+
+  // Add a method to cancel the workflow
+  cancelWorkflow(): void {
+    if (this.isWorkflowMode) {
+      this.workflowService.endWorkflow();
+      this.toastService.info('Workflow cancelled', 'Info');
+    }
+    this.router.navigate(['/stages']);
   }
 }
