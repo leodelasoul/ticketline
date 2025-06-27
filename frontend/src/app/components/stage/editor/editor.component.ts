@@ -705,9 +705,7 @@ export class EditorComponent implements OnInit {
     // Get row number from grid
     let actualRowNumber = 0;
     if (sector.seats && sector.seats.length > 0) {
-      const seatInRow = sector.seats.find(seat => {
-        return row.some(gridSeat => gridSeat && gridSeat.id === seat.id);
-      });
+      const seatInRow = sector.seats.find(seat => row.some(gridSeat => gridSeat && gridSeat.id === seat.id));
 
       if (seatInRow) {
         actualRowNumber = seatInRow.row;
