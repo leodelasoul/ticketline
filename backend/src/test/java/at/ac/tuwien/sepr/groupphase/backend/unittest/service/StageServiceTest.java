@@ -1,8 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
+import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
@@ -15,11 +24,15 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
@@ -150,5 +163,111 @@ class StageServiceTest {
         );
 
         assertEquals("Could not find venue with id 999", exception.getMessage());
+    }
+
+    @Test
+    void getStageWithSectorsAndSeats_withValidId_shouldReturnStageWithSectorsAndSeatsDto() {
+        Long stageId = 3L;
+        Stage stage = new Stage();
+        stage.setId(stageId);
+        stage.setName("Test Stage");
+        
+        List<Seat> seats = new ArrayList<>();
+        Seat seat = new Seat();
+        seat.setId(1L);
+        seats.add(seat);
+        stage.setSeats(seats);
+        
+        StageWithSectorsAndSeatsDto expectedDto = new StageWithSectorsAndSeatsDto();
+        expectedDto.setId(stageId);
+        expectedDto.setName("Test Stage");
+        
+        when(stageRepository.findStageWithSectorsAndSeatsById(stageId)).thenReturn(Optional.of(stage));
+        when(stageMapper.stageToStageWithSectorsAndSeatsDto(stage)).thenReturn(expectedDto);
+        
+        StageWithSectorsAndSeatsDto result = stageService.getStageWithSectorsAndSeats(stageId);
+        
+        assertEquals(expectedDto, result);
+        assertEquals(stageId, result.getId());
+        assertEquals("Test Stage", result.getName());
+    }
+
+    @Test
+    void getStageWithSectorsAndSeats_withNonExistentId_shouldThrowNotFoundException() {
+        Long nonExistentStageId = 999L;
+        when(stageRepository.findStageWithSectorsAndSeatsById(nonExistentStageId)).thenReturn(Optional.empty());
+        
+        NotFoundException exception = assertThrows(
+            NotFoundException.class,
+            () -> stageService.getStageWithSectorsAndSeats(nonExistentStageId)
+        );
+        
+        assertEquals("Could not find stage with ID 999", exception.getMessage());
+    }
+
+    @Test
+    void getStageWithSeatsStatusByPerformance_shouldCorrectlyMapSeatReservationStatuses() {
+        Long performanceId = 1L;
+        
+        Stage stage = new Stage();
+        stage.setId(1L);
+        stage.setName("Test Stage");
+        
+        Seat seat1 = new Seat();
+        seat1.setId(10L);
+        seat1.setRowNumber(1);
+        seat1.setColumnNumber(1);
+        seat1.setType(SeatType.SEATING);
+        
+        Sector sector = new Sector();
+        sector.setId(100L);
+        sector.setName("Test Sector");
+        seat1.setSector(sector);
+        
+        Price price = new Price();
+        price.setPerformance(new Performance());
+        price.getPerformance().setId(performanceId);
+        price.setPrice(25.0f);
+        List<Price> prices = new ArrayList<>();
+        prices.add(price);
+        sector.setPrices(new java.util.HashSet<>(prices));
+            
+        Reservation reservation = new Reservation();
+        reservation.setPerformance(new Performance());
+        reservation.getPerformance().setId(performanceId);
+        reservation.setStatus(ReservationStatus.BOUGHT);
+        List<Reservation> reservations = new ArrayList<>();
+        reservations.add(reservation);
+        seat1.setReservations(new java.util.HashSet<>(reservations));
+
+        
+        List<Seat> seats = new ArrayList<>();
+        seats.add(seat1);
+        stage.setSeats(seats);
+        
+        when(stageRepository.findStageWithSeatsAndReservationsByPerformanceId(performanceId))
+            .thenReturn(Optional.of(stage));
+        
+        StageWithSectorsAndSeatsStatusDto result = stageService.getStageWithSeatsStatusByPerformance(performanceId);
+        
+        assertNotNull(result);
+        assertEquals(1L, result.getId());
+        assertEquals("Test Stage", result.getName());
+        
+        // Check sectors
+        assertEquals(1, result.getSectors().size());
+        StageWithSectorsAndSeatsStatusDto.SectorWithSeatsStatusDto sectorDto = result.getSectors().get(0);
+        assertEquals(100L, sectorDto.getId());
+        assertEquals("Test Sector", sectorDto.getName());
+        assertEquals(25.0f, sectorDto.getPrice());
+        
+        // Check seats and reservation status
+        assertEquals(1, sectorDto.getSeats().size());
+        StageWithSectorsAndSeatsStatusDto.SeatWithStatusDto seatDto = sectorDto.getSeats().get(0);
+        assertEquals(10L, seatDto.getId());
+        assertEquals(1, seatDto.getRow());
+        assertEquals(1, seatDto.getNumber());
+        assertEquals(performanceId, seatDto.getPerformanceId());
+        assertEquals(ReservationStatus.BOUGHT, seatDto.getReservationStatus());
     }
 }
