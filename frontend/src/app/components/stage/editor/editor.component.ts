@@ -1,7 +1,11 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StageService } from '../../../services/stage.service';
-import { SeatWithPerformanceAndStatus, StageWithSectorsAndSeatsStatus } from '../../../dtos/stage-with-seats-status';
+import {
+  SeatWithPerformanceAndStatus,
+  SectorWithSeatsStatus,
+  StageWithSectorsAndSeatsStatus,
+} from '../../../dtos/stage-with-seats-status';
 import { SeatType } from '../../../enums/seat-type';
 import { CommonModule } from '@angular/common';
 import { ReservationStatus } from '../../../enums/reservation-status.enum';
@@ -300,32 +304,71 @@ export class EditorComponent implements OnInit {
     }
   }
 
-  addSector(): void {
+  addSector(isStanding: boolean = false): void {
     if (!this.stage) return;
 
     const newSectorId = this.nextSectorId++;
+    let newSector: SectorWithSeatsStatus = null;
 
-    const defaultSeat = {
-      id: 1,
-      row: 1,
-      number: 1,
-      type: SeatType.SEATING,
-      performanceId: null,
-      reservationStatus: null,
-      userId: null,
-      ghostSeatAmount: 0,
-    };
+    if (isStanding) {
+      const standingSpots = [];
+      const numSpots = 10;
 
-    const newSector = {
-      id: newSectorId,
-      name: `Sector ${newSectorId}`,
-      price: 0,
-      seats: [defaultSeat],
-    };
+      for (let i = 0; i < numSpots; i++) {
+        standingSpots.push({
+          id: this.getNextSeatId(),
+          row: 0,
+          number: i,
+          type: this.SeatType.STANDING,
+          reservationStatus: null,
+        });
+      }
+
+      newSector = {
+        id: newSectorId,
+        name: `Sector ${newSectorId}`,
+        price: 0,
+        seats: standingSpots,
+      };
+    } else {
+      const defaultSeat = {
+        id: 1,
+        row: 1,
+        number: 1,
+        type: SeatType.SEATING,
+        performanceId: null,
+        reservationStatus: null,
+        userId: null,
+        ghostSeatAmount: 0,
+      };
+
+      newSector = {
+        id: newSectorId,
+        name: `Sector ${newSectorId}`,
+        price: 0,
+        seats: [defaultSeat],
+      };
+    }
 
     this.stage.sectors.push(newSector);
 
     this.generateSectorGrids();
+  }
+
+  getNextSeatId(): number {
+    let maxSeatId = 100000;
+
+    // Find highest seat ID in all sectors
+    if (this.stage && this.stage.sectors) {
+      for (const sector of this.stage.sectors) {
+        if (sector.seats && sector.seats.length > 0) {
+          const sectorMaxId = Math.max(...sector.seats.map(seat => seat.id));
+          maxSeatId = Math.max(maxSeatId, sectorMaxId);
+        }
+      }
+    }
+
+    return maxSeatId + 1;
   }
 
   previewStage(): void {
@@ -360,7 +403,8 @@ export class EditorComponent implements OnInit {
       'seat-with-tooltip': true,
       seating: seat.type === SeatType.SEATING,
       standing: seat.type === SeatType.STANDING,
-      ghost: seat.type === SeatType.GHOST,
+      ghost: seat.type === SeatType.GHOST && this.isPreviewMode,
+      'ghost-edit-view': seat.type === SeatType.GHOST && !this.isPreviewMode,
       selected: false,
       unavailable: isUnavailable,
     };
@@ -406,7 +450,11 @@ export class EditorComponent implements OnInit {
     let maxCols = 0;
 
     this.sectorGrids.forEach(sectorGrid => {
-      maxCols = Math.max(maxCols, sectorGrid.cols);
+      if (sectorGrid?.grid[0][1]?.type == SeatType.STANDING) {
+        //nothing happens
+      } else {
+        maxCols = Math.max(maxCols, sectorGrid.cols);
+      }
     });
 
     // Calculate width based on the number of columns, seat width, and margins
@@ -807,5 +855,53 @@ export class EditorComponent implements OnInit {
     this.closeSeatMenu();
 
     this.toastService.success('Seat removed successfully', 'Success');
+  }
+
+  toggleSectorType(sectorId: number, event: any): void {
+    const sector = this.findSector(sectorId);
+    if (!sector) return;
+
+    const isStanding = event.target.checked;
+
+    if (!sector.seats || sector.seats.length === 0) return;
+
+    sector.seats = [];
+
+    if (isStanding) {
+      const standingSpots = [];
+      const numSpots = 10;
+
+      for (let i = 0; i < numSpots; i++) {
+        standingSpots.push({
+          id: this.getNextSeatId(),
+          row: 0,
+          number: i,
+          type: this.SeatType.STANDING,
+          sectorId: sectorId,
+          performanceId: null,
+          reservationStatus: null,
+          userId: null,
+          price: 0,
+        });
+      }
+
+      sector.seats = [...standingSpots];
+    } else {
+      const defaultSeat = {
+        id: this.getNextSeatId(),
+        row: 1,
+        number: 1,
+        type: this.SeatType.SEATING,
+        sectorId: sectorId,
+        performanceId: null,
+        reservationStatus: null,
+        userId: null,
+        price: 0,
+      };
+
+      sector.seats = [defaultSeat];
+    }
+
+    this.generateSectorGrids();
   }
 }

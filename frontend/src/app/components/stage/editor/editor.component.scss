@@ -495,19 +495,20 @@
   flex-wrap: nowrap;
 }
 
-.seat-with-tooltip.ghost-preview {
-  background-color: transparent;
-  border: 1px dotted #ced4da;
-  opacity: 0.6;
+.seat-with-tooltip.ghost-edit-view {
+  background-color: rgba(200, 200, 200, 0.3);
+  border: 1px dashed #adb5bd;
+  opacity: 0.5;
   width: 30px;
   height: 32px;
   margin: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: default;
 }
 
-.seat-with-tooltip.ghost-preview:hover {
+.seat-with-tooltip.ghost-edit-view:hover {
   opacity: 0.8;
   border-color: #adb5bd;
 }
