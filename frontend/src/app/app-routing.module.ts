@@ -21,6 +21,7 @@ import { OrderComponent } from './components/order/order.component';
 import { CheckoutComponent } from './components/checkout/checkout.component';
 import { SeatingPlanComponent } from './components/stage/seating-plan/seating-plan.component';
 import { EventCreateComponent } from './components/event/event-create/event-create.component';
+import { EditorComponent } from './components/stage/editor/editor.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -81,6 +82,17 @@ const routes: Routes = [
   },
   // id has to be performanceID
   { path: 'performance/:id/stage', component: SeatingPlanComponent },
+
+  {
+    path: 'stage/create',
+    component: EditorComponent,
+    canActivate: mapToCanActivate([AdminGuard]),
+  },
+  {
+    path: 'stage/:stageId/edit',
+    component: EditorComponent,
+    canActivate: mapToCanActivate([AdminGuard]),
+  },
 ];
 
 @NgModule({
