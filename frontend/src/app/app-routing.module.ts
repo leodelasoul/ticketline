@@ -22,6 +22,7 @@ import { CheckoutComponent } from './components/checkout/checkout.component';
 import { SeatingPlanComponent } from './components/stage/seating-plan/seating-plan.component';
 import { EventCreateComponent } from './components/event/event-create/event-create.component';
 import { EditorComponent } from './components/stage/editor/editor.component';
+import { VenueCreateComponent } from './components/venue/venue-create/venue-create.component';
 
 const routes: Routes = [
   { path: '', canActivate: mapToCanActivate([AuthGuard]), component: HomeComponent },
@@ -92,6 +93,11 @@ const routes: Routes = [
     path: 'stage/:stageId/edit',
     component: EditorComponent,
     canActivate: mapToCanActivate([AdminGuard]),
+  },
+  {
+    path: 'venue/create',
+    canActivate: mapToCanActivate([AdminGuard]),
+    component: VenueCreateComponent,
   },
 ];
 

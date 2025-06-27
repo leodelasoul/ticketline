@@ -1,5 +1,11 @@
 <div class="container mt-4">
-  <h1 class="fw-bold">Venues</h1>
+  <div class="d-flex justify-content-between align-items-center">
+    <h1 class="fw-bold">Venues</h1>
+    <a *ngIf="isAdmin()" class="btn btn-success" [routerLink]="['/venue/create']">
+      <i class="bi bi-plus-circle me-1"></i>
+      Create Venue
+    </a>
+  </div>
 
   <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
     <strong>Error!</strong>
