@@ -48,4 +48,14 @@ export class StageService {
   getSectorsOfStageId(id: number): Observable<Sector[]> {
     return this.httpClient.get<Sector[]>(`${this.stageBaseUri}/${id}/sectors`);
   }
+
+  updateStage(stage: StageWithSectorsAndSeats): Observable<boolean> {
+    console.log('Updating stage', stage);
+    return this.httpClient.put<boolean>(this.stageBaseUri, stage);
+  }
+
+  createStage(stage: StageWithSectorsAndSeats): Observable<boolean> {
+    console.log('Create stage', stage);
+    return this.httpClient.put<boolean>(this.stageBaseUri, stage);
+  }
 }

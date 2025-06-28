@@ -1,0 +1,108 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-10 offset-md-1">
+      <div class="card">
+        <div class="card-header text-center">
+          <h2>Confirm Venue and Stage Creation</h2>
+        </div>
+        <div class="card-body">
+          <div *ngIf="error" class="alert alert-danger">
+            {{ error }}
+          </div>
+
+          <div *ngIf="isLoading" class="text-center my-4">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Saving venue and stage...</p>
+          </div>
+
+          <div *ngIf="!isLoading">
+            <!-- Venue Summary -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Venue Details</h4>
+                <button class="btn btn-sm btn-outline-primary" (click)="editVenue()">
+                  <i class="bi bi-pencil"></i>
+                  Edit
+                </button>
+              </div>
+              <div class="card-body" *ngIf="venue">
+                <div class="row">
+                  <div class="col-md-6">
+                    <p>
+                      <strong>Name:</strong>
+                      {{ venue.name }}
+                    </p>
+                    <p>
+                      <strong>Street:</strong>
+                      {{ venue.street }}
+                    </p>
+                  </div>
+                  <div class="col-md-6">
+                    <p>
+                      <strong>City:</strong>
+                      {{ venue.city }}
+                    </p>
+                    <p>
+                      <strong>Country:</strong>
+                      {{ venue.country }}
+                    </p>
+                    <p>
+                      <strong>Zip Code:</strong>
+                      {{ venue.zipCode }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stage Summary -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Stage Details</h4>
+                <button class="btn btn-sm btn-outline-primary" (click)="editStage()">
+                  <i class="bi bi-pencil"></i>
+                  Edit
+                </button>
+              </div>
+              <div class="card-body" *ngIf="stage">
+                <p>
+                  <strong>Name:</strong>
+                  {{ stage.name }}
+                </p>
+                <p>
+                  <strong>Number of Sectors:</strong>
+                  {{ stage.sectors?.length || 0 }}
+                </p>
+
+                <div *ngIf="stage.sectors && stage.sectors.length > 0">
+                  <h5 class="mt-3">Sectors:</h5>
+                  <ul class="list-group">
+                    <li class="list-group-item" *ngFor="let sector of stage.sectors">
+                      <div class="d-flex justify-content-between">
+                        <span>
+                          <strong>{{ sector.name }}</strong>
+                        </span>
+                        <span>{{ sector.seats?.length || 0 }} seats</span>
+                      </div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between mt-4">
+              <button class="btn btn-secondary" (click)="cancel()">Cancel</button>
+              <button class="btn btn-success" (click)="confirmAndSave()">
+                <i class="bi bi-check-circle"></i>
+                Confirm and Save
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

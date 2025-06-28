@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
@@ -184,7 +186,7 @@ class StageMapperTest {
         assertNotNull(result.getSectors());
         assertEquals(1, result.getSectors().size());
         
-        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = result.getSectors().get(0);
+        SectorWithSeatsDto sectorDto = result.getSectors().get(0);
         assertEquals(3L, sectorDto.getId());
         assertEquals("Test Sector", sectorDto.getName());
         
@@ -192,7 +194,7 @@ class StageMapperTest {
         assertNotNull(sectorDto.getSeats());
         assertEquals(1, sectorDto.getSeats().size());
         
-        StageWithSectorsAndSeatsDto.SeatDto seatDto = sectorDto.getSeats().get(0);
+        SeatDto seatDto = sectorDto.getSeats().get(0);
         assertEquals(4L, seatDto.getId());
         assertEquals(1, seatDto.getRowNumber());
         assertEquals(2, seatDto.getColumnNumber());
@@ -334,26 +336,26 @@ class StageMapperTest {
         assertEquals(2, result.getSectors().size());
         
         // sort sectors by ID
-        List<StageWithSectorsAndSeatsDto.SectorWithSeatsDto> sortedSectors = result.getSectors().stream()
-            .sorted(Comparator.comparing(StageWithSectorsAndSeatsDto.SectorWithSeatsDto::getId))
+        List<SectorWithSeatsDto> sortedSectors = result.getSectors().stream()
+            .sorted(Comparator.comparing(SectorWithSeatsDto::getId))
             .collect(Collectors.toList());
         
         // first sector
-        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto1 = sortedSectors.get(0);
+        SectorWithSeatsDto sectorDto1 = sortedSectors.get(0);
         assertEquals(3L, sectorDto1.getId());
         assertEquals("Sector 1", sectorDto1.getName());
         assertEquals(2, sectorDto1.getSeats().size());
         
         // sort seats by ID
-        List<StageWithSectorsAndSeatsDto.SeatDto> sortedSeats1 = sectorDto1.getSeats().stream()
-            .sorted(Comparator.comparing(StageWithSectorsAndSeatsDto.SeatDto::getId))
+        List<SeatDto> sortedSeats1 = sectorDto1.getSeats().stream()
+            .sorted(Comparator.comparing(SeatDto::getId))
             .collect(Collectors.toList());
         
         assertEquals(5L, sortedSeats1.get(0).getId());
         assertEquals(6L, sortedSeats1.get(1).getId());
         
         // second sector
-        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto2 = sortedSectors.get(1);
+        SectorWithSeatsDto sectorDto2 = sortedSectors.get(1);
         assertEquals(4L, sectorDto2.getId());
         assertEquals("Sector 2", sectorDto2.getName());
         assertEquals(1, sectorDto2.getSeats().size());

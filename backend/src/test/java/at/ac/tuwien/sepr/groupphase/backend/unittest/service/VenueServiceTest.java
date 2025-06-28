@@ -3,7 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.unittest.service;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.VenueService;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -33,12 +37,15 @@ class VenueServiceTest {
 
     @Mock
     private VenueMapper venueMapper;
-
     private VenueService venueService;
+    private StageRepository stageRepository;
+    private SectorRepository sectorRepository;
+    private SeatRepository seatRepository;
+    private StageMapper stageMapper;
 
     @BeforeEach
     void setUp() {
-        venueService = new VenueService(venueRepository, venueMapper);
+        venueService = new VenueService(venueRepository, stageRepository, sectorRepository, seatRepository, venueMapper, stageMapper);
     }
 
     @Test

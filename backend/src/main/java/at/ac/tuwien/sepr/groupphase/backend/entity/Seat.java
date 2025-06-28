@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.entity;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueStageRowColumnSector;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -36,9 +38,7 @@ import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LEN
 @Entity
 @Builder
 @EqualsAndHashCode
-@Table(name = "seats", uniqueConstraints = {
-    @UniqueConstraint(name = "UniqueSeatRowAndColumnAndStage", columnNames = {"stage_id", "row_number", "column_number"})
-})
+@Table(name = "seats")
 public class Seat {
 
     @Id
