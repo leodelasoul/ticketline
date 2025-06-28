@@ -6,18 +6,16 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidMonth;
 import jakarta.validation.Valid;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -37,13 +35,10 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.lang.invoke.MethodHandles;
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/v1/event")
 public class EventEndpoint {
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IEventService eventService;
     private final IPerformanceService performanceService;
 
@@ -60,7 +55,7 @@ public class EventEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/image")
     public ResponseEntity<byte[]> getEventImage(@PathVariable("id") Long id) {
-        LOG.info("GET api/v1/event/{}/image", id);
+        LOGGER.info("GET api/v1/event/{}/image", id);
 
         ImageDto imageDto = eventService.getImageById(id);
         MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
@@ -82,8 +77,8 @@ public class EventEndpoint {
     @GetMapping("/search")
     public ResponseEntity<Page<EventListDto>> search(@Valid EventSearchDto searchParameters,
                                                      @PageableDefault(20) Pageable pageable) {
-        LOG.info("GET " + "/api/v1/event/search");
-        LOG.debug("request parameters: {}", searchParameters);
+        LOGGER.info("GET " + "/api/v1/event/search");
+        LOGGER.debug("request parameters: {}", searchParameters);
         Page<EventListDto> users = eventService.search(searchParameters, pageable);
         return ResponseEntity.ok(users);
     }
@@ -93,15 +88,15 @@ public class EventEndpoint {
     public List<TopEventDto> getTopEvents(
         @RequestParam(value = "eventType", required = false) EventType eventType,
         @RequestParam("month") @ValidMonth String month) {
-        LOG.info("GET " + "/api/v1/event/top-events");
-        LOG.debug("request parameters: event type = {}, month = {}", eventType, month);
+        LOGGER.info("GET " + "/api/v1/event/top-events");
+        LOGGER.debug("request parameters: event type = {}, month = {}", eventType, month);
         return eventService.getTopTenEvents(month, eventType);
     }
 
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}/performances")
     public ResponseEntity<List<PerformanceDetailDto>> getPerformancesOfEvent(@PathVariable("id") Long id) {
-        LOG.info("GET /api/v1/event/{}/performances", id);
+        LOGGER.info("GET /api/v1/event/{}/performances", id);
         List<PerformanceDetailDto> performances = performanceService.getPerformancesByEventId(id);
         return ResponseEntity.ok(performances);
     }
@@ -115,8 +110,7 @@ public class EventEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}")
     public ResponseEntity<EventDetailDto> getEventById(@PathVariable("id") Long id) {
-        LOG.info("GET /api/v1/event/{}", id);
-
+        LOGGER.info("GET /api/v1/event/{}", id);
         EventDetailDto event = eventService.getEventById(id);
         return ResponseEntity.ok(event);
     }
@@ -125,9 +119,9 @@ public class EventEndpoint {
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<EventDetailDto> createEvent(
         @RequestPart(value = "image", required = false) MultipartFile image,
-        @RequestPart(value = "event", required = true) @Valid EventCreateDto dto) throws ConflictException {
-        LOG.info("POST /api/v1/event Create Event");
-        LOG.debug("create event dto : {}", dto);
+        @RequestPart(value = "event") @Valid EventCreateDto dto) throws ConflictException {
+        LOGGER.info("POST /api/v1/event");
+        LOGGER.debug("create event dto : {}", dto);
 
         EventDetailDto createdEvent = eventService.createEvent(dto, image);
 
@@ -152,7 +146,8 @@ public class EventEndpoint {
         @RequestParam(value = "priceUpper", required = false) Double priceUpper,
         @PageableDefault(size = 10, sort = {"performances.startTime", "id"}, direction = Sort.Direction.ASC) Pageable pageable
     ) {
-        LOG.info("GET /api/v1/event/filter");
+        LOGGER.info("GET /api/v1/event/filter");
+        LOGGER.debug("request parameters: SearchTerm {}, PriceLower {}, PriceUpper {}", searchTerm, priceLower, priceUpper);
         Page<EventListDto> page = eventService.filterEvents(searchTerm, priceLower, priceUpper, pageable);
         return ResponseEntity.ok(page);
     }
@@ -165,7 +160,7 @@ public class EventEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/price-range")
     public PriceRangeDto priceRange() {
-        LOG.info("GET /api/v1/event/price-range");
+        LOGGER.info("GET /api/v1/event/price-range");
         return eventService.getPriceRange();
     }
 }

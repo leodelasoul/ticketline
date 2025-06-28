@@ -22,6 +22,13 @@ public interface IEmailService {
      */
     void sendVerificationCodeEmail(UserCreateDto userCreateDto, String verificationCode);
 
+    /**
+     * sends password reset email.
+     *
+     * @param user              user to which email should be sent.
+     * @param passwordResetLink link for confirmation of password reset
+     * @param tempPassword      temporary password, active after using password reset link
+     */
     void sendPasswordResetEmail(UserRegisterResponseDto user, String passwordResetLink, String tempPassword);
 
     /**
@@ -34,7 +41,7 @@ public interface IEmailService {
     /**
      * sends email confirming reservation.
      *
-     * @param userId id of a user to which an email should be sent
+     * @param userId            id of a user to which an email should be sent
      * @param reservationNumber reservation number belonging to given user, that should be confirmed
      */
     void sendReservationConfirmationEmail(long userId, long reservationNumber);

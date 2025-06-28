@@ -3,12 +3,11 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Repository for Performance entity.
@@ -47,6 +46,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     @Query("SELECT p FROM Performance p WHERE p.event.id = :eventId")
     List<Performance> findByEventId(@Param("eventId") Long eventId);
 
+    //TODO: Comment
     @Query("""
             SELECT DISTINCT p
             FROM Performance p
@@ -64,6 +64,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      */
     List<Performance> getPerformanceByEvent(Event event);
 
+    //TODO: Comment
     @Query(value = """
         SELECT COUNT(*)
         FROM performances p
@@ -75,5 +76,19 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     int countConflictingPerformances(@Param("startTime") LocalDateTime startTime,
                                      @Param("endTime") LocalDateTime endTime);
 
+    /**
+     * Gets all performances that are before certain time.
+     *
+     * @param startTimeBefore time before which the Performances need to start
+     * @return list of performances that start before given time
+     */
+    List<Performance> findPerformanceByStartTimeBefore(LocalDateTime startTimeBefore);
 
+    /**
+     * Gets all performances that are after certain time.
+     *
+     * @param startTimeAfter time after which the Performances need to start
+     * @return list of performances that start after given time
+     */
+    List<Performance> findPerformanceByStartTimeAfter(LocalDateTime startTimeAfter);
 }

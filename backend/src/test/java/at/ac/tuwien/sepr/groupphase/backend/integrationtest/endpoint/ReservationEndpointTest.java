@@ -6,17 +6,20 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndS
 import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.BaseIntegrationTest;
+import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
-@Order(13)
+@Order(12)
 public class ReservationEndpointTest extends BaseIntegrationTest {
 
     @Autowired
@@ -43,6 +46,9 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
     private IReservationService reservationService;
     @Autowired
     private IUserService userService;
+
+    @MockitoBean
+    IEmailService emailService;
 
 
     @Test
@@ -117,7 +123,6 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
         mockMvc.perform(post("/api/v1/reservation?isCheckout=true")
             .contentType(MediaType.APPLICATION_JSON).content(new ObjectMapper()
                 .writeValueAsString(seatsRequest))).andExpect(status().isCreated());
-
     }
 
     @Test

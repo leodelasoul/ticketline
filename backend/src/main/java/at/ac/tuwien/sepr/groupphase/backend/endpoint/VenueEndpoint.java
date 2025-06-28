@@ -8,10 +8,8 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
 import at.ac.tuwien.sepr.groupphase.backend.validators.ValidationGroups;
 import jakarta.validation.Valid;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -103,7 +101,8 @@ public class VenueEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/search")
     public ResponseEntity<List<VenueDetailDto>> searchVenues(@RequestParam("searchTerm") String searchTerm) {
-        LOGGER.info("GET /api/v1/venue/search with term: {}", searchTerm);
+        LOGGER.info("GET /api/v1/venue/search");
+        LOGGER.debug("Request Parameter: {}", searchTerm);
         List<VenueDetailDto> venues = venueService.searchVenues(searchTerm);
         return ResponseEntity.ok(venues);
     }

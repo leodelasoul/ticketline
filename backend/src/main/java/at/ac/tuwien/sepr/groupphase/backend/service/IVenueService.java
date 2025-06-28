@@ -44,7 +44,7 @@ public interface IVenueService {
      *
      * @param venueDetailDto the venue to update
      * @return the updated venue
-     * @throws NotFoundException   if the venue is not found
+     * @throws NotFoundException if the venue is not found
      */
     VenueDetailDto updateVenue(VenueDetailDto venueDetailDto) throws NotFoundException;
 

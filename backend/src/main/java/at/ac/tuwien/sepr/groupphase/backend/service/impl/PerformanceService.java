@@ -1,27 +1,24 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.InvalidMediaTypeException;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class PerformanceService implements IPerformanceService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final PerformanceRepository performanceRepository;
     private final PerformanceMapper performanceMapper;
 
@@ -34,6 +31,7 @@ public class PerformanceService implements IPerformanceService {
 
     @Override
     public List<PerformanceDetailDto> getPerformancesByEventId(Long eventId) {
+        LOGGER.debug("Getting performances by event id {}", eventId);
         // get all performance IDs for the event
         List<Performance> basicPerformances = performanceRepository.findByEventId(eventId);
         List<Long> performanceIds = basicPerformances.stream()
@@ -41,7 +39,7 @@ public class PerformanceService implements IPerformanceService {
             .collect(Collectors.toList());
 
         // fetch performances with prices
-        if (!performanceIds.isEmpty()) {
+        if (! performanceIds.isEmpty()) {
             List<Performance> performancesWithPrices =
                 performanceRepository.fetchPerformancesWithPrices(performanceIds);
 

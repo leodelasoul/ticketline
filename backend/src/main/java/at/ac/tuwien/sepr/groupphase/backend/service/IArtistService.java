@@ -1,10 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
-
 import java.util.List;
-
 
 
 public interface IArtistService {

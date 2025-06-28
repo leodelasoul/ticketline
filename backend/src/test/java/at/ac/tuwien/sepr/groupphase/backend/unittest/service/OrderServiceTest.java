@@ -14,7 +14,7 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
-import at.ac.tuwien.sepr.groupphase.backend.service.impl.CheckoutService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.OrderService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.InvoiceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class CheckoutServiceTest {
+class OrderServiceTest {
 
   @Mock
   private ReservationRepository reservationRepository;
@@ -47,7 +47,7 @@ class CheckoutServiceTest {
   private IEmailService emailService;
 
   @InjectMocks
-  private CheckoutService checkoutService;
+  private OrderService checkoutService;
 
   private ReservationInfoDto reservationInfoDto;
 
@@ -134,6 +134,7 @@ class CheckoutServiceTest {
 
     when(checkoutMapper.toOrder(checkoutDto)).thenReturn(unmappedOrder);
     when(orderRepository.save(unmappedOrder)).thenReturn(savedOrder);
+    when(reservationRepository.existsByNumber(reservationInfoDto.getReservationNumber())).thenReturn(true);
 
 
     Long result = checkoutService.buyReservedTickets(checkoutDto, email);
@@ -161,6 +162,7 @@ class CheckoutServiceTest {
     when(checkoutMapper.toOrder(checkoutDto)).thenReturn(unmappedOrder);
     when(orderRepository.save(unmappedOrder)).thenReturn(savedOrder);
     when(reservationRepository.findMaxReservationNumber()).thenReturn(50L);
+    when(reservationRepository.existsByNumber(reservationInfoDto.getReservationNumber())).thenReturn(true);
 
     Long result = checkoutService.buySingleTicket(checkoutDto, email);
 
