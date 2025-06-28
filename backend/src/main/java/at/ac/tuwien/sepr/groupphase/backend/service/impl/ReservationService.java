@@ -136,7 +136,10 @@ public class ReservationService implements IReservationService {
         Optional<Performance> performance = this.performanceRepository.findById(seats.getFirst().getPerformanceId());
         if (performance.isPresent()) {
             Duration timeDifference = Duration.between(now, performance.get().getStartTime());
-            if (timeDifference.toMinutes() < 30) {
+            if (timeDifference.isZero() || timeDifference.isNegative())  {
+                LOGGER.warn("Cant reserve or purchase seat for performance that already started for id:  {}", performance.get().getId());
+                errors.add("Cant reserve or purchase seat for performance that already started");
+            } else if (timeDifference.toMinutes() < 30 && !checkout) {
                 LOGGER.warn("Cant reserve seat for performance starting in 30 minutes for id:  {}", performance.get().getId());
                 errors.add("Cant reserve seat for performance starting in 30 minutes");
             }
