@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './workflow-start.component.html',
   styleUrls: ['./workflow-start.component.scss'],
   standalone: true,
-  imports: [CommonModule]
+  imports: [CommonModule],
 })
 export class WorkflowStartComponent {
   constructor(

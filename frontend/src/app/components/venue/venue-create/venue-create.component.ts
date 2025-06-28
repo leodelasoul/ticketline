@@ -39,12 +39,12 @@ export class VenueCreateComponent implements OnInit {
     // Check if we're in workflow mode
     this.route.queryParams.subscribe(params => {
       this.isWorkflowMode = params['workflow'] === 'true';
-      
+
       if (this.isWorkflowMode) {
         this.workflowService.startWorkflow();
       }
     });
-    
+
     // Check if we have a venue from the workflow
     this.workflowService.getVenue().subscribe(venue => {
       if (venue) {

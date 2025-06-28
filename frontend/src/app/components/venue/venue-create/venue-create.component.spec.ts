@@ -8,9 +8,8 @@ describe('VenueCreateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VenueCreateComponent]
-    })
-    .compileComponents();
+      imports: [VenueCreateComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(VenueCreateComponent);
     component = fixture.componentInstance;

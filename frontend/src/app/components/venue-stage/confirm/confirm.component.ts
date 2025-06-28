@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
   templateUrl: './confirm.component.html',
   styleUrls: ['./confirm.component.scss'],
   standalone: true,
-  imports: [CommonModule]
+  imports: [CommonModule],
 })
 export class VenueStageConfirmComponent implements OnInit {
   venue: Venue | null = null;
@@ -85,7 +85,7 @@ export class VenueStageConfirmComponent implements OnInit {
         this.isLoading = false;
         this.error = err.error?.message || 'An error occurred while saving venue and stage';
         this.toastr.error(this.error, 'Error');
-      }
+      },
     });
   }
 
@@ -112,10 +112,8 @@ export class VenueStageConfirmComponent implements OnInit {
     if (!this.stage || !this.stage.sectors) {
       return 0;
     }
-    
-    return this.stage.sectors.reduce((total, sector) => {
-      return total + (sector.seats?.length || 0);
-    }, 0);
+
+    return this.stage.sectors.reduce((total, sector) => total + (sector.seats?.length || 0), 0);
   }
 
   /**
@@ -125,12 +123,13 @@ export class VenueStageConfirmComponent implements OnInit {
     if (!this.stage || !this.stage.sectors) {
       return 0;
     }
-    
-    return this.stage.sectors.filter(sector => {
-      // Assuming a sector with only standing spots has a specific property or pattern
-      // This logic might need adjustment based on your actual data model
-      return sector.seats?.some(seat => seat.type === 'STANDING') || false;
-    }).length;
+
+    return this.stage.sectors.filter(
+      sector =>
+        // Assuming a sector with only standing spots has a specific property or pattern
+        // This logic might need adjustment based on your actual data model
+        sector.seats?.some(seat => seat.type === 'STANDING') || false
+    ).length;
   }
 
   /**
@@ -140,12 +139,13 @@ export class VenueStageConfirmComponent implements OnInit {
     if (!this.stage || !this.stage.sectors) {
       return 0;
     }
-    
-    return this.stage.sectors.filter(sector => {
-      // Assuming a sector with only seating spots has a specific property or pattern
-      // This logic might need adjustment based on your actual data model
-      return sector.seats?.some(seat => seat.type === 'SEATING') || false;
-    }).length;
+
+    return this.stage.sectors.filter(
+      sector =>
+        // Assuming a sector with only seating spots has a specific property or pattern
+        // This logic might need adjustment based on your actual data model
+        sector.seats?.some(seat => seat.type === 'SEATING') || false
+    ).length;
   }
 
   /**
