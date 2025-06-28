@@ -1,8 +1,17 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueAndStageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
+import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.VenueMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
@@ -16,17 +25,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
+
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-
 
 @ActiveProfiles({"test"})
 @ExtendWith(MockitoExtension.class)
@@ -36,12 +49,21 @@ class VenueServiceTest {
     private VenueRepository venueRepository;
 
     @Mock
-    private VenueMapper venueMapper;
-    private VenueService venueService;
     private StageRepository stageRepository;
+
+    @Mock
     private SectorRepository sectorRepository;
+
+    @Mock
     private SeatRepository seatRepository;
+
+    @Mock
+    private VenueMapper venueMapper;
+
+    @Mock
     private StageMapper stageMapper;
+
+    private VenueService venueService;
 
     @BeforeEach
     void setUp() {
@@ -177,5 +199,258 @@ class VenueServiceTest {
         verify(venueRepository, times(1)).existsById(nonExistentId);
         verify(venueMapper, never()).venueDtoToVenue(any(VenueDetailDto.class));
         verify(venueRepository, never()).save(any(Venue.class));
+    }
+
+    @Test
+    void createVenueWithStage_withValidData_shouldReturnCreatedVenueAndStage() throws ValidationException {
+        VenueDetailDto venueDto = new VenueDetailDto();
+        venueDto.setName("Test Venue");
+        venueDto.setStreet("Test Street");
+        venueDto.setCity("Test City");
+
+        SeatDto seatDto = new SeatDto();
+        seatDto.setRowNumber(1);
+        seatDto.setColumnNumber(1);
+        seatDto.setType(SeatType.SEATING);
+
+        List<SeatDto> seats = List.of(seatDto);
+
+        SectorWithSeatsDto sectorDto = new SectorWithSeatsDto();
+        sectorDto.setName("Test Sector");
+        sectorDto.setSeats(seats);
+
+        List<SectorWithSeatsDto> sectors = List.of(sectorDto);
+
+        StageWithSectorsAndSeatsDto stageDto = new StageWithSectorsAndSeatsDto();
+        stageDto.setName("Test Stage");
+        stageDto.setSectors(sectors);
+
+        VenueAndStageDto inputDto = VenueAndStageDto.builder()
+                .venue(venueDto)
+                .stage(stageDto)
+                .build();
+
+        // Mock venue 
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setName("Test Venue");
+
+        when(venueMapper.venueDetailDtoToVenue(venueDto)).thenReturn(venue);
+        when(venueRepository.save(venue)).thenReturn(venue);
+
+        // Mock stage 
+        Stage stage = new Stage();
+        stage.setId(1L);
+        stage.setName("Test Stage");
+        stage.setVenue(venue);
+
+        when(stageRepository.save(any(Stage.class))).thenReturn(stage);
+
+        // Mock sector
+        Sector sector = new Sector();
+        sector.setId(1L);
+        sector.setName("Test Sector");
+
+        when(sectorRepository.save(any(Sector.class))).thenReturn(sector);
+
+        // Mock seat 
+        when(seatRepository.saveAll(anyList())).thenReturn(List.of(new Seat()));
+
+        // Mock stage retrieval after creation
+        when(stageRepository.findById(1L)).thenReturn(Optional.of(stage));
+
+        // Mock mapping to DTOs
+        when(venueMapper.venueToVenueDetailDto(venue)).thenReturn(venueDto);
+        when(stageMapper.stageToStageWithSectorsAndSeatsDto(stage)).thenReturn(stageDto);
+
+        VenueAndStageDto result = venueService.createVenueWithStage(inputDto);
+
+        assertNotNull(result);
+        assertEquals(venueDto, result.getVenue());
+        assertEquals(stageDto, result.getStage());
+
+        verify(venueMapper).venueDetailDtoToVenue(venueDto);
+        verify(venueRepository).save(venue);
+        verify(stageRepository).save(any(Stage.class));
+        verify(sectorRepository).save(any(Sector.class));
+        verify(seatRepository).saveAll(anyList());
+        verify(stageRepository).findById(1L);
+        verify(venueMapper).venueToVenueDetailDto(venue);
+        verify(stageMapper).stageToStageWithSectorsAndSeatsDto(stage);
+    }
+
+    @Test
+    void createVenueWithStage_withNoSectors_shouldCreateVenueAndStageWithoutSectors() throws ValidationException {
+        VenueDetailDto venueDto = new VenueDetailDto();
+        venueDto.setName("Test Venue");
+
+        StageWithSectorsAndSeatsDto stageDto = new StageWithSectorsAndSeatsDto();
+        stageDto.setName("Test Stage");
+        stageDto.setSectors(null);
+
+        VenueAndStageDto inputDto = VenueAndStageDto.builder()
+                .venue(venueDto)
+                .stage(stageDto)
+                .build();
+
+        // Mock venue 
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setName("Test Venue");
+
+        when(venueMapper.venueDetailDtoToVenue(venueDto)).thenReturn(venue);
+        when(venueRepository.save(venue)).thenReturn(venue);
+
+        // Mock stage 
+        Stage stage = new Stage();
+        stage.setId(1L);
+        stage.setName("Test Stage");
+        stage.setVenue(venue);
+
+        when(stageRepository.save(any(Stage.class))).thenReturn(stage);
+        when(stageRepository.findById(1L)).thenReturn(Optional.of(stage));
+
+        // Mock mapping to DTOs
+        when(venueMapper.venueToVenueDetailDto(venue)).thenReturn(venueDto);
+        when(stageMapper.stageToStageWithSectorsAndSeatsDto(stage)).thenReturn(stageDto);
+
+        VenueAndStageDto result = venueService.createVenueWithStage(inputDto);
+
+        assertNotNull(result);
+        assertEquals(venueDto, result.getVenue());
+        assertEquals(stageDto, result.getStage());
+
+        verify(venueMapper).venueDetailDtoToVenue(venueDto);
+        verify(venueRepository).save(venue);
+        verify(stageRepository).save(any(Stage.class));
+        verify(sectorRepository, never()).save(any(Sector.class));
+        verify(seatRepository, never()).saveAll(anyList());
+        verify(stageRepository).findById(1L);
+        verify(venueMapper).venueToVenueDetailDto(venue);
+        verify(stageMapper).stageToStageWithSectorsAndSeatsDto(stage);
+    }
+
+    @Test
+    void createVenueWithStage_withSectorsButNoSeats_shouldCreateVenueStageAndSectors() throws ValidationException {
+        VenueDetailDto venueDto = new VenueDetailDto();
+        venueDto.setName("Test Venue");
+
+        SectorWithSeatsDto sectorDto = new SectorWithSeatsDto();
+        sectorDto.setName("Test Sector");
+        sectorDto.setSeats(null);
+
+        List<SectorWithSeatsDto> sectors = List.of(sectorDto);
+
+        StageWithSectorsAndSeatsDto stageDto = new StageWithSectorsAndSeatsDto();
+        stageDto.setName("Test Stage");
+        stageDto.setSectors(sectors);
+
+        VenueAndStageDto inputDto = VenueAndStageDto.builder()
+                .venue(venueDto)
+                .stage(stageDto)
+                .build();
+
+        // Mock venue 
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setName("Test Venue");
+
+        when(venueMapper.venueDetailDtoToVenue(venueDto)).thenReturn(venue);
+        when(venueRepository.save(venue)).thenReturn(venue);
+
+        // Mock stage
+        Stage stage = new Stage();
+        stage.setId(1L);
+        stage.setName("Test Stage");
+        stage.setVenue(venue);
+
+        when(stageRepository.save(any(Stage.class))).thenReturn(stage);
+
+        // Mock sector
+        Sector sector = new Sector();
+        sector.setId(1L);
+        sector.setName("Test Sector");
+
+        when(sectorRepository.save(any(Sector.class))).thenReturn(sector);
+        when(stageRepository.findById(1L)).thenReturn(Optional.of(stage));
+
+        // Mock mapping to DTOs
+        when(venueMapper.venueToVenueDetailDto(venue)).thenReturn(venueDto);
+        when(stageMapper.stageToStageWithSectorsAndSeatsDto(stage)).thenReturn(stageDto);
+
+        VenueAndStageDto result = venueService.createVenueWithStage(inputDto);
+
+        assertNotNull(result);
+        assertEquals(venueDto, result.getVenue());
+        assertEquals(stageDto, result.getStage());
+
+        verify(venueMapper).venueDetailDtoToVenue(venueDto);
+        verify(venueRepository).save(venue);
+        verify(stageRepository).save(any(Stage.class));
+        verify(sectorRepository).save(any(Sector.class));
+        verify(seatRepository, never()).saveAll(anyList());
+        verify(stageRepository).findById(1L);
+        verify(venueMapper).venueToVenueDetailDto(venue);
+        verify(stageMapper).stageToStageWithSectorsAndSeatsDto(stage);
+    }
+
+    @Test
+    void createVenueWithStage_withEmptySeats_shouldCreateVenueStageAndSectorsWithoutSeats() throws ValidationException {
+        VenueDetailDto venueDto = new VenueDetailDto();
+        venueDto.setName("Test Venue");
+
+        SectorWithSeatsDto sectorDto = new SectorWithSeatsDto();
+        sectorDto.setName("Test Sector");
+        sectorDto.setSeats(new ArrayList<>());
+
+        List<SectorWithSeatsDto> sectors = List.of(sectorDto);
+
+        StageWithSectorsAndSeatsDto stageDto = new StageWithSectorsAndSeatsDto();
+        stageDto.setName("Test Stage");
+        stageDto.setSectors(sectors);
+
+        VenueAndStageDto inputDto = VenueAndStageDto.builder()
+                .venue(venueDto)
+                .stage(stageDto)
+                .build();
+
+        Venue venue = new Venue();
+        venue.setId(1L);
+        venue.setName("Test Venue");
+
+        when(venueMapper.venueDetailDtoToVenue(venueDto)).thenReturn(venue);
+        when(venueRepository.save(venue)).thenReturn(venue);
+
+        Stage stage = new Stage();
+        stage.setId(1L);
+        stage.setName("Test Stage");
+        stage.setVenue(venue);
+
+        when(stageRepository.save(any(Stage.class))).thenReturn(stage);
+
+        Sector sector = new Sector();
+        sector.setId(1L);
+        sector.setName("Test Sector");
+
+        when(sectorRepository.save(any(Sector.class))).thenReturn(sector);
+        when(stageRepository.findById(1L)).thenReturn(Optional.of(stage));
+
+        when(venueMapper.venueToVenueDetailDto(venue)).thenReturn(venueDto);
+        when(stageMapper.stageToStageWithSectorsAndSeatsDto(stage)).thenReturn(stageDto);
+
+        VenueAndStageDto result = venueService.createVenueWithStage(inputDto);
+
+        assertNotNull(result);
+        assertEquals(venueDto, result.getVenue());
+        assertEquals(stageDto, result.getStage());
+
+        verify(venueMapper).venueDetailDtoToVenue(venueDto);
+        verify(venueRepository).save(venue);
+        verify(stageRepository).save(any(Stage.class));
+        verify(sectorRepository).save(any(Sector.class));
+        verify(seatRepository, never()).saveAll(anyList());
+        verify(stageRepository).findById(1L);
+        verify(venueMapper).venueToVenueDetailDto(venue);
+        verify(stageMapper).stageToStageWithSectorsAndSeatsDto(stage);
     }
 }
