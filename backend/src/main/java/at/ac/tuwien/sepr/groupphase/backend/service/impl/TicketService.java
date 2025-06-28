@@ -16,13 +16,6 @@ import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
-import java.awt.Color;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -34,6 +27,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.awt.Color;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class TicketService implements ITicketService {
@@ -54,7 +54,7 @@ public class TicketService implements ITicketService {
     @Override
     public ImageDto generateSingleTicket(Long reservationId) {
         LOGGER.debug("Generating single ticket for reservation {}", reservationId);
-        if (! reservationRepository.existTicketBought(reservationId)) {
+        if (!reservationRepository.existTicketBought(reservationId)) {
             throw new NotFoundException("There are no active tickets with given parameters");
         }
         List<Reservation> reservations = new ArrayList<>();
@@ -65,7 +65,7 @@ public class TicketService implements ITicketService {
     @Override
     public ImageDto generateTicketsFromEntireOrder(Long orderId) {
         LOGGER.debug("Generating tickets from order {}", orderId);
-        if (! reservationRepository.existTicketBoughtByOrderId(orderId)) {
+        if (!reservationRepository.existTicketBoughtByOrderId(orderId)) {
             throw new NotFoundException("Thera are no active tickets for this order");
         }
         List<Reservation> reservations = reservationRepository.findReservationsByOrderId(orderId);
@@ -131,13 +131,13 @@ public class TicketService implements ITicketService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 11);
             cs.newLineAtOffset(margin + 200, y - 30);
             cs.showText("TicketNr.: " + invoice.getInvoiceNumber() + "-" + (reservation.getId() + 8919));
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText("OrderNr.: " + invoice.getInvoiceNumber());
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText("Order Date: " + invoice.getCreationDate().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText("Payment: Karte");
-            cs.newLineAtOffset(0, - 15);
+            cs.newLineAtOffset(0, -15);
             cs.showText("Email: " + reservation.getOrder().getEmail());
             cs.endText();
 
@@ -228,9 +228,9 @@ public class TicketService implements ITicketService {
             cs.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 7);
             cs.newLineAtOffset(450, y - 50);
             cs.showText("TicketSystem GmbH");
-            cs.newLineAtOffset(0, - 10);
+            cs.newLineAtOffset(0, -10);
             cs.showText("Musterstrasse 1/3");
-            cs.newLineAtOffset(0, - 10);
+            cs.newLineAtOffset(0, -10);
             cs.showText("1010 Wien");
             cs.endText();
 

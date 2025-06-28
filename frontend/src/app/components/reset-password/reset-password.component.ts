@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { UserService } from 'src/app/services/user.service';
+import { handleError } from '../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-reset-password',
@@ -23,11 +24,8 @@ export class ResetPasswordComponent {
     this.userService.passwordReset(this.email).subscribe({
       next: () => {
         form.reset();
-        this.toastr.success('A password reset link has been sent to your email.', 'Success');
+        this.toastr.success('A password reset link has been sent to your email if present.', 'Success');
         this.route.navigate(['/login']);
-      },
-      error: error => {
-        console.error('Error sending password reset link:', error);
       },
     });
   }

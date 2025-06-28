@@ -2,9 +2,9 @@ package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
+import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 @Component
 public class SectorMapper {

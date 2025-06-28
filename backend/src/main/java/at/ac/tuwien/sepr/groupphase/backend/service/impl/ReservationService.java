@@ -15,6 +15,15 @@ import at.ac.tuwien.sepr.groupphase.backend.scheduler.Scheduler;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.lang.invoke.MethodHandles;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -26,15 +35,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReservationService implements IReservationService {
@@ -66,7 +66,7 @@ public class ReservationService implements IReservationService {
     @Transactional
     public void init() {
         LOGGER.info("Initializing Schedulers for Reservations");
-        if (! (environment.matchesProfiles("test"))) {
+        if (!(environment.matchesProfiles("test"))) {
             scheduler.startUpClearPendingReservations();
             List<Performance> pastPerformances = performanceRepository.findPerformanceByStartTimeBefore(LocalDateTime.now().plusMinutes(30));
             for (Performance performance : pastPerformances) {
@@ -146,15 +146,15 @@ public class ReservationService implements IReservationService {
         List<Long> duplicateSeatIds = new ArrayList<>();
         for (SeatWithPerformanceAndStatusDto seat : seats) {
             Long seatId = seat.getId();
-            if (! uniqueSeatIds.add(seatId)) {
+            if (!uniqueSeatIds.add(seatId)) {
                 duplicateSeatIds.add(seatId);
             }
         }
-        if (! duplicateSeatIds.isEmpty()) {
+        if (!duplicateSeatIds.isEmpty()) {
             LOGGER.warn("Duplicate seat IDs found: {}", duplicateSeatIds);
             errors.add("Duplicated seats present");
         }
-        if (! errors.isEmpty()) {
+        if (!errors.isEmpty()) {
             throw new ValidationException("Validation errors", errors);
         }
         long reservationNumber = this.reservationRepository.findMaxReservationNumber() + 1;

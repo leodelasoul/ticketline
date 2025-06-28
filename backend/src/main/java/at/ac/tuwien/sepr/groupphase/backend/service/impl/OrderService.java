@@ -17,15 +17,15 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IOrderService;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 @Service
 public class OrderService implements IOrderService {
@@ -101,7 +101,7 @@ public class OrderService implements IOrderService {
         Order savedOrder = orderRepository.save(order);
         invoiceService.createInvoice(savedOrder.getId());
         Long reservationNumber = checkoutDto.getReservationInfo().getReservationNumber();
-        if (! reservationRepository.existsByNumber(reservationNumber)) {
+        if (!reservationRepository.existsByNumber(reservationNumber)) {
             throw new NotFoundException("The given reservation does not exist");
         }
         reservationRepository.updateReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), reservationNumber, email);
@@ -123,7 +123,7 @@ public class OrderService implements IOrderService {
 
         Long seatId = checkoutDto.getSingleSeatId();
 
-        if (! reservationRepository.existsByNumber(checkoutDto.getReservationInfo().getReservationNumber())) {
+        if (!reservationRepository.existsByNumber(checkoutDto.getReservationInfo().getReservationNumber())) {
             throw new NotFoundException("There is no reservation with given Performance and Seat");
         }
         reservationRepository.updateSingleReservationToBought(ReservationStatus.BOUGHT, savedOrder.getId(), newReservationNumber, seatId, email, performanceId);

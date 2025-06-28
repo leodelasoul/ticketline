@@ -5,10 +5,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithReservationIdDt
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
+import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 
 @Component

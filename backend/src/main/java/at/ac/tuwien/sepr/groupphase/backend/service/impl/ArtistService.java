@@ -4,21 +4,20 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.ArtistMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ArtistRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IArtistService;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
 
 @Service
 public class ArtistService implements IArtistService {
 
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ArtistRepository artistRepository;
     private final ArtistMapper artistMapper;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
 
     @Autowired

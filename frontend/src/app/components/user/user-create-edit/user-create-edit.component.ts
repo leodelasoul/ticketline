@@ -176,7 +176,7 @@ export class UserCreateEditComponent implements OnInit {
                 timeOut: 10000,
               }
             );
-          } else {
+          } else if (this.mode == UserCreateEditMode.EDIT) {
             this.toastr.success(
               `User ${this.user.firstName} ${this.user.lastName} successfully ${this.modeActionFinished}.`,
               'Success',
@@ -185,8 +185,8 @@ export class UserCreateEditComponent implements OnInit {
                 timeOut: 10000,
               }
             );
+            this.router.navigate(['/user']);
           }
-          this.router.navigate(['/user']);
         },
         error: error => {
           this.isLoading = false;

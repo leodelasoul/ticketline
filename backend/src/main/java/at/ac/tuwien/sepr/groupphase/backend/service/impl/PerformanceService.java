@@ -6,14 +6,14 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.PerformanceMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.IPerformanceService;
-import java.lang.invoke.MethodHandles;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.lang.invoke.MethodHandles;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PerformanceService implements IPerformanceService {
@@ -39,7 +39,7 @@ public class PerformanceService implements IPerformanceService {
             .collect(Collectors.toList());
 
         // fetch performances with prices
-        if (! performanceIds.isEmpty()) {
+        if (!performanceIds.isEmpty()) {
             List<Performance> performancesWithPrices =
                 performanceRepository.fetchPerformancesWithPrices(performanceIds);
 

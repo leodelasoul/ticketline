@@ -8,9 +8,9 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniquePerformanceSeatWhenActiveStatus;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import java.util.List;
 
 /**
  * Validator for checking if given Reservation has unique Performance and Seat, when reservation status is not cancelled.
@@ -43,7 +43,7 @@ public class UniquePerformanceSeatWhenActiveStatusValidator implements Constrain
 
             List<Reservation> reservations = reservationRepository.findReservationsByPerformanceIdAndSeatId(seat.getPerformanceId(), seat.getId());
 
-            if (! reservations.isEmpty()) {
+            if (!reservations.isEmpty()) {
                 for (Reservation r : reservations) {
                     if (r.getStatus() == ReservationStatus.PICKUP || r.getStatus() == ReservationStatus.BOUGHT) {
                         hasViolation = true;
@@ -53,6 +53,6 @@ public class UniquePerformanceSeatWhenActiveStatusValidator implements Constrain
             }
         }
 
-        return ! hasViolation;
+        return !hasViolation;
     }
 }

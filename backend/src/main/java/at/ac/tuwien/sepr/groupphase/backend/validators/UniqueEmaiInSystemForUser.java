@@ -31,14 +31,14 @@ public class UniqueEmaiInSystemForUser implements ConstraintValidator<UniqueEmai
             }
             Long id = null;
 
-            if (! idField.isEmpty()) {
+            if (!idField.isEmpty()) {
                 id = (Long) wrapper.getPropertyValue(idField);
             }
 
             boolean emailExists = (id == null)
                 ? userRepository.existsByEmail(email)
                 : userRepository.existsByEmailAndIdNot(email, id);
-            return ! emailExists;
+            return !emailExists;
         } catch (Exception e) {
             return false;
         }

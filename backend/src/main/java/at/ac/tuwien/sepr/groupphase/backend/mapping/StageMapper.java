@@ -6,9 +6,9 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
+import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 
 @Component
 public class StageMapper {
@@ -79,7 +79,7 @@ public class StageMapper {
         // Fetch sectors for this stage from the repository
         List<Sector> sectors = sectorRepository.findByStageId(stage.getId());
 
-        if (sectors != null && ! sectors.isEmpty()) {
+        if (sectors != null && !sectors.isEmpty()) {
             List<StageWithSectorsAndSeatsDto.SectorWithSeatsDto> sectorDtos = sectors.stream()
                 .map(sector -> {
                     StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = sectorToSectorWithSeatsDto(sector);
