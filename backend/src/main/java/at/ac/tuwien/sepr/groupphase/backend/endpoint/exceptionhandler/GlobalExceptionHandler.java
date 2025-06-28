@@ -8,13 +8,6 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.OnlySelfUpdateException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.PaginationException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
@@ -32,6 +25,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import java.lang.invoke.MethodHandles;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Register all your Java exceptions here to map them into meaningful HTTP exceptions.
@@ -58,7 +58,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         for (ObjectError error : ex.getBindingResult().getGlobalErrors()) {
             globalErrors.add(error.getDefaultMessage());
         }
-        if (! globalErrors.isEmpty() || ! fieldErrors.isEmpty()) {
+        if (!globalErrors.isEmpty() || !fieldErrors.isEmpty()) {
             allErrors = ex.getBindingResult()
                 .getAllErrors()
                 .stream()
@@ -69,16 +69,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("timestamp", new Date());
         body.put("status", status.value());
         body.put("message", "Validation failed");
-        if (! fieldErrors.isEmpty()) {
+        if (!fieldErrors.isEmpty()) {
             body.put("errors", fieldErrors);
         }
-        if (! globalErrors.isEmpty()) {
+        if (!globalErrors.isEmpty()) {
             body.put("errors", globalErrors);
         }
-        if (! allErrors.isEmpty()) {
+        if (!allErrors.isEmpty()) {
             body.put("errors", allErrors);
         }
-
+        LOGGER.error("{} was thrown with errors {}", ex.getClass(), allErrors);
         return new ResponseEntity<>(body, headers, status);
     }
 
@@ -90,6 +90,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Not found");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
@@ -102,7 +103,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Unauthorized");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.UNAUTHORIZED);
     }
 
@@ -114,7 +115,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Forbidden");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
     }
 
@@ -126,7 +127,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Bad Request");
         body.put("message", ex.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -138,7 +139,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Not Found");
         body.put("message", ex.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
     }
 
@@ -150,7 +151,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Bad Request");
         body.put("message", ex.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -162,7 +163,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Image Upload Error");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.UNPROCESSABLE_ENTITY);
     }
 
@@ -174,7 +175,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Forbidden");
         body.put("message", ex.getMessage());
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.FORBIDDEN);
     }
 
@@ -186,7 +187,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Validation Errors");
         body.put("message", String.join(" and ", ex.errors()));
         body.put("path", ((ServletWebRequest) request).getRequest().getRequestURI());
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
     }
 
@@ -198,7 +199,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         body.put("error", "Conflict Errors");
         body.put("message", ex.getMessage());
         body.put("path", request.getDescription(false).replace("uri=", ""));
-
+        LOGGER.error("{} was thrown with message {}", ex.getClass(), ex.getMessage());
         return new ResponseEntity<>(body, HttpStatus.CONFLICT);
     }
 }

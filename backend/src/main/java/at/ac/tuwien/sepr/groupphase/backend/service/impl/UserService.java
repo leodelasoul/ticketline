@@ -22,11 +22,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import org.apache.commons.text.RandomStringGenerator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,6 +36,11 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserService implements IUserService {
@@ -52,8 +52,8 @@ public class UserService implements IUserService {
     private final UserMapper userMapper;
     private final VerificationCodeRepository verificationCodeRepository;
     private final Scheduler scheduler;
-    private int loginAttempts = 0;
     private final IEmailService emailService;
+    private int loginAttempts = 0;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
@@ -91,7 +91,7 @@ public class UserService implements IUserService {
             if (applicationUser.getBlocked()) {
                 throw new LockedException("User account is blocked");
             }
-            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), ! applicationUser.getBlocked(), true, true, true, grantedAuthorities);
+            return new org.springframework.security.core.userdetails.User(applicationUser.getEmail(), applicationUser.getPassword(), !applicationUser.getBlocked(), true, true, true, grantedAuthorities);
         } catch (NotFoundException e) {
             throw new UsernameNotFoundException(e.getMessage(), e);
         }
@@ -131,7 +131,7 @@ public class UserService implements IUserService {
         if (user == null) {
             throw new NotFoundException("User does not exist");
         }
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.blockUser(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
@@ -183,8 +183,8 @@ public class UserService implements IUserService {
             user.setBlocked(userDto.getBlocked());
         }
         user.setDateOfBirth(userDto.getDateOfBirth());
-        if (userDto.getPassword() != null && ! userDto.getPassword().isEmpty()) {
-            if (! isBCryptHash(userDto.getPassword())) {
+        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
+            if (!isBCryptHash(userDto.getPassword())) {
                 user.setPassword(passwordEncoder.encode(userDto.getPassword()));
             } else {
                 user.setPassword(userDto.getPassword());
@@ -284,11 +284,11 @@ public class UserService implements IUserService {
     @Transactional
     public void deleteUser(long id) throws NotFoundException {
         LOGGER.debug("Delete user with id {}", id);
-        if (! userRepository.existsById(id)) {
+        if (!userRepository.existsById(id)) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
         }
         User user = userRepository.findUserById(id);
-        if (! (user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
+        if (!(user.getAdmin() && userRepository.countByAdminIsTrueAndBlockedIsFalse() <= 1)) {
             userRepository.deleteById(id);
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
@@ -297,7 +297,7 @@ public class UserService implements IUserService {
     }
 
     @Override
-    public UserRegisterResponseDto forgotPassword(UserDetailDto userDto) {
+    public UserRegisterResponseDto forgotPassword(UserDetailDto userDto, String frontendUrl) {
         LOGGER.debug("Forgot password for user {}", userDto.getEmail());
         String tempPassword = new RandomStringGenerator.Builder()
             .withinRange('0', 'z')
@@ -308,8 +308,8 @@ public class UserService implements IUserService {
         UserRegisterResponseDto userData = this.createVerificationCode(new UserCreateDto(userDto.getEmail(), tempPassword,
             userDto.isAdmin(), userDto.getFirstName(), userDto.getLastName(), userDto.getDateOfBirth(),
             userDto.isBlocked()));
-
-        String userVerificationCode = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
+        String localOrProdUri = frontendUrl.contains("localhost") ? frontendUrl : "https://25ss-se-pr-inso-19-emmxu8wosbtror3uurxnx.apps.student.inso-w.at";
+        String userVerificationCode = String.format(localOrProdUri + "/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
 
         this.emailService.sendPasswordResetEmail(userData, userVerificationCode, tempPassword);
         return userData;

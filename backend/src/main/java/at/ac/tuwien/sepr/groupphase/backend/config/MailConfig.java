@@ -1,10 +1,10 @@
 package at.ac.tuwien.sepr.groupphase.backend.config;
 
-import java.util.Properties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import java.util.Properties;
 
 @Configuration
 public class MailConfig {
@@ -16,7 +16,7 @@ public class MailConfig {
         mailSender.setPort(587);
 
         mailSender.setUsername("ticketline425@gmail.com");
-        mailSender.setPassword("zdqf ladq chfc sujt");
+        mailSender.setPassword("imwi ntwy syua fjfs");
 
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");

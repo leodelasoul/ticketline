@@ -10,7 +10,7 @@ import { convertEventListDtoToEvent, EventListDto, EventSearchDto } from '../../
 import { formatDate } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ToastrModule, ToastrService } from 'ngx-toastr';
-import { parseLocalDateToString } from '../../shared/pagination/helper.functions';
+import { handleError, parseLocalDateToString } from '../../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-create-news',
@@ -120,31 +120,13 @@ export class CreateNewsComponent implements OnInit {
             timeOut: 1000,
           });
         },
-        error: error => this.handleError(error),
+        error: error => handleError(error, this.toastr),
       });
     }
   }
 
   formatEvent(event: EventListDto | null): string {
     return event ? `${event.name} (${event.city})` : '';
-  }
-
-  private handleError(error: any) {
-    this.error = true;
-
-    let message = 'An unknown error occured';
-    if (typeof error.error === 'object') {
-      if (error.error.errors) {
-        message = Object.values(error.error.errors).join('\n');
-      } else {
-        message = error.error.detail || error.error.message || error.error.error || 'An error occurred.';
-      }
-    } else if (typeof error.error === 'string') {
-      message = error.error?.detail || error.error?.error || 'Validation error';
-    }
-
-    this.errorMessage = message;
-    this.toastr.error(message, 'Error');
   }
 
   ngOnInit(): void {

@@ -5,11 +5,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Reservation;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.ICallerVerificationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
-import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.lang.invoke.MethodHandles;
 
 @Service
 public class CallerVerificationService implements ICallerVerificationService {

@@ -11,6 +11,7 @@ import { User } from 'src/app/dtos/user';
 import { ToastrService } from 'ngx-toastr';
 import { SeatReservationRequestDto } from 'src/app/dtos/reservation';
 import { SeatWithReservationIdDto } from '../../../dtos/seat';
+import { handleError } from '../../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-seating-plan',
@@ -499,7 +500,7 @@ export class SeatingPlanComponent implements OnInit {
           this.router.navigate(['/event']);
         },
         error: error => {
-          this.handleError(error);
+          handleError(error, this.toastService);
         },
       });
   }
@@ -539,34 +540,8 @@ export class SeatingPlanComponent implements OnInit {
           this.selectedSeats = [];
           this.router.navigate(['/checkout'], { state: { stateData } });
         },
-        error: error => this.handleError(error),
+        error: error => handleError(error, this.toastService),
       });
-  }
-
-  private handleError(error: any): void {
-    const errorMessages = [];
-    if (error.status === 400) {
-      if (error.error?.errors || error.error) {
-        const extractedError = error.error.errors ? error.error.errors : error.error;
-        for (const field in extractedError) {
-          // eslint-disable-next-line no-prototype-builtins
-          if (extractedError.hasOwnProperty(field)) {
-            const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
-            errorMessages.push(`<strong>${formattedField}:</strong> ${extractedError[field]}`);
-          }
-        }
-      }
-      this.toastService.error(`<div class="text-left">${errorMessages.join('<br>')}</div>`, 'Validation Errors', {
-        enableHtml: true,
-        timeOut: 10000,
-        closeButton: true,
-      });
-    } else {
-      this.toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
-        enableHtml: true,
-        timeOut: 5000,
-      });
-    }
   }
 
   getSectorName(seat: any): string {

@@ -19,7 +19,7 @@ public class StagesBelongToVenueValidator implements ConstraintValidator<StagesB
         Long venueId = eventCreateDto.getVenue().getId();
 
         for (PerformanceCreateDto performanceCreateDto : eventCreateDto.getPerformances()) {
-            if (! venueId.equals(performanceCreateDto.getStage().getVenueId())) {
+            if (!venueId.equals(performanceCreateDto.getStage().getVenueId())) {
                 return false;
             }
         }

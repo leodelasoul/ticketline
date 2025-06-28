@@ -35,19 +35,6 @@ import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.time.Month;
-import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +49,19 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.Month;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 
 
 @Service
@@ -227,13 +227,13 @@ public class EventService implements IEventService {
             }
         }
 
-        if (! conflictErrors.isEmpty()) {
+        if (!conflictErrors.isEmpty()) {
             throw new ConflictException("Time conflict", conflictErrors);
         }
 
         Event event = eventMapper.toEventEntity(eventCreateDto, venue);
 
-        if (image != null && ! image.isEmpty()) {
+        if (image != null && !image.isEmpty()) {
             String mimeType = image.getContentType();
             if (mimeType != null && mimeType.startsWith("image/")) {
                 try {
