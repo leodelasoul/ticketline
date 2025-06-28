@@ -1,5 +1,17 @@
 <div class="container mt-4">
-  <h1 class="fw-bold">Venues</h1>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Venues</h2>
+    <div>
+      <button class="btn btn-outline-primary me-2" routerLink="/venue/create">
+        <i class="bi bi-building-add"></i>
+        Add Venue
+      </button>
+      <button class="btn btn-primary" routerLink="/venue-stage/create" *ngIf="isAdmin()">
+        <i class="bi bi-plus-circle"></i>
+        Create Venue with Stage
+      </button>
+    </div>
+  </div>
 
   <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
     <strong>Error!</strong>

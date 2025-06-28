@@ -66,4 +66,8 @@ export class VenueService {
     const params = new HttpParams().set('searchTerm', searchTerm);
     return this.httpClient.get<Venue[]>(`${this.venueBaseUri}/search`, { params });
   }
+
+  createVenue(venue: Venue): Observable<Venue> {
+    return this.httpClient.post<Venue>(this.venueBaseUri, venue);
+  }
 }

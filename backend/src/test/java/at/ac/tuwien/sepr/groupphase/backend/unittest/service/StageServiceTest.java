@@ -1,5 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsStatusDto;
@@ -14,9 +15,13 @@ import at.ac.tuwien.sepr.groupphase.backend.enums.ReservationStatus;
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.StageMapper;
+import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
+import at.ac.tuwien.sepr.groupphase.backend.validators.UniqueStageRowColumnSectorValidator;
+import jakarta.validation.ConstraintViolation;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,16 +29,21 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.validation.Validator;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ActiveProfiles({"test"})
@@ -45,6 +55,9 @@ class StageServiceTest {
 
     @Mock
     private VenueRepository venueRepository;
+
+    @Mock
+    private Validator validator;
 
     @Mock
     private StageMapper stageMapper;
@@ -269,5 +282,59 @@ class StageServiceTest {
         assertEquals(1, seatDto.getNumber());
         assertEquals(performanceId, seatDto.getPerformanceId());
         assertEquals(ReservationStatus.BOUGHT, seatDto.getReservationStatus());
+    }
+
+    @Test
+    void twoSeatsWithSameRowAndNumber_shouldNotBeAllowedToBook() {
+        
+        List<SeatDto> invalidList1 = new ArrayList<>(); 
+
+        SeatDto seatDto1 = new SeatDto();
+        seatDto1.setRowNumber(1);
+        seatDto1.setColumnNumber(1);
+        seatDto1.setSectorId(1L);
+        seatDto1.setType(SeatType.SEATING);
+        invalidList1.add(seatDto1);
+
+        SeatDto seatDto2 = new SeatDto();
+        seatDto2.setRowNumber(1);
+        seatDto2.setColumnNumber(1);
+        seatDto2.setSectorId(1L);
+        seatDto2.setType(SeatType.SEATING);
+        invalidList1.add(seatDto2);
+
+        
+        // Create the validator
+        SeatRepository seatRepository = mock(SeatRepository.class);
+        UniqueStageRowColumnSectorValidator validator = new UniqueStageRowColumnSectorValidator(seatRepository);
+    
+        // Test the validator
+        boolean isValid = validator.isValid(invalidList1, null);
+        // Assert that validation fails because of duplicate seats
+        assertFalse(isValid, "Validation should fail for duplicate seats");
+        
+        // Test with valid list (no duplicates)
+        List<SeatDto> validList = new ArrayList<>();
+        
+        SeatDto validSeat1 = new SeatDto();
+        validSeat1.setRowNumber(1);
+        validSeat1.setColumnNumber(1);
+        validSeat1.setSectorId(1L);
+        validSeat1.setType(SeatType.SEATING);
+        validList.add(validSeat1);
+        
+        SeatDto validSeat2 = new SeatDto();
+        validSeat2.setRowNumber(1);
+        validSeat2.setColumnNumber(2);
+        validSeat2.setSectorId(1L);
+        validSeat2.setType(SeatType.SEATING);
+        validList.add(validSeat2);
+        
+        // Test the validator with valid list
+        boolean isValidForValidList = validator.isValid(validList, null);
+        
+        // Assert that validation passes for non-duplicate seats
+        assertTrue(isValidForValidList, "Validation should pass for non-duplicate seats");
+
     }
 }

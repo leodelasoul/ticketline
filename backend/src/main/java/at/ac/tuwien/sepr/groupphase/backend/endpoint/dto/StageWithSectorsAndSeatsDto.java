@@ -1,8 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
+import at.ac.tuwien.sepr.groupphase.backend.validators.ValidationGroups;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistVenueId;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,38 +27,10 @@ public class StageWithSectorsAndSeatsDto {
     @Size(max = MAX_NAME_LENGTH, message = "Name must not be longer than " + MAX_NAME_LENGTH + " characters")
     private String name;
 
-    @NotNull(message = "Venue ID must not be null")
+    @ExistVenueId(groups = ValidationGroups.Update.class)
     private Long venueId;
 
     private String venueName;
 
     private List<SectorWithSeatsDto> sectors;
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class SectorWithSeatsDto {
-        private Long id;
-
-        @NotBlank(message = "Name must not be blank")
-        @Size(max = MAX_NAME_LENGTH, message = "Name must not be longer than " + MAX_NAME_LENGTH + " characters")
-        private String name;
-
-        private List<SeatDto> seats;
-    }
-
-    @Getter
-    @Setter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    @Builder
-    public static class SeatDto {
-        private Long id;
-        private Integer rowNumber;
-        private Integer columnNumber;
-        private SeatType type;
-        private Long sectorId;
-    }
 }

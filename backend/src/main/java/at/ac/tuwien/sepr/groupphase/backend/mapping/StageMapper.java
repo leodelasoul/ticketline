@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Seat;
@@ -80,13 +82,13 @@ public class StageMapper {
         List<Sector> sectors = sectorRepository.findByStageId(stage.getId());
 
         if (sectors != null && !sectors.isEmpty()) {
-            List<StageWithSectorsAndSeatsDto.SectorWithSeatsDto> sectorDtos = sectors.stream()
+            List<SectorWithSeatsDto> sectorDtos = sectors.stream()
                 .map(sector -> {
-                    StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = sectorToSectorWithSeatsDto(sector);
+                    SectorWithSeatsDto sectorDto = sectorToSectorWithSeatsDto(sector);
 
                     // Filter seats to only include those belonging to this stage
                     if (sectorDto != null && sectorDto.getSeats() != null) {
-                        List<StageWithSectorsAndSeatsDto.SeatDto> stageSeats = sectorDto.getSeats().stream()
+                        List<SeatDto> stageSeats = sectorDto.getSeats().stream()
                             .filter(seat -> stage.getSeats().stream()
                                 .anyMatch(stageSeat -> stageSeat.getId().equals(seat.getId())))
                             .collect(Collectors.toList());
@@ -109,13 +111,13 @@ public class StageMapper {
      * @param sector the sector entity to convert
      * @return the converted sector DTO with seats
      */
-    private StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorToSectorWithSeatsDto(Sector sector) {
+    private SectorWithSeatsDto sectorToSectorWithSeatsDto(Sector sector) {
         if (sector == null) {
             return null;
         }
 
 
-        StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto = new StageWithSectorsAndSeatsDto.SectorWithSeatsDto();
+        SectorWithSeatsDto sectorDto = new SectorWithSeatsDto();
         sectorDto.setId(sector.getId());
         sectorDto.setName(sector.getName());
 
@@ -134,12 +136,12 @@ public class StageMapper {
      * @param seat the seat entity to convert
      * @return the converted seat DTO
      */
-    private StageWithSectorsAndSeatsDto.SeatDto seatToSeatDto(Seat seat) {
+    private SeatDto seatToSeatDto(Seat seat) {
         if (seat == null) {
             return null;
         }
 
-        return StageWithSectorsAndSeatsDto.SeatDto.builder()
+        return SeatDto.builder()
             .id(seat.getId())
             .rowNumber(seat.getRowNumber())
             .columnNumber(seat.getColumnNumber())

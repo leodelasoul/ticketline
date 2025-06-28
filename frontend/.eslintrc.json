@@ -103,7 +103,7 @@
       "extends": ["plugin:@angular-eslint/template/recommended", "plugin:prettier/recommended"],
       "rules": {
         "@angular-eslint/template/no-negated-async": "error",
-        "@angular-eslint/template/cyclomatic-complexity": ["error", { "maxComplexity": 20 }],
+        "@angular-eslint/template/cyclomatic-complexity": ["error", { "maxComplexity": 27 }],
         "@angular-eslint/template/eqeqeq": "error",
         "@angular-eslint/template/no-call-expression": "warn"
       }

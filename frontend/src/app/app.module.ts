@@ -37,6 +37,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { NgxSliderModule } from '@angular-slider/ngx-slider';
 import { ResetPasswordComponent } from './components/reset-password/reset-password.component';
+import { VenueCreateComponent } from './components/venue/venue-create/venue-create.component';
 
 @NgModule({
   declarations: [
@@ -61,6 +62,7 @@ import { ResetPasswordComponent } from './components/reset-password/reset-passwo
     SeenNewsComponent,
     EventCreateComponent,
     ResetPasswordComponent,
+    VenueCreateComponent,
   ],
 
   bootstrap: [AppComponent],
