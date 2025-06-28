@@ -1,5 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.service.impl;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageWithSectorsAndSeatsDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueAndStageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
@@ -108,7 +110,7 @@ public class VenueService implements IVenueService {
         // Sectors and seats
         List<Sector> sectors = new ArrayList<>();
         if (venueAndStageDto.getStage().getSectors() != null) {
-            for (StageWithSectorsAndSeatsDto.SectorWithSeatsDto sectorDto : venueAndStageDto.getStage().getSectors()) {
+            for (SectorWithSeatsDto sectorDto : venueAndStageDto.getStage().getSectors()) {
 
                 // Sector
                 Sector sector = new Sector();
@@ -121,7 +123,7 @@ public class VenueService implements IVenueService {
                 if (sectorDto.getSeats() != null) {
                     List<Seat> seats = new ArrayList<>();
                     
-                    for (StageWithSectorsAndSeatsDto.SeatDto seatDto : sectorDto.getSeats()) {
+                    for (SeatDto seatDto : sectorDto.getSeats()) {
                         
                         Seat seat = new Seat();
                         seat.setRowNumber(seatDto.getRowNumber());

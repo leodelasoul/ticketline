@@ -338,12 +338,12 @@ export class EditorComponent implements OnInit {
 
     if (isStanding) {
       const standingSpots = [];
-      const numSpots = 10;
+      const numSpots = 11;
 
-      for (let i = 0; i < numSpots; i++) {
+      for (let i = 1; i < numSpots; i++) {
         standingSpots.push({
           id: this.getNextSeatId(),
-          row: 0,
+          row: 1,
           number: i,
           type: this.SeatType.STANDING,
           reservationStatus: null,
@@ -942,8 +942,8 @@ export class EditorComponent implements OnInit {
 
     const newSpot = {
       id: this.getNextSeatId(),
-      row: 0,
-      number: sector.seats.length,
+      row: 1,
+      number: sector.seats.length + 1,
       type: this.SeatType.STANDING,
       sectorId: sectorId,
       performanceId: null,

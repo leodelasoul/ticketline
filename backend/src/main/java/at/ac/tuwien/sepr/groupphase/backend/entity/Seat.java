@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.entity;
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ENUM_LENGTH;
 
 import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.UniqueStageRowColumnSector;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
