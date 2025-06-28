@@ -72,7 +72,6 @@ public class UserEndpoint {
         LOGGER.info("GET /api/v1/user/blocked");
         LOGGER.debug("request parameters: {}", email);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
         if (auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"))) {
             boolean blocked = userService.isBlocked(email);
             return ResponseEntity.ok(blocked);
@@ -115,7 +114,6 @@ public class UserEndpoint {
     @PostMapping(value = "/verificationCode")
     public ResponseEntity<UserRegisterResponseDto> getVerificationCode(@RequestBody @Valid UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/verificationCode");
-        LOGGER.debug("request body: {}", userDto);
 
         UserRegisterResponseDto userData = userService.createVerificationCode(userDto);
         String verificationLink = ServletUriComponentsBuilder.fromCurrentContextPath()
@@ -180,7 +178,6 @@ public class UserEndpoint {
     @PostMapping()
     public ResponseEntity<UserDetailDto> createUser(@Valid @RequestBody UserCreateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user");
-        LOGGER.debug("request body: {}", userDto);
         String tempPassword = userDto.getPassword();
         UserDetailDto user = userService.createUser(userDto);
         emailService.sendUserCreateEmail(userDto, tempPassword);
@@ -218,6 +215,12 @@ public class UserEndpoint {
         return ResponseEntity.ok(users);
     }
 
+    /**
+     * unblocks a user by given path variable in request. in a fire and forget manner.
+     *
+     * @param id a user id
+     * @return 204 code
+     */
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/unblock/{id}")
     public ResponseEntity<Void> unblockUser(@PathVariable("id") long id) {
@@ -227,13 +230,19 @@ public class UserEndpoint {
 
     }
 
+
+    /**
+     * blocks a user by given path variable in request. in a fire and forget manner.
+     *
+     * @param id a user id
+     * @return 204 code
+     */
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/block/{id}")
     public ResponseEntity<Void> blockUser(@PathVariable("id") long id) {
         LOGGER.info("GET " + "/api/v1/user/block/" + "{}", id);
         userService.blockUser(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-
     }
 
     /**
@@ -268,6 +277,7 @@ public class UserEndpoint {
      * @return a retruned dto of the updated fields
      */
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
+    @PostAuthorize("hasRole('ADMIN') || returnObject.body.email == authentication.name")
     @PutMapping({"{id}"})
     public ResponseEntity<UserDetailDto> update(@PathVariable("id") long id, @RequestBody @Valid UserUpdateDto userDto) {
         LOGGER.info("POST " + "/api/v1/user/" + "{}", id);
@@ -279,18 +289,35 @@ public class UserEndpoint {
         }
     }
 
+    /**
+     * forgot password endpoint that takes a valid email, does not leak email existence to the user.
+     *
+     * @param email the requested
+     * @return 200 http status
+     */
     @PermitAll
     @PostMapping("/passwordReset")
-    public ResponseEntity<Void> forgotPassword(@RequestParam(name = "email") @NotBlank @Email String email) {
-        LOGGER.info("GET " + "/api/v1/user/passwordReset");
-        LOGGER.debug("Password reset requested for email: {}", email);
-        UserDetailDto user = userService.getByEmail(email);
-        if (user != null) {
-            this.userService.forgotPassword(user);
+    public ResponseEntity<Void> forgotPassword(@RequestParam(name = "email")
+                                               @NotBlank(message = "Cannot be blank")
+                                               @Email(message = "Invalid email format given") String email) {
+        LOGGER.info("POST " + "/api/v1/user/passwordReset");
+        LOGGER.debug("request parameters: {}", email);
+        String frontendUrl = ServletUriComponentsBuilder.fromCurrentRequest()
+            .replacePath("")
+            .replaceQuery("")
+            .build()
+            .toUriString();
+        try {
+            UserDetailDto user = userService.getByEmail(email);
+            if (user != null) {
+                this.userService.forgotPassword(user, frontendUrl);
+                return new ResponseEntity<>(HttpStatus.OK);
+            }
+        } catch (NotFoundException e) {
+            LOGGER.warn("User email does not exist {}", email);
             return new ResponseEntity<>(HttpStatus.OK);
-        } else {
-            throw new NotFoundException("Email not found");
         }
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
 

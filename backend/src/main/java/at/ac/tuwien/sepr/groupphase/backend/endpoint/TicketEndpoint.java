@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
+import at.ac.tuwien.sepr.groupphase.backend.service.ICallerVerificationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ITicketService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,13 +21,14 @@ import java.lang.invoke.MethodHandles;
 @RestController
 @RequestMapping("/api/v1/ticket")
 public class TicketEndpoint {
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ITicketService ticketService;
+    private final ICallerVerificationService callerVerificationService;
 
     @Autowired
-    public TicketEndpoint(ITicketService ticketService) {
-
+    public TicketEndpoint(ITicketService ticketService, ICallerVerificationService callerVerificationService) {
         this.ticketService = ticketService;
+        this.callerVerificationService = callerVerificationService;
     }
 
     /**
@@ -38,9 +40,9 @@ public class TicketEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/{id}")
     public ResponseEntity<byte[]> getGeneratedSingleTicket(@PathVariable("id") Long reservationId) {
-        LOG.info("GET api/v1/ticket/{}", reservationId);
+        LOGGER.info("GET api/v1/ticket/{}", reservationId);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (ticketService.verifyCallerByReservation(auth.getName(), reservationId)) {
+        if (callerVerificationService.verifyCallerByReservation(auth.getName(), reservationId)) {
             ImageDto imageDto = ticketService.generateSingleTicket(reservationId);
             MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
             return ResponseEntity.ok()
@@ -59,9 +61,9 @@ public class TicketEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/order/{id}")
     public ResponseEntity<byte[]> getGeneratedTicketsWithOrder(@PathVariable("id") Long orderId) {
-        LOG.info("GET api/v1/ticket/order/{}", orderId);
+        LOGGER.info("GET api/v1/ticket/order/{}", orderId);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (ticketService.verifyCallerByOrder(auth.getName(), orderId)) {
+        if (callerVerificationService.verifyCallerWithOrder(auth.getName(), orderId)) {
             ImageDto imageDto = ticketService.generateTicketsFromEntireOrder(orderId);
             MediaType mediaType = MediaType.parseMediaType(imageDto.getMimeType());
 

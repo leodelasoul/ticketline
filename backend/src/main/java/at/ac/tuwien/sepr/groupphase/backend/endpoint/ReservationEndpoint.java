@@ -3,8 +3,8 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ReservationGroupDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatReservationRequestDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
+import at.ac.tuwien.sepr.groupphase.backend.service.ICallerVerificationService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
-import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,13 +30,13 @@ import java.lang.invoke.MethodHandles;
 @RequestMapping("/api/v1/reservation")
 public class ReservationEndpoint {
 
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final IReservationService reservationService;
-    private final IUserService userService;
+    private final ICallerVerificationService callerVerificationService;
 
-    public ReservationEndpoint(IReservationService reservationService, IUserService userService) {
+    public ReservationEndpoint(IReservationService reservationService, ICallerVerificationService callerVerificationService) {
         this.reservationService = reservationService;
-        this.userService = userService;
+        this.callerVerificationService = callerVerificationService;
     }
 
     /**
@@ -50,8 +50,7 @@ public class ReservationEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping("/getUsersReservationGroups")
     public ResponseEntity<Page<ReservationGroupDto>> getUsersReservationGroups(@PageableDefault(10) Pageable pageable) {
-        LOG.info("GET /api/v1/reservation/getUsersReservationGroups");
-
+        LOGGER.info("GET /api/v1/reservation/getUsersReservationGroups");
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         Page<ReservationGroupDto> results = reservationService.getReservationGroupByUserId(auth.getName(), pageable);
         return ResponseEntity.ok(results);
@@ -69,9 +68,9 @@ public class ReservationEndpoint {
     @PostMapping("")
     public ResponseEntity<Long> createReservation(@Valid @RequestBody SeatReservationRequestDto reservedSeats,
                                                   @RequestParam(name = "isCheckout") boolean isCheckout) throws ValidationException {
+        LOGGER.info("POST /api/v1/reservation");
         String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
-        String callingUser = this.userService.getById(reservedSeats.getSeats().getFirst().getUserId()).getEmail();
-        if (authUser.equals(callingUser)) {
+        if (callerVerificationService.verifyCallerWithUser(authUser, reservedSeats.getSeats().getFirst().getUserId())) {
             return ResponseEntity.status(HttpStatus.CREATED).body(this.reservationService.createReservation(reservedSeats.getSeats(), isCheckout));
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot reserve seats for different user");
@@ -87,9 +86,10 @@ public class ReservationEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @DeleteMapping("")
     public ResponseEntity<Integer> delete(@RequestBody @Valid ReservationGroupDto reservations) {
+        LOGGER.info("DELETE /api/v1/reservation");
+        LOGGER.info("Request Body: {}", reservations);
         String authUser = SecurityContextHolder.getContext().getAuthentication().getName();
-        String callingUser = this.userService.getById(reservations.getUserId()).getEmail();
-        if (authUser.equals(callingUser)) {
+        if (callerVerificationService.verifyCallerWithUser(authUser, reservations.getUserId())) {
             return ResponseEntity.status(HttpStatus.OK).body(this.reservationService.delete(reservations));
         }
         throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Reservation doesnt belong to user");

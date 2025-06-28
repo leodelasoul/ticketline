@@ -70,22 +70,13 @@ public class StageService implements IStageService {
     @Transactional(readOnly = true)
     public StageWithSectorsAndSeatsDto getStageWithSectorsAndSeats(Long id) {
         LOGGER.debug("Get stage with sectors and seats by id {}", id);
-        LOGGER.debug("Querying repository for stage with ID {}", id);
         Optional<Stage> stageOptional = stageRepository.findStageWithSectorsAndSeatsById(id);
-        LOGGER.debug("Repository query result for stage ID {}: {}", id, stageOptional.isPresent() ? "found" : "not found");
-
         Stage stage = stageOptional
             .orElseThrow(() -> {
                 LOGGER.error("Stage with ID {} not found", id);
                 return new NotFoundException(String.format("Could not find stage with ID %d", id));
             });
-
-        LOGGER.debug("Stage found with ID {}, name: {}, seats count: {}",
-            id, stage.getName(), stage.getSeats() != null ? stage.getSeats().size() : 0);
-
-        StageWithSectorsAndSeatsDto result = stageMapper.stageToStageWithSectorsAndSeatsDto(stage);
-        LOGGER.debug("Mapped stage to DTO: {}", result);
-        return result;
+        return stageMapper.stageToStageWithSectorsAndSeatsDto(stage);
     }
 
     @Override

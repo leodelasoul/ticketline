@@ -1,7 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ArtistMinimalDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.ArtistService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 
@@ -32,7 +30,8 @@ public class ArtistEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/search")
     public ResponseEntity<List<ArtistMinimalDto>> searchArtists(@RequestParam("searchTerm") String searchTerm) {
-        LOGGER.info("GET /api/v1/artist/search with term: {}", searchTerm);
+        LOGGER.info("GET /api/v1/artist/search");
+        LOGGER.debug("Request parameter: {}", searchTerm);
         List<ArtistMinimalDto> artists = artistService.searchArtist(searchTerm);
         return ResponseEntity.ok(artists);
     }

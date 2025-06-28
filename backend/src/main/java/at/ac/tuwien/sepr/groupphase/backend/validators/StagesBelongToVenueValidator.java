@@ -7,7 +7,6 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 
-
 public class StagesBelongToVenueValidator implements ConstraintValidator<StagesBelongToVenue, EventCreateDto> {
 
 

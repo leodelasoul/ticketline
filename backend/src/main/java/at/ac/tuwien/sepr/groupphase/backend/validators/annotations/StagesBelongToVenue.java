@@ -1,10 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.validators.annotations;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.ConsistentSectorValidator;
 import at.ac.tuwien.sepr.groupphase.backend.validators.StagesBelongToVenueValidator;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

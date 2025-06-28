@@ -11,14 +11,6 @@ import java.util.List;
 public interface InvoiceRepository extends JpaRepository<Invoice, Long> {
 
     /**
-     * Finds an invoice by ID.
-     *
-     * @param id the invoice ID to search for
-     * @return the invoice entity with the given ID
-     */
-    Invoice findInvoiceById(Long id);
-
-    /**
      * Retrieves all invoices from the database.
      *
      * @return list of all invoice entities

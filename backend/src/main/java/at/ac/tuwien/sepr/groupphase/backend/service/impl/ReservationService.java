@@ -11,12 +11,14 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.ReservationMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
-import at.ac.tuwien.sepr.groupphase.backend.service.ICleanupSchedulerService;
+import at.ac.tuwien.sepr.groupphase.backend.scheduler.Scheduler;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IReservationService;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -37,33 +39,52 @@ import java.util.stream.Collectors;
 @Service
 public class ReservationService implements IReservationService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final ReservationRepository reservationRepository;
     private final ReservationMapper reservationMapper;
     private final PriceRepository priceRepository;
     private final PerformanceRepository performanceRepository;
-    private final ICleanupSchedulerService cleanupSchedulerService;
+    private final Scheduler scheduler;
     private final IEmailService emailService;
 
 
+    private final Environment environment;
+
     @Autowired
     public ReservationService(ReservationRepository reservationRepository, ReservationMapper reservationMapper, PriceRepository priceRepository, PerformanceRepository performanceRepository,
-                              ICleanupSchedulerService cleanupSchedulerService, IEmailService emailService) {
+                              Scheduler scheduler, IEmailService emailService, Environment environment) {
         this.reservationRepository = reservationRepository;
         this.reservationMapper = reservationMapper;
         this.priceRepository = priceRepository;
         this.performanceRepository = performanceRepository;
-        this.cleanupSchedulerService = cleanupSchedulerService;
+        this.scheduler = scheduler;
         this.emailService = emailService;
+        this.environment = environment;
     }
 
+    @PostConstruct
+    @Transactional
+    public void init() {
+        LOGGER.info("Initializing Schedulers for Reservations");
+        if (!(environment.matchesProfiles("test"))) {
+            scheduler.startUpClearPendingReservations();
+            List<Performance> pastPerformances = performanceRepository.findPerformanceByStartTimeBefore(LocalDateTime.now().plusMinutes(30));
+            for (Performance performance : pastPerformances) {
+                scheduler.startUpClearPickUpReservations(performance);
+            }
+            List<Performance> futurePerformances = performanceRepository.findPerformanceByStartTimeAfter(LocalDateTime.now().plusMinutes(30));
+            for (Performance performance : futurePerformances) {
+                scheduler.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+            }
+        }
+    }
 
     @Override
     public Page<ReservationGroupDto> getReservationGroupByUserId(String email, Pageable pageable) {
 
-        LOG.debug("Get reservations group page {} with size {} of {}", pageable.getPageNumber(), pageable.getPageSize(), email);
+        LOGGER.debug("Get reservations group page {} with size {} of {}", pageable.getPageNumber(), pageable.getPageSize(), email);
         if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
-            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            LOGGER.warn("Invalid page size requested: {}", pageable.getPageSize());
             throw new PaginationException("Page size must be between 1 and 100");
         }
 
@@ -109,14 +130,14 @@ public class ReservationService implements IReservationService {
     @Transactional
     @Override
     public long createReservation(List<SeatWithPerformanceAndStatusDto> seats, boolean checkout) throws ValidationException {
+        LOGGER.debug("Creating reservation {} with checkout = {}", seats, checkout);
         List<String> errors = new ArrayList<>();
-
         LocalDateTime now = LocalDateTime.now();
         Optional<Performance> performance = this.performanceRepository.findById(seats.getFirst().getPerformanceId());
         if (performance.isPresent()) {
             Duration timeDifference = Duration.between(now, performance.get().getStartTime());
             if (timeDifference.toMinutes() < 30) {
-                LOG.debug("Cant reserve seat for performance starting in 30 minutes for id:  {}", performance.get().getId());
+                LOGGER.warn("Cant reserve seat for performance starting in 30 minutes for id:  {}", performance.get().getId());
                 errors.add("Cant reserve seat for performance starting in 30 minutes");
             }
         }
@@ -130,7 +151,7 @@ public class ReservationService implements IReservationService {
             }
         }
         if (!duplicateSeatIds.isEmpty()) {
-            LOG.debug("Duplicate seat IDs found: " + duplicateSeatIds);
+            LOGGER.warn("Duplicate seat IDs found: {}", duplicateSeatIds);
             errors.add("Duplicated seats present");
         }
         if (!errors.isEmpty()) {
@@ -145,7 +166,7 @@ public class ReservationService implements IReservationService {
             this.reservationRepository.save(reservationNumber, status.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
         }
         if (checkout) {
-            cleanupSchedulerService.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
+            scheduler.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
         } else {
             emailService.sendReservationConfirmationEmail(seats.getFirst().getUserId(), reservationNumber);
         }
@@ -155,6 +176,7 @@ public class ReservationService implements IReservationService {
     @Override
     @Transactional
     public int delete(ReservationGroupDto reservations) {
+        LOGGER.debug("Deleting reservation {}", reservations);
         if (reservations.getSeats().size() == 1) {
             this.reservationRepository.deleteById(reservations.getSeats().getFirst().getReservationId());
             return 1;
@@ -162,8 +184,4 @@ public class ReservationService implements IReservationService {
             return this.reservationRepository.deleteAllByNumber(reservations.getReservationNumber());
         }
     }
-
-
-
-
 }

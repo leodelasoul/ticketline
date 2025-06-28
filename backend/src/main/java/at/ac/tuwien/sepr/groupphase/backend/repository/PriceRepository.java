@@ -1,6 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.repository;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -49,6 +48,7 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
         """)
     List<Price> findBySectorIdAndPerformanceID(@Param("sectorIds") List<Long> sectorId, @Param("performanceId") Long performanceID);
 
+    //TODO: Comment
     @Query("""
             SELECT s.id, p.price
             FROM Seat s
@@ -68,12 +68,12 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      */
     @Query(
         value = """
-        SELECT MIN(price)    AS p
-          FROM prices
-        UNION ALL
-        SELECT MAX(price)    AS p
-          FROM prices
-        """,
+            SELECT MIN(price)    AS p
+              FROM prices
+            UNION ALL
+            SELECT MAX(price)    AS p
+              FROM prices
+            """,
         nativeQuery = true
     )
     List<Float> findGlobalMinMaxPrices();

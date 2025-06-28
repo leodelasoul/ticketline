@@ -6,10 +6,10 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceCreateDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorWithPriceDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceRangeDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
@@ -30,8 +30,25 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SectorRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import at.ac.tuwien.sepr.groupphase.backend.scheduler.Scheduler;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEventService;
-
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.LocalDate;
@@ -40,35 +57,17 @@ import java.time.LocalTime;
 import java.time.Month;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Predicate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.InvalidMediaTypeException;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Collections;
-import org.springframework.web.multipart.MultipartFile;
 
 
 @Service
 public class EventService implements IEventService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
     private final LocalDateTime timestamp = LocalDateTime.now();
 
@@ -81,8 +80,7 @@ public class EventService implements IEventService {
     private final PerformanceMapper performanceMapper;
     private final PerformanceRepository performanceRepository;
     private final PriceRepository priceRepository;
-    private final CleanupSchedulerService cleanupSchedulerService;
-
+    private final Scheduler scheduler;
 
 
     @Autowired
@@ -95,7 +93,7 @@ public class EventService implements IEventService {
         EventMapper eventMapper,
         PerformanceMapper performanceMapper,
         PerformanceRepository performanceRepository,
-        PriceRepository priceRepository, CleanupSchedulerService cleanupSchedulerService
+        PriceRepository priceRepository, Scheduler scheduler
     ) {
         this.eventRepository = eventRepository;
         this.venueRepository = venueRepository;
@@ -106,35 +104,35 @@ public class EventService implements IEventService {
         this.performanceMapper = performanceMapper;
         this.performanceRepository = performanceRepository;
         this.priceRepository = priceRepository;
-        this.cleanupSchedulerService = cleanupSchedulerService;
+        this.scheduler = scheduler;
     }
 
 
     @Override
     public ImageDto getImageById(Long id) {
-        LOG.trace("Fetching image for event with id {}", id);
+        LOGGER.debug("Fetching image for event with id {}", id);
 
         Event event = eventRepository.findEventById(id);
         if (event == null) {
-            LOG.warn("Event not found {}", id);
+            LOGGER.warn("Event not found {}", id);
             throw new NotFoundException("Event with ID " + id + " not found");
         }
 
         if (event.getImage() == null) {
-            LOG.warn("Image not found for event ID {}", id);
+            LOGGER.warn("Image not found for event ID {}", id);
             throw new NotFoundException("Image not found for event ID " + id);
         }
 
         String mimeType = event.getMimeType();
         if (mimeType == null || mimeType.isBlank()) {
-            LOG.warn("Missing MIME type for image of event ID {}", id);
+            LOGGER.warn("Missing MIME type for image of event ID {}", id);
             throw new IllegalArgumentException("MIME type is missing for event ID " + id);
         }
 
         try {
             MediaType.parseMediaType(mimeType);
         } catch (InvalidMediaTypeException e) {
-            LOG.warn("Invalid MIME type '{}' for event ID {}", mimeType, id);
+            LOGGER.warn("Invalid MIME type '{}' for event ID {}", mimeType, id);
             throw new IllegalArgumentException("Invalid MIME type for event ID " + id);
         }
 
@@ -144,9 +142,9 @@ public class EventService implements IEventService {
 
     @Override
     public Page<EventListDto> search(EventSearchDto searchParameters, Pageable pageable) {
-        LOG.debug("Search for event with {}", searchParameters);
+        LOGGER.debug("Search for event with {}", searchParameters);
         if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
-            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            LOGGER.warn("Invalid page size requested: {}", pageable.getPageSize());
             throw new PaginationException("Page size must be between 1 and 100");
         }
 
@@ -163,11 +161,12 @@ public class EventService implements IEventService {
     }
 
     public List<TopEventDto> getTopTenEvents(String monthName, EventType eventType) {
+        LOGGER.debug("Fetching top 10 events for month {} with event type {}", monthName, eventType);
         Month requestedMonth;
         try {
             requestedMonth = Month.valueOf(monthName.toUpperCase(Locale.ENGLISH));
         } catch (IllegalArgumentException e) {
-            LOG.warn("Invalid month name provided: {}", monthName);
+            LOGGER.warn("Invalid month name provided: {}", monthName);
             throw new IllegalArgumentException("Invalid month name: " + monthName);
         }
 
@@ -192,7 +191,7 @@ public class EventService implements IEventService {
     @Override
     @Transactional(readOnly = true)
     public EventDetailDto getEventById(Long id) {
-        LOG.info("Fetching event with id {}", id);
+        LOGGER.debug("Fetching event with id {}", id);
         Event event = eventRepository.findEventById(id);
         if (event == null) {
             throw new NotFoundException("Event with ID " + id + " not found");
@@ -203,7 +202,7 @@ public class EventService implements IEventService {
     @Transactional
     @Override
     public EventDetailDto createEvent(EventCreateDto eventCreateDto, MultipartFile image) throws ConflictException {
-        LOG.trace("Create({})", eventCreateDto);
+        LOGGER.debug("Create({})", eventCreateDto);
 
         Venue venue = venueRepository.findById(eventCreateDto.getVenue().getId())
             .orElseThrow(() -> new NotFoundException("Venue not found"));
@@ -256,7 +255,7 @@ public class EventService implements IEventService {
 
             Performance performance = performanceMapper.toPerformanceEntity(performanceDto, artist, stage, event);
             performanceRepository.save(performance);
-            cleanupSchedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+            scheduler.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
 
 
             for (SectorWithPriceDto sectorWithPriceDto : performanceDto.getSectorsWithPrices()) {
@@ -274,13 +273,12 @@ public class EventService implements IEventService {
     }
 
 
-
     @Override
     @Transactional(readOnly = true)
     public Page<EventListDto> filterEvents(String searchTerm, Double priceLower, Double priceUpper, Pageable pageable) {
-        LOG.info("Filtering event with {}, {}, {}", searchTerm, priceLower, priceUpper);
+        LOGGER.debug("Filtering event with {}, {}, {}", searchTerm, priceLower, priceUpper);
         if (pageable.getPageSize() > 100 || pageable.getPageSize() < 1) {
-            LOG.warn("Invalid page size requested: {}", pageable.getPageSize());
+            LOGGER.warn("Invalid page size requested: {}", pageable.getPageSize());
             throw new PaginationException("Page size must be between 1 and 100");
         }
         List<String> tokens = (searchTerm == null || searchTerm.isBlank())
@@ -289,7 +287,7 @@ public class EventService implements IEventService {
             .map(String::toLowerCase)
             .toList();
 
-        Double low  = (priceLower != null && priceLower > 0)  ? priceLower  : null;
+        Double low = (priceLower != null && priceLower > 0) ? priceLower : null;
         Double high = (priceUpper != null && priceUpper < 1000) ? priceUpper : null;
 
         Specification<Event> spec = (root, query, cb) -> {
@@ -353,7 +351,9 @@ public class EventService implements IEventService {
         return new PageImpl<>(content, pageable, total);
     }
 
+    @Override
     public PriceRangeDto getPriceRange() {
+        LOGGER.debug("Getting price range");
         List<Float> mm = priceRepository.findGlobalMinMaxPrices();
 
         if (mm == null || mm.size() != 2) {

@@ -1,12 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.integrationtest;
 
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.datagenerationtests.DataGenerationTests;
-import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.CheckoutEndpointTest;
+import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.OrderEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.EventEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.InvoiceEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.LoginEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.NewsEndpointTest;
-import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.OrderEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.ReservationEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.StageEndpointTest;
 import at.ac.tuwien.sepr.groupphase.backend.integrationtest.endpoint.TicketEndpointTest;
@@ -28,7 +27,6 @@ import org.junit.platform.suite.api.Suite;
     InvoiceEndpointTest.class,
     OrderEndpointTest.class,
     TicketEndpointTest.class,
-    CheckoutEndpointTest.class,
     ReservationEndpointTest.class,
     HealthTest.class,
     SecurityTest.class

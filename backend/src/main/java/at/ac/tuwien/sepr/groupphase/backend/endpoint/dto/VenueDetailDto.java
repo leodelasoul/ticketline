@@ -1,9 +1,5 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ADDRESS_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_NAME_LENGTH;
-import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_ZIP_CODE_LENGTH;
-
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistVenueId;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

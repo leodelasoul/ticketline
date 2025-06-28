@@ -13,13 +13,6 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
-
-import java.io.IOException;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +32,7 @@ import java.util.List;
 @Service
 public class NewsService implements INewsService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     private final NewsRepository newsRepository;
     private final NewsMapper newsMapper;
     private final EventRepository eventRepository;
@@ -54,7 +47,7 @@ public class NewsService implements INewsService {
 
     @Override
     public List<NewsListDto> getLatestNewsListDtos(int count) {
-        LOG.trace("Fetching latest {} news", count);
+        LOGGER.debug("Fetching latest {} news", count);
         Pageable page = PageRequest.of(
             0,
             count,
@@ -71,7 +64,7 @@ public class NewsService implements INewsService {
 
     @Override
     public NewsDetailDto getNewsDetailDtoById(long id) {
-        LOG.trace("Fetching news with id {}", id);
+        LOGGER.debug("Fetching news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -81,7 +74,7 @@ public class NewsService implements INewsService {
 
     @Override
     public byte[] getImageById(Long id) {
-        LOG.trace("Fetching image for news with id {}", id);
+        LOGGER.debug("Fetching image for news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null || news.getImage() == null) {
             throw new NotFoundException("Image for news id " + id + " not found");
@@ -92,7 +85,7 @@ public class NewsService implements INewsService {
     @Override
     @Transactional
     public void deleteNews(Long id) {
-        LOG.trace("Deleting news with id {}", id);
+        LOGGER.debug("Deleting news with id {}", id);
         News news = newsRepository.findNewsById(id);
         if (news == null) {
             throw new NotFoundException("News with id " + id + " not found");
@@ -102,7 +95,7 @@ public class NewsService implements INewsService {
 
     @Override
     public NewsCreateDto create(NewsCreateDto newsCreateDto, MultipartFile picture) {
-        LOG.trace("Create({})", newsCreateDto);
+        LOGGER.debug("Creating: {}", newsCreateDto);
 
         News news = newsMapper.toNewsEntity(newsCreateDto);
 
@@ -128,7 +121,7 @@ public class NewsService implements INewsService {
     @Override
     @Transactional(readOnly = true)
     public Page<NewsListDto> searchNews(NewsSearchDto sp, Pageable pageable) {
-        LOG.trace("Search for news with {}", sp);
+        LOGGER.debug("Search for news with {}", sp);
         if (pageable.getPageSize() < 1 || pageable.getPageSize() > 100) {
             throw new PaginationException("Page size must be between 1 and 100");
         }

@@ -20,12 +20,15 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -33,13 +36,7 @@ import java.util.List;
 
 @Service
 public class InvoiceService implements IInvoiceService {
-
-    private final InvoiceRepository invoiceRepository;
-    private final OrderRepository orderRepository;
-    private final ReservationRepository reservationRepository;
-    private final PriceRepository priceRepository;
-    private final InvoiceMapper invoiceMapper;
-    
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
     //Constant Strings for Invoice generation
     private static final String COMPANY_LOGO = "TicketLine";
     private static final String COMPANY_NAME = "TicketLine GmbH";
@@ -49,6 +46,11 @@ public class InvoiceService implements IInvoiceService {
     private static final String COMPANY_MAIL = "ticketline425@gmail.com";
     private static final String COMPANY_UID = "ATU12345678";
     private static final int UST = 13;
+    private final InvoiceRepository invoiceRepository;
+    private final OrderRepository orderRepository;
+    private final ReservationRepository reservationRepository;
+    private final PriceRepository priceRepository;
+    private final InvoiceMapper invoiceMapper;
 
     @Autowired
     public InvoiceService(InvoiceRepository invoiceRepository, OrderRepository orderRepository, ReservationRepository reservationRepository, PriceRepository priceRepository, InvoiceMapper invoiceMapper) {
@@ -61,17 +63,20 @@ public class InvoiceService implements IInvoiceService {
 
     @Override
     public ImageDto getInvoice(Long orderId) {
+        LOGGER.debug("Getting invoice for order id: {}", orderId);
         return generateInvoice(orderId, false);
     }
 
     @Override
     public ImageDto getCancellationInvoice(Long orderId) {
+        LOGGER.debug("Getting cancellation invoice for order id: {}", orderId);
         return generateInvoice(orderId, true);
     }
 
     @Transactional
     @Override
     public InvoiceDetailDto createInvoice(Long orderId) {
+        LOGGER.debug("Creating invoice for order id: {}", orderId);
         Invoice invoice = Invoice.builder()
             .order(orderRepository.findOrderById(orderId))
             .creationDate(LocalDateTime.now())
@@ -87,21 +92,8 @@ public class InvoiceService implements IInvoiceService {
             .build();
     }
 
-    @Override
-    public boolean verifyCaller(String email, Long orderId) {
-        List<Order> orders = reservationRepository.findOrderByUserEmail(email);
-        if (orders.isEmpty()) {
-            return false;
-        }
-        for (Order order : orders) {
-            if (order.getId().equals(orderId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private Long getInvoiceNumber() {
+        LOGGER.trace("Getting invoice number");
         if (invoiceRepository.count() == 0) {
             return 10000000L;
         } else {
@@ -111,6 +103,7 @@ public class InvoiceService implements IInvoiceService {
 
     @Override
     public InvoiceDetailDto getProperInvoice(Long orderId, boolean cancellation) {
+        LOGGER.debug("Getting proper invoice for order id: {} with cancellation = {}", orderId, cancellation);
         List<Invoice> invoices = invoiceRepository.findInvoicesByOrderId(orderId);
         if (invoices.size() == 1 && !cancellation) {
             return invoiceMapper.toInvoiceDetailDto(invoices.getFirst());
@@ -141,6 +134,7 @@ public class InvoiceService implements IInvoiceService {
     }
 
     private ImageDto generateInvoice(Long orderId, boolean cancellation) {
+        LOGGER.trace("Generating invoice for order id: {}", orderId);
         String description = "Rechnung / Invoice";
         if (cancellation) {
             description = "Storno-Rechnung / Cancellation Invoice";

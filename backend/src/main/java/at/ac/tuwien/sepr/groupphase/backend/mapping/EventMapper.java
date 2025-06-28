@@ -8,17 +8,67 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
+import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-import at.ac.tuwien.sepr.groupphase.backend.entity.Venue;
-import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
-import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
-import org.springframework.stereotype.Component;
-
 @Component
 public class EventMapper {
+
+    /**
+     * Maps an Event entity to an EventListDto for list views.
+     *
+     * @param event the event entity to map
+     * @return the mapped EventListDto
+     */
+    public static EventListDto toEventListDto(Event event) {
+        if (event == null) {
+            return null;
+        }
+
+        Float lowestPrice = null;
+        LocalDateTime firstDate = null;
+        LocalDateTime lastDate = null;
+        Long count = 0L;
+
+        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
+            count = (long) event.getPerformances().size();
+
+            firstDate = event.getPerformances().stream()
+                .map(Performance::getStartTime)
+                .filter(Objects::nonNull)
+                .min(LocalDateTime::compareTo)
+                .orElse(null);
+
+            lastDate = event.getPerformances().stream()
+                .map(Performance::getStartTime)
+                .filter(Objects::nonNull)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+
+            lowestPrice = event.getPerformances().stream()
+                .flatMap(p -> p.getPrices().stream())
+                .map(Price::getPrice)
+                .filter(Objects::nonNull)
+                .min(Float::compareTo)
+                .orElse(null);
+        }
+
+        return EventListDto.builder()
+            .id(event.getId())
+            .name(event.getName())
+            .description(event.getDescription())
+            .type(event.getType())
+            .hasImage(event.getImage() != null)
+            .lowestPrice(lowestPrice)
+            .firstPerformanceDate(firstDate)
+            .lastPerformanceDate(lastDate)
+            .numberOfPerformances(count)
+            .city(event.getVenue().getCity())
+            .venueName(event.getVenue().getName())
+            .build();
+    }
 
     public ImageDto toImageDto(Event event) {
         return ImageDto.builder()
@@ -95,66 +145,11 @@ public class EventMapper {
             .build();
     }
 
-    /**
-     * Maps an Event entity to an EventListDto for list views.
-     *
-     * @param event the event entity to map
-     * @return the mapped EventListDto
-     */
-    public static EventListDto toEventListDto(Event event) {
-        if (event == null) {
-            return null;
-        }
-
-        Float lowestPrice = null;
-        LocalDateTime firstDate = null;
-        LocalDateTime lastDate  = null;
-        Long count = 0L;
-
-        if (event.getPerformances() != null && !event.getPerformances().isEmpty()) {
-            count = (long) event.getPerformances().size();
-
-            firstDate = event.getPerformances().stream()
-                .map(Performance::getStartTime)
-                .filter(Objects::nonNull)
-                .min(LocalDateTime::compareTo)
-                .orElse(null);
-
-            lastDate = event.getPerformances().stream()
-                .map(Performance::getStartTime)
-                .filter(Objects::nonNull)
-                .max(LocalDateTime::compareTo)
-                .orElse(null);
-
-            lowestPrice = event.getPerformances().stream()
-                .flatMap(p -> p.getPrices().stream())
-                .map(Price::getPrice)
-                .filter(Objects::nonNull)
-                .min(Float::compareTo)
-                .orElse(null);
-        }
-
-        return EventListDto.builder()
-            .id(event.getId())
-            .name(event.getName())
-            .description(event.getDescription())
-            .type(event.getType())
-            .hasImage(event.getImage() != null)
-            .lowestPrice(lowestPrice)
-            .firstPerformanceDate(firstDate)
-            .lastPerformanceDate(lastDate)
-            .numberOfPerformances(count)
-            .city(event.getVenue().getCity())
-            .venueName(event.getVenue().getName())
-            .build();
-    }
-
     public Event toEventEntity(EventCreateDto dto, Venue venue) {
-        //TODO change EventTYPE
         return Event.builder()
             .name(dto.getTitle())
             .description(dto.getDescription())
-            .type(EventType.THEATER)
+            .type(dto.getEventType())
             .venue(venue)
             .build();
     }

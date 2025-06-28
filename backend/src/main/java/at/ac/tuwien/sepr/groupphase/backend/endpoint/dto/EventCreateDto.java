@@ -14,7 +14,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-
 import java.util.List;
 
 import static at.ac.tuwien.sepr.groupphase.backend.common.Constants.MAX_EVENT_DESCRIPTION_LENGTH;

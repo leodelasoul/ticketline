@@ -1,22 +1,11 @@
 package at.ac.tuwien.sepr.groupphase.backend.mapping;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.CheckoutDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithPerformanceAndStatusDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SeatWithReservationIdDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Order;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CheckoutMapper {
-    public static SeatWithPerformanceAndStatusDto toSeatWithPerformanceAndStatusDto(SeatWithReservationIdDto seatWithPerformanceAndStatusDto) {
-        return SeatWithPerformanceAndStatusDto.builder()
-            .id(seatWithPerformanceAndStatusDto.getSeatId())
-            .row(seatWithPerformanceAndStatusDto.getRowNumber())
-            .number(seatWithPerformanceAndStatusDto.getColumnNumber())
-            .type(seatWithPerformanceAndStatusDto.getSeatType())
-            .build();
-    }
-
     public Order toOrder(CheckoutDto checkoutDto) {
         return Order.builder()
             .city(checkoutDto.getCity())

@@ -9,6 +9,7 @@ import at.ac.tuwien.sepr.groupphase.backend.enums.SeatType;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.ReservationRepository;
+import at.ac.tuwien.sepr.groupphase.backend.service.IInvoiceService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ITicketService;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.WriterException;
@@ -22,11 +23,14 @@ import org.apache.pdfbox.pdmodel.common.PDRectangle;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,12 +38,14 @@ import java.util.List;
 @Service
 public class TicketService implements ITicketService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+
     private final ReservationRepository reservationRepository;
     private final PriceRepository priceRepository;
-    private final InvoiceService invoiceService;
+    private final IInvoiceService invoiceService;
 
     @Autowired
-    public TicketService(ReservationRepository reservationRepository, PriceRepository priceRepository, InvoiceService invoiceService) {
+    public TicketService(ReservationRepository reservationRepository, PriceRepository priceRepository, IInvoiceService invoiceService) {
         this.reservationRepository = reservationRepository;
         this.priceRepository = priceRepository;
         this.invoiceService = invoiceService;
@@ -47,6 +53,7 @@ public class TicketService implements ITicketService {
 
     @Override
     public ImageDto generateSingleTicket(Long reservationId) {
+        LOGGER.debug("Generating single ticket for reservation {}", reservationId);
         if (!reservationRepository.existTicketBought(reservationId)) {
             throw new NotFoundException("There are no active tickets with given parameters");
         }
@@ -57,6 +64,7 @@ public class TicketService implements ITicketService {
 
     @Override
     public ImageDto generateTicketsFromEntireOrder(Long orderId) {
+        LOGGER.debug("Generating tickets from order {}", orderId);
         if (!reservationRepository.existTicketBoughtByOrderId(orderId)) {
             throw new NotFoundException("Thera are no active tickets for this order");
         }
@@ -64,31 +72,8 @@ public class TicketService implements ITicketService {
         return generateTickets(reservations);
     }
 
-    @Override
-    public boolean verifyCallerByReservation(String email, Long reservationId) {
-        Reservation reservation = reservationRepository.findReservationById(reservationId);
-        if (reservation == null) {
-            return true;
-        }
-        return reservation.getUser().getEmail().equals(email);
-    }
-
-    @Override
-    public boolean verifyCallerByOrder(String email, Long orderId) {
-        List<Reservation> reservations = reservationRepository.findReservationsByOrderId(orderId);
-        if (reservations.isEmpty()) {
-            return true;
-        }
-        for (Reservation reservation : reservations) {
-            if (reservation.getUser().getEmail().equals(email)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-
     private ImageDto generateTickets(List<Reservation> reservations) {
+        LOGGER.trace("Generating tickets");
         PDDocument document = new PDDocument();
         for (Reservation reservation : reservations) {
             if (reservation.getStatus() == ReservationStatus.BOUGHT) {
@@ -109,6 +94,7 @@ public class TicketService implements ITicketService {
     }
 
     private void generatePDFSingleTicket(Reservation reservation, PDDocument document) {
+        LOGGER.trace("Generating single ticket for reservation {}", reservation.getId());
         PDPage page = new PDPage(PDRectangle.A4);
         document.addPage(page);
         try {
@@ -327,6 +313,7 @@ public class TicketService implements ITicketService {
     }
 
     private byte[] generateQRCode(Reservation reservation) {
+        LOGGER.trace("Generating QR code for reservation: {}", reservation);
         String qrCodeInfo = "Client: " + reservation.getOrder().getFirstName() + " " + reservation.getOrder().getLastName() + "\n"
             + "Performance: " + reservation.getPerformance().getArtist().getName() + "\n"
             + "Date: " + reservation.getPerformance().getStartTime().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) + "\n"

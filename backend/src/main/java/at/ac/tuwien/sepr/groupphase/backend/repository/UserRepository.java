@@ -79,7 +79,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("UPDATE User u Set u.blocked = true WHERE u.id = :id")
     void blockUser(@Param("id") Long id);
 
-
+    //TODO: Comment
     @Query("""
         SELECT u FROM User u
         WHERE
@@ -133,28 +133,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     User findByEmail(String email);
 
     /**
-     * Finds users by first name containing the given string (case-insensitive).
-     *
-     * @param firstName the string to search for in first names
-     * @return list of matching users
-     */
-    List<User> findByFirstNameContainingIgnoreCase(String firstName);
-
-    /**
-     * Finds users by last name containing the given string (case-insensitive).
-     *
-     * @param lastName the string to search for in last names
-     * @return list of matching users
-     */
-    List<User> findByLastNameContainingIgnoreCase(String lastName);
-
-    @Modifying
-    @Transactional
-    @Query("UPDATE User u SET u.blocked = false WHERE u.admin = true")
-    int unblockAllAdmins();
-
-
-    /**
      * selects a only user if the email matches a given one and is not the same user id.
      *
      * @return returns true if id is different, returns false if id is the same, if both cases have an existent email present.
@@ -162,4 +140,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END FROM User u WHERE u.email = :email AND u.id <> :id")
     boolean existsByEmailAndIdNot(@Param("email") String email, @Param("id") Long id);
 
+    /**
+     * Finds all users with given value of admin and blocked.
+     *
+     * @param admin   value showing if user is admin
+     * @param blocked value showing if user is blocked
+     * @return list of users with given parameter
+     */
+    List<User> findUserByAdminAndBlocked(Boolean admin, Boolean blocked);
 }

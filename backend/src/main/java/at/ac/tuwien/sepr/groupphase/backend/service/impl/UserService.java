@@ -16,9 +16,11 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.UserCreateVerificationExce
 import at.ac.tuwien.sepr.groupphase.backend.mapping.UserMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VerificationCodeRepository;
+import at.ac.tuwien.sepr.groupphase.backend.scheduler.Scheduler;
 import at.ac.tuwien.sepr.groupphase.backend.security.JwtTokenizer;
 import at.ac.tuwien.sepr.groupphase.backend.service.IEmailService;
 import at.ac.tuwien.sepr.groupphase.backend.service.IUserService;
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import org.apache.commons.text.RandomStringGenerator;
 import org.slf4j.Logger;
@@ -35,6 +37,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -48,18 +51,29 @@ public class UserService implements IUserService {
     private final JwtTokenizer jwtTokenizer;
     private final UserMapper userMapper;
     private final VerificationCodeRepository verificationCodeRepository;
-    private int loginAttempts = 0;
+    private final Scheduler scheduler;
     private final IEmailService emailService;
+    private int loginAttempts = 0;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtTokenizer jwtTokenizer, UserMapper userMapper,
-                       VerificationCodeRepository verificationCodeRepository, IEmailService emailService) {
+                       VerificationCodeRepository verificationCodeRepository, IEmailService emailService, Scheduler scheduler) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtTokenizer = jwtTokenizer;
         this.userMapper = userMapper;
         this.verificationCodeRepository = verificationCodeRepository;
         this.emailService = emailService;
+        this.scheduler = scheduler;
+    }
+
+    @PostConstruct
+    public void init() {
+        LOGGER.info("Initializing Schedulers for blocked admins");
+        List<User> blockedAdmins = userRepository.findUserByAdminAndBlocked(true, true);
+        for (User user : blockedAdmins) {
+            scheduler.scheduleAdminUnblockTask(LocalDateTime.now().plusMinutes(60), user.getId());
+        }
     }
 
     @Override
@@ -122,15 +136,20 @@ public class UserService implements IUserService {
         } else {
             throw new OnlyAdminException("Can't delete the only unblocked admin");
         }
+        if (user.getAdmin()) {
+            scheduler.scheduleAdminUnblockTask(LocalDateTime.now().plusMinutes(60), user.getId());
+        }
     }
 
     @Override
     public void unblockUser(Long id) throws NotFoundException {
+        LOGGER.debug("Unblock user with {}", id);
         userRepository.unblockUser(id);
     }
 
     @Override
     public boolean isBlocked(String email) {
+        LOGGER.debug("Check if blocked user with {}", email);
         User user = userRepository.findUserByEmail(email);
         if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
@@ -140,7 +159,7 @@ public class UserService implements IUserService {
 
     @Override
     public UserDetailDto getByEmail(String email) throws NotFoundException {
-        LOGGER.debug("Find user by email");
+        LOGGER.debug("Find user by email {}", email);
         User user = userRepository.findByEmail(email);
         if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with the email address %s", email));
@@ -151,6 +170,7 @@ public class UserService implements IUserService {
     @Override
     @Transactional
     public UserDetailDto update(UserUpdateDto userDto) throws NotFoundException {
+        LOGGER.debug("Update user with email {}", userDto.getEmail());
         User user = userRepository.findById(userDto.getId())
             .orElseThrow(() -> new NotFoundException("User not found"));
         user.setFirstName(userDto.getFirstName());
@@ -182,7 +202,7 @@ public class UserService implements IUserService {
 
     @Override
     public UserDetailDto getById(Long id) throws NotFoundException {
-        LOGGER.debug("Find user by id");
+        LOGGER.debug("Find user by id {}", id);
         User user = userRepository.findUserById(id);
         if (user == null) {
             throw new NotFoundException(String.format("Could not find the user with the id %s", id));
@@ -219,7 +239,7 @@ public class UserService implements IUserService {
 
     @Override
     public UserRegisterResponseDto createVerificationCode(UserCreateDto userCreateDto) {
-        LOGGER.debug("Create a new verification code for user with {}", userCreateDto.toString());
+        LOGGER.debug("Create a new verification code for user with {}", userCreateDto.getEmail());
 
         VerificationCode code = verificationCodeRepository.save(
             new VerificationCode(userCreateDto.getFirstName(), userCreateDto.getLastName(),
@@ -276,7 +296,9 @@ public class UserService implements IUserService {
 
     }
 
-    public UserRegisterResponseDto forgotPassword(UserDetailDto userDto) {
+    @Override
+    public UserRegisterResponseDto forgotPassword(UserDetailDto userDto, String frontendUrl) {
+        LOGGER.debug("Forgot password for user {}", userDto.getEmail());
         String tempPassword = new RandomStringGenerator.Builder()
             .withinRange('0', 'z')
             .filteredBy(Character::isLetterOrDigit)
@@ -286,8 +308,8 @@ public class UserService implements IUserService {
         UserRegisterResponseDto userData = this.createVerificationCode(new UserCreateDto(userDto.getEmail(), tempPassword,
             userDto.isAdmin(), userDto.getFirstName(), userDto.getLastName(), userDto.getDateOfBirth(),
             userDto.isBlocked()));
-
-        String userVerificationCode = String.format("http://localhost:8080/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
+        String localOrProdUri = frontendUrl.contains("localhost") ? frontendUrl : "https://25ss-se-pr-inso-19-emmxu8wosbtror3uurxnx.apps.student.inso-w.at";
+        String userVerificationCode = String.format(localOrProdUri + "/api/v1/user/verificationCode?code=%s", userData.getVerificationCode());
 
         this.emailService.sendPasswordResetEmail(userData, userVerificationCode, tempPassword);
         return userData;

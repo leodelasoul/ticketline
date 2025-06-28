@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { CheckoutService } from '../../services/checkout.service';
+import { OrderService } from '../../services/order.service';
 import { ToastrService } from 'ngx-toastr';
 import { Router } from '@angular/router';
 import { ReservationInfoDto } from '../../dtos/reservation';
 import { CommonModule } from '@angular/common';
 import { SeatWithPerformanceAndStatus } from '../../dtos/stage-with-seats-status';
 import { UserService } from '../../services/user.service';
+import { handleError } from '../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-checkout',
@@ -45,7 +46,7 @@ export class CheckoutComponent implements OnInit {
   directPurchaseBool: boolean;
 
   constructor(
-    private checkoutService: CheckoutService,
+    private checkoutService: OrderService,
     private toastr: ToastrService,
     private router: Router,
     private userService: UserService
@@ -117,28 +118,10 @@ export class CheckoutComponent implements OnInit {
           console.log('Bought successfully');
         },
         error: error => {
-          this.handleError(error);
+          handleError(error, this.toastr);
         },
       });
     }
-  }
-
-  private handleError(error: any) {
-    this.error = true;
-
-    let message = 'An unknown error occured';
-    if (typeof error.error === 'object') {
-      if (error.error.errors) {
-        message = Object.values(error.error.errors).join('\n');
-      } else {
-        message = error.error.detail || error.error.message || error.error.error || 'An error occurred.';
-      }
-    } else if (typeof error.error === 'string') {
-      message = error.error?.detail || error.error?.error || 'Validation error';
-    }
-
-    this.errorMessage = message;
-    this.toastr.error(message, 'Error');
   }
 
   get totalSeatPrice(): number {

@@ -145,5 +145,5 @@ public interface IUserService extends UserDetailsService {
      */
     void deleteUser(long id);
 
-    UserRegisterResponseDto forgotPassword(UserDetailDto user);
+    UserRegisterResponseDto forgotPassword(UserDetailDto user, String frontendUrl);
 }

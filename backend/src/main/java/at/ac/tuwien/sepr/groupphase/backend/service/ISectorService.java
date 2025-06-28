@@ -2,7 +2,6 @@ package at.ac.tuwien.sepr.groupphase.backend.service;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.SectorDto;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.List;
 
 public interface ISectorService {

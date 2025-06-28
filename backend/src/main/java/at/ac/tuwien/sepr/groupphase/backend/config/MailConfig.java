@@ -16,7 +16,7 @@ public class MailConfig {
         mailSender.setPort(587);
 
         mailSender.setUsername("ticketline425@gmail.com");
-        mailSender.setPassword("zdqf ladq chfc sujt");
+        mailSender.setPassword("imwi ntwy syua fjfs");
 
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");

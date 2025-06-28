@@ -1,8 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.unittest.mapping;
 
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.ImageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceDetailDto;
-import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PerformanceMinimalDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.PriceDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
@@ -17,7 +15,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -83,24 +80,6 @@ class PerformanceMapperTest {
         prices.add(price2);
 
         testPerformance.setPrices(prices);
-    }
-
-
-
-    @Test
-    void toMinimalDto_withValidPerformance_returnsCorrectMinimalDto() {
-        PerformanceMinimalDto result = performanceMapper.toMinimalDto(testPerformance);
-
-        assertNotNull(result);
-        assertEquals(3L, result.getStageId());
-        assertEquals(2L, result.getEventId());
-    }
-
-    @Test
-    void toMinimalDto_withNullPerformance_returnsNull() {
-        PerformanceMinimalDto result = performanceMapper.toMinimalDto(null);
-
-        assertNull(result);
     }
 
     @Test

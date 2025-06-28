@@ -2,25 +2,17 @@ package at.ac.tuwien.sepr.groupphase.backend.repository;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.TopEventDto;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Artist;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Event;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
-import at.ac.tuwien.sepr.groupphase.backend.entity.Price;
 import at.ac.tuwien.sepr.groupphase.backend.enums.EventType;
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
 
 /**
  * Repository for Event entity.
@@ -49,22 +41,6 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
      * @return the saved event entity
      */
     Event save(Event event);
-
-
-    /**
-     * Get a List of upcoming events.
-     *
-     * @return all events with upcoming performances
-     */
-    @Query("""
-            SELECT e
-            FROM Event e
-            JOIN e.performances p
-            WHERE p.startTime > CURRENT_TIMESTAMP
-            GROUP BY e
-            ORDER BY MIN(p.startTime), e.id
-        """)
-    Page<Event> findUpcomingSortedByFirstPerformance(Pageable pageable);
 
 
     /**
@@ -118,37 +94,6 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
                                         @Param("priceHigherThan") Double priceHigherThan,
                                         @Param("onlyUpcoming") Boolean onlyUpcoming,
                                         Pageable pageable);
-
-    /**
-     * Retrieves a paginated list of upcoming events (those with at least one future performance),
-     * including event details, price range, and performance time range.
-     *
-     * @param pageable Pagination and sorting configuration.
-     * @return A page of {@link EventListDto} containing upcoming events sorted by earliest performance date.
-     */
-    @Query("""
-            SELECT new at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.EventListDto(
-                e.id,
-                e.name,
-                e.description,
-                e.type,
-                e.image,
-                MIN(pr.price),
-                MIN(p.startTime),
-                MAX(p.startTime),
-                COUNT(distinct p.id),
-                e.venue.city,
-                e.venue.name
-            )
-            FROM Event e
-            JOIN e.performances p
-            JOIN p.prices pr
-            WHERE p.startTime > CURRENT_TIMESTAMP
-            GROUP BY e.id, e.name, e.description, e.type, e.image, e.venue.city, e.venue.name
-            ORDER BY MIN(p.startTime), e.id
-        """)
-    Page<EventListDto> findUpcomingEvents(Pageable pageable);
-
 
     /**
      * Retrieves the top 10 best-selling events of a specific type within a given date range,

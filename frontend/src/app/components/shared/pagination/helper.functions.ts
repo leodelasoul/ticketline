@@ -1,4 +1,5 @@
 import { formatDate } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
 
 export function parseLocalDateToString(dateStr: string): string {
   const [day, month, yearTime] = dateStr.split('/');
@@ -15,4 +16,30 @@ export function parseLocalDate(dateStr: string): Date {
   const parsedDate = new Date(formatted);
 
   return parsedDate;
+}
+
+export function handleError(error: any, toastService: ToastrService): void {
+  const errorMessages = [];
+  if (error.status === 400) {
+    if (error.error?.errors || error.error) {
+      const extractedError = error.error.errors ? error.error.errors : error.error;
+      for (const field in extractedError) {
+        // eslint-disable-next-line no-prototype-builtins
+        if (extractedError.hasOwnProperty(field)) {
+          const formattedField = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+          errorMessages.push(`<strong>${formattedField}:</strong> ${extractedError[field]}`);
+        }
+      }
+    }
+    toastService.error(`<div class="text-left">${errorMessages.join('<br>')}</div>`, 'Validation Errors', {
+      enableHtml: true,
+      timeOut: 10000,
+      closeButton: true,
+    });
+  } else {
+    toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
+      enableHtml: true,
+      timeOut: 5000,
+    });
+  }
 }
