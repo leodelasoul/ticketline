@@ -1,9 +1,12 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint;
 
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.StageDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueAndStageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
+import at.ac.tuwien.sepr.groupphase.backend.validators.ValidationGroups;
 import jakarta.validation.Valid;
 
 import java.lang.invoke.MethodHandles;
@@ -11,19 +14,18 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import java.lang.invoke.MethodHandles;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/venue")
@@ -33,7 +35,6 @@ public class VenueEndpoint {
     private final IVenueService venueService;
     private final StageService stageService;
 
-    @Autowired
     public VenueEndpoint(IVenueService venueService, StageService stageService) {
         this.venueService = venueService;
         this.stageService = stageService;
@@ -107,5 +108,21 @@ public class VenueEndpoint {
         return ResponseEntity.ok(venues);
     }
 
-
+    /**
+     * Creates a new venue with a stage.
+     *
+     * @param venueAndStageDto the venue and stage data to create
+     * @return the created venue with stage
+     * @throws ValidationException when values are invalid
+     */
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/with-stage")
+    public ResponseEntity<VenueAndStageDto> createVenueWithStage(
+        @Validated(ValidationGroups.Create.class) @RequestBody VenueAndStageDto venueAndStageDto) 
+        throws ValidationException {
+        LOGGER.info("POST /api/v1/venue/with-stage");
+        LOGGER.debug("Creating venue with stage: {}", venueAndStageDto);
+        VenueAndStageDto createdVenueAndStageDto = venueService.createVenueWithStage(venueAndStageDto);
+        return ResponseEntity.ok(createdVenueAndStageDto);
+    }
 }

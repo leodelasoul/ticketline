@@ -1,6 +1,8 @@
 package at.ac.tuwien.sepr.groupphase.backend.service;
 
+import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueAndStageDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
+import at.ac.tuwien.sepr.groupphase.backend.exception.ConflictException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 
@@ -10,6 +12,16 @@ import java.util.List;
  * Service for managing venues.
  */
 public interface IVenueService {
+
+    /**
+     * Creates a new venue with a stage.
+     *
+     * @param venueAndStageDto the venue and stage data to create
+     * @return the created venue with stage
+     * @throws ValidationException if the venue or stage data is invalid
+     * @throws ConflictException if a venue with the same name already exists
+     */
+    VenueAndStageDto createVenueWithStage(VenueAndStageDto venueAndStageDto) throws ValidationException;
 
     /**
      * Get all venues.
