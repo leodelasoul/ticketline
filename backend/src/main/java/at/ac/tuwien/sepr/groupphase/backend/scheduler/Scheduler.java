@@ -2,6 +2,7 @@ package at.ac.tuwien.sepr.groupphase.backend.scheduler;
 
 import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import at.ac.tuwien.sepr.groupphase.backend.service.IScheduledOperationsService;
+import java.time.ZoneId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
@@ -12,7 +13,7 @@ import java.time.ZoneOffset;
 @Component
 public class Scheduler {
 
-    private static final String offset = "+00:00";
+    private static final String TIMEZONE = "Europe/Berlin";
     private final TaskScheduler taskScheduler;
     private final IScheduledOperationsService scheduledOperationsService;
 
@@ -31,7 +32,7 @@ public class Scheduler {
     public void schedulePendingReservationDeleteTask(LocalDateTime runAt, long reservationNumber) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.deletePastPendingReservations(reservationNumber),
-            runAt.toInstant(ZoneOffset.of(offset)));
+            runAt.atZone(ZoneId.of(TIMEZONE)).toInstant());
     }
 
     /**
@@ -43,7 +44,7 @@ public class Scheduler {
     public void schedulePickUpReservationDeleteTask(LocalDateTime runAt, Performance performance) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.deletePickupReservations(performance),
-            runAt.toInstant(ZoneOffset.of(offset)));
+            runAt.atZone(ZoneId.of(TIMEZONE)).toInstant());
     }
 
     /**
@@ -55,7 +56,7 @@ public class Scheduler {
     public void scheduleAdminUnblockTask(LocalDateTime runAt, Long userId) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.unblockUser(userId),
-            runAt.toInstant(ZoneOffset.of(offset)));
+            runAt.atZone(ZoneId.of(TIMEZONE)).toInstant());
     }
 
     /**
