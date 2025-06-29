@@ -294,14 +294,15 @@ public class EventService implements IEventService {
             query.distinct(true);
 
             Join<Event, Performance> perf = root.join("performances", JoinType.INNER);
+            Join<Performance, Price> price = perf.join("prices", JoinType.LEFT);
             Predicate pricePred = cb.conjunction();
             if (low != null) {
                 pricePred = cb.and(pricePred,
-                    cb.ge(perf.join("prices", JoinType.LEFT).get("price"), low.floatValue()));
+                    cb.greaterThanOrEqualTo(price.get("price"), low.floatValue()));
             }
             if (high != null) {
                 pricePred = cb.and(pricePred,
-                    cb.le(perf.join("prices", JoinType.LEFT).get("price"), high.floatValue()));
+                    cb.lessThanOrEqualTo(price.get("price"), high.floatValue()));
             }
 
             Predicate tokenPred = cb.conjunction();
@@ -318,7 +319,7 @@ public class EventService implements IEventService {
                     cb.like(cb.function(
                         "TO_CHAR", String.class,
                         perf.get("startTime"),
-                        cb.literal("YYYY-MM-DD")
+                        cb.literal("DD.MM.YYYY")
                     ), pattern)
                 ));
             }
@@ -356,12 +357,19 @@ public class EventService implements IEventService {
         LOGGER.debug("Getting price range");
         List<Float> mm = priceRepository.findGlobalMinMaxPrices();
 
-        if (mm == null || mm.size() != 2) {
-            throw new IllegalStateException("Expected exactly two price bounds, got: " + mm);
+        if (mm == null || mm.isEmpty()) {
+            throw new IllegalArgumentException("Price range not found");
         }
 
-        Float rawMin = mm.get(0);
-        Float rawMax = mm.get(1);
+        Float rawMin;
+        Float rawMax;
+
+        if (mm.size() == 1) {
+            rawMin = rawMax = mm.get(0);
+        } else {
+            rawMin = mm.get(0);
+            rawMax = mm.get(1);
+        }
 
         if (rawMin == null || rawMax == null) {
             throw new IllegalStateException("Database returned null for min or max price: " + mm);

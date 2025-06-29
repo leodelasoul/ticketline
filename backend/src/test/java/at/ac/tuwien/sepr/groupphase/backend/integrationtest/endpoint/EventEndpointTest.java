@@ -266,7 +266,7 @@ public class EventEndpointTest {
 
         Price price2 = Price.builder()
             .price(100.50f)
-            .sector(sector1)
+            .sector(sector2)
             .performance(performance1)
             .build();
 
@@ -519,16 +519,16 @@ public class EventEndpointTest {
 
     @Test
     @WithMockUser(roles = {"USER"})
-    void filterEvents_withValidParams_returnsPagedResults() throws Exception {
+    void filterEvents_withValidParams_returnsCorrectEvent() throws Exception {
         mockMvc.perform(get("/api/v1/event/filter")
-                .param("searchTerm", "rock")
+                .param("searchTerm", "concert")
                 .param("priceLower", "20")
                 .param("priceUpper", "200")
                 .param("page", "0")
                 .param("size", "5"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.content").exists())
-            .andExpect(jsonPath("$.pageable.pageSize").value(5));
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.content[0].name").value("Test Concert"));
     }
 
     @Test
@@ -536,8 +536,8 @@ public class EventEndpointTest {
     void priceRange_endpointReturnsBounds() throws Exception {
         mockMvc.perform(get("/api/v1/event/price-range"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.min").isNumber())
-            .andExpect(jsonPath("$.max").isNumber());
+            .andExpect(jsonPath("$.min").value(50.0))
+            .andExpect(jsonPath("$.max").value(100.5));
     }
 
 
@@ -803,7 +803,7 @@ public class EventEndpointTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors").exists())
             .andExpect(jsonPath("$.errors").isArray())
-            .andExpect(jsonPath("$.errors", hasItem(containsString("duration must be positiv"))));
+            .andExpect(jsonPath("$.errors", hasItem(containsString("duration must be positive"))));
     }
 
     @Test

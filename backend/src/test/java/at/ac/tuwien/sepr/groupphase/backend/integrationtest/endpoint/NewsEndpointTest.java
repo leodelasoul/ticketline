@@ -37,6 +37,7 @@ import java.util.Base64;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
@@ -127,7 +128,7 @@ public class NewsEndpointTest {
         dto2.setImage("data:image/png;base64," + Base64.getEncoder().encodeToString(testImage));
 
 
-        when(newsService.getLatestNewsListDtos(anyInt()))
+        when(newsService.getLatestNewsListDtos(anyString(), anyInt()))
             .thenReturn(List.of(dto1, dto2));
 
         mockMvc.perform(get("/api/v1/news")
@@ -149,7 +150,7 @@ public class NewsEndpointTest {
     @Test
     @DisplayName("GET /api/v1/news as ADMIN → 200 OK")
     void getNews_AsAdmin_ShouldReturn200() throws Exception {
-        when(newsService.getLatestNewsListDtos(anyInt())).thenReturn(List.of());
+        when(newsService.getLatestNewsListDtos(anyString(), anyInt())).thenReturn(List.of());
         mockMvc.perform(get("/api/v1/news")
                 .with(SecurityMockMvcRequestPostProcessors.user(adminUser.getEmail())
                     .roles("ADMIN"))
@@ -161,7 +162,7 @@ public class NewsEndpointTest {
     @Test
     @DisplayName("GET /api/v1/news → empty list when no items")
     void getNews_EmptyServiceResponse_ShouldReturnEmptyArray() throws Exception {
-        when(newsService.getLatestNewsListDtos(anyInt())).thenReturn(List.of());
+        when(newsService.getLatestNewsListDtos(anyString(), anyInt())).thenReturn(List.of());
         mockMvc.perform(get("/api/v1/news")
                 .with(SecurityMockMvcRequestPostProcessors.user(normalUser.getEmail())
                     .roles("USER"))
