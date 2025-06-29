@@ -170,7 +170,7 @@ public class ReservationService implements IReservationService {
         }
         if (checkout) {
             LOGGER.info("Time sanity check: {}", now);
-            scheduler.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
+            scheduler.schedulePendingReservationDeleteTask(now.plusMinutes(1), reservationNumber);
         } else {
             emailService.sendReservationConfirmationEmail(seats.getFirst().getUserId(), reservationNumber);
         }
