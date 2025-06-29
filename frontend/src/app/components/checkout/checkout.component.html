@@ -11,15 +11,23 @@
           class="list-group-item d-flex justify-content-between align-items-center px-3 py-2"
           style="font-size: 0.96rem"
         >
-          <span>
-            <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
-            Sector:
-            <span class="fw-medium m-1">{{ entry.sector }}</span>
-            Row:
-            <span class="fw-medium m-1">{{ entry.row }},</span>
-            Seat:
-            <span class="fw-medium m-1">{{ entry.col }},</span>
-          </span>
+          <div class="d-flex">
+            <h5 class="text-primary" style="width: 100px">{{ entry.type }}</h5>
+            <span *ngIf="entry.type === 'STANDING'">
+              <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
+              Sector:
+              <span class="fw-medium m-1">{{ entry.sector }}</span>
+            </span>
+            <span *ngIf="entry.type !== 'STANDING'">
+              <i class="bi bi-person-seat" style="margin-right: 5px; font-size: 1rem"></i>
+              Sector:
+              <span class="fw-medium m-1">{{ entry.sector }}</span>
+              Row:
+              <span class="fw-medium m-1">{{ entry.row }},</span>
+              Seat:
+              <span class="fw-medium m-1">{{ entry.col }},</span>
+            </span>
+          </div>
           <span class="badge bg-primary rounded-pill px-2 py-1" style="font-size: 0.93rem">
             {{ entry.price | number: '1.2-2' }} €
           </span>
@@ -27,7 +35,7 @@
       </ul>
     </div>
     <div class="text-end mt-1">
-      <span class="fw-bold" style="font-size: 1rem">Total:</span>
+      <span class="fw-bold" style="font-size: 1.2rem">Total:&nbsp;</span>
       <span class="fw-semibold" style="font-size: 1rem">{{ totalSeatPrice | number: '1.2-2' }} €</span>
     </div>
   </div>
@@ -198,33 +206,63 @@
               type="text"
               class="form-control"
               name="cardNumber"
-              pattern="^[0-9]{16}$"
               [(ngModel)]="paydata.cardNumber"
               #cardNumberModel="ngModel"
+              pattern="^[0-9]{16}$"
+              inputmode="numeric"
+              maxlength="16"
               required
             />
-            @if (cardNumberModel.invalid && (cardNumberModel.touched || cardNumberModel.dirty)) {
-              <div class="invalid-feedback d-block">Card number is required</div>
-            }
-          </div>
-
-          <div class="row mb-3">
-            <div class="col">
-              <label for="expiry" class="form-label mb-1">Expiry (MM/YY)</label>
-              <input
-                id="expiry"
-                type="text"
-                class="form-control"
-                name="expiry"
-                [(ngModel)]="paydata.expiryDate"
-                #expiryModel="ngModel"
-                required
-              />
-              @if (expiryModel.invalid && (expiryModel.touched || expiryModel.dirty)) {
-                <div class="invalid-feedback d-block">Expiry date is required</div>
-              }
+            <div
+              class="invalid-feedback d-block"
+              *ngIf="cardNumberModel.invalid && (cardNumberModel.touched || cardNumberModel.dirty)"
+            >
+              Card number must be exactly 16 digits
             </div>
-            <div class="col">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="form-group col-md-4">
+              <label for="expiryDay" class="form-label mb-1">Tag (TT)</label>
+              <select
+                id="expiryDay"
+                class="form-select"
+                name="expiryDay"
+                [(ngModel)]="paydata.expiryDay"
+                #expiryDayModel="ngModel"
+                required
+              >
+                <option value="" disabled>TT</option>
+                <option *ngFor="let d of days" [value]="d">{{ d }}</option>
+              </select>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="expiryDayModel.invalid && (expiryDayModel.touched || expiryDayModel.dirty)"
+              >
+                Day is required
+              </div>
+            </div>
+
+            <div class="form-group flex-fill col-md-4">
+              <label for="expiryMonth" class="form-label mb-1">Monat (MM)</label>
+              <select
+                id="expiryMonth"
+                class="form-select"
+                name="expiryMonth"
+                [(ngModel)]="paydata.expiryMonth"
+                #expiryMonthModel="ngModel"
+                required
+              >
+                <option value="" disabled>MM</option>
+                <option *ngFor="let m of months" [value]="m">{{ m }}</option>
+              </select>
+              <div
+                class="invalid-feedback d-block"
+                *ngIf="expiryMonthModel.invalid && (expiryMonthModel.touched || expiryMonthModel.dirty)"
+              >
+                Month is required
+              </div>
+            </div>
+            <div class="col col-md-4">
               <label for="cvc" class="form-label mb-1">CVC</label>
               <input
                 id="cvc"
@@ -234,11 +272,13 @@
                 [(ngModel)]="paydata.cvc"
                 #cvcModel="ngModel"
                 pattern="^[0-9]{3}$"
+                inputmode="numeric"
+                maxlength="3"
                 required
               />
-              @if (cvcModel.invalid && (cvcModel.touched || cvcModel.dirty)) {
-                <div class="invalid-feedback d-block">CVC is required</div>
-              }
+              <div class="invalid-feedback d-block" *ngIf="cvcModel.invalid && (cvcModel.touched || cvcModel.dirty)">
+                CVC must be exactly 3 digits
+              </div>
             </div>
           </div>
         </form>
@@ -247,11 +287,11 @@
   </div>
   <div class="text-center mt-4">
     <button
-      class="btn btn-dark px-5 py-2"
+      class="btn btn-dark px-5 py-2 mb-4"
       [disabled]="!personalForm.valid || !cardForm.valid"
       (click)="onSubmit(personalForm, cardForm)"
     >
-      Pay
+      Purchase
     </button>
   </div>
 </div>

@@ -8,8 +8,7 @@ import { EventService } from '../../../services/event.service';
 import { map, Observable, of } from 'rxjs';
 import { convertEventListDtoToEvent, EventListDto, EventSearchDto } from '../../../dtos/event';
 import { formatDate } from '@angular/common';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { ToastrModule, ToastrService } from 'ngx-toastr';
+import { ToastrService } from 'ngx-toastr';
 import { handleError, parseLocalDateToString } from '../../shared/pagination/helper.functions';
 
 @Component({
@@ -23,7 +22,6 @@ export class CreateNewsComponent implements OnInit {
 
   submitted = false;
   error = false;
-  errorMessage = '';
   imagePreview: string | ArrayBuffer = null;
   selectedFile: File | null = null;
   newsForm: UntypedFormGroup;
@@ -47,19 +45,7 @@ export class CreateNewsComponent implements OnInit {
   public onFileSelected(event: Event): void {
     const target = event.target as HTMLInputElement;
     if (target.files && target.files.length > 0) {
-      const file = target.files[0];
-
-      if (!file.type.startsWith('image/')) {
-        this.toastr.error('Invalid image format! Please only upload images!');
-        this.selectedFile = null;
-        this.imagePreview = null;
-        if (this.imageInputRef) {
-          this.imageInputRef.nativeElement.value = '';
-        }
-        return;
-      }
-
-      this.selectedFile = file;
+      this.selectedFile = target.files[0];
 
       const reader = new FileReader();
       reader.onload = (e: any) => {

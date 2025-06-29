@@ -4,17 +4,17 @@ import { debounceTime, of, Subject, switchMap, tap } from 'rxjs';
 
 @Component({
   selector: 'app-event-autocomplete',
-  templateUrl: 'event.autocomplete.component.html',
+  templateUrl: 'autocomplete.component.html',
   standalone: false,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
       multi: true,
-      useExisting: EventAutocompleteComponent,
+      useExisting: AutocompleteComponent,
     },
   ],
 })
-export class EventAutocompleteComponent<T> implements OnInit, ControlValueAccessor {
+export class AutocompleteComponent<T> implements OnInit, ControlValueAccessor {
   @Input() suggestions = (input: string) => of([]);
   @Input() formatModel = (model: T | null) => (model ? model.toString() : '');
 
