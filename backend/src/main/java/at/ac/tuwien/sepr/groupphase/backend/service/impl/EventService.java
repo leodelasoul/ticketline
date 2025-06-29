@@ -365,10 +365,10 @@ public class EventService implements IEventService {
         Float rawMax;
 
         if (mm.size() == 1) {
-            rawMin = rawMax = mm.get(0);
+            rawMin = rawMax = mm.getFirst();
         } else {
-            rawMin = mm.get(0);
-            rawMax = mm.get(1);
+            rawMin = mm.getFirst();
+            rawMax = mm.getLast();
         }
 
         if (rawMin == null || rawMax == null) {
