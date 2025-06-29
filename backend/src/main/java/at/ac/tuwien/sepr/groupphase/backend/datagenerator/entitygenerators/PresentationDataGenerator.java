@@ -117,7 +117,7 @@ public class PresentationDataGenerator {
                 .duration(120)
                 .genre("Nu-Metal")
                 .stage(stage)
-                .startTime(LocalDateTime.of(2025, 7, 1, 17, 0))
+                .startTime(LocalDateTime.of(2025, 7, 1, 14, 0))
                 .build());
             Performance performance2 = performanceRepository.save(Performance.builder()
                 .event(event)
@@ -125,7 +125,7 @@ public class PresentationDataGenerator {
                 .duration(120)
                 .genre("Pop")
                 .stage(stage)
-                .startTime(LocalDateTime.of(2025, 7, 1, 19, 0))
+                .startTime(LocalDateTime.of(2025, 7, 1, 8, 0))
                 .build());
             Performance performance3 = performanceRepository.save(Performance.builder()
                 .event(event)
@@ -133,7 +133,7 @@ public class PresentationDataGenerator {
                 .duration(120)
                 .genre("Alternative Rock")
                 .stage(stage)
-                .startTime(LocalDateTime.of(2025, 7, 1, 21, 0))
+                .startTime(LocalDateTime.of(2025, 7, 1, 11, 0))
                 .build());
             //Creating 2 Sectors
             Sector sector1 = sectorRepository.save(Sector.builder()

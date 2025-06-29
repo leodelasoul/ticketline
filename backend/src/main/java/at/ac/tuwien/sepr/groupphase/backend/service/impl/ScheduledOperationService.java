@@ -25,28 +25,28 @@ public class ScheduledOperationService implements IScheduledOperationsService {
     @Override
     @Transactional
     public void deletePastPendingReservations(long reservationNumber) {
-        LOGGER.debug("Deleting pending reservations");
+        LOGGER.info("Scheduled deleting of pending reservations with number {}", reservationNumber);
         reservationRepository.deleteByNumberAndStatus(reservationNumber, ReservationStatus.PENDING);
     }
 
     @Override
     @Transactional
     public void deletePickupReservations(Performance performance) {
-        LOGGER.debug("Deleting pickup reservations");
+        LOGGER.info("Scheduled deleting of pickup reservations for performance {}", performance.getId());
         reservationRepository.deleteByStatusAndPerformance(ReservationStatus.PICKUP, performance);
     }
 
     @Override
     @Transactional
     public void unblockUser(Long userId) {
-        LOGGER.debug("Unblocking admin");
+        LOGGER.info("Scheduled Unblocking of admin with id {}", userId);
         userRepository.unblockUser(userId);
     }
 
     @Override
     @Transactional
     public void deleteAllPendingReservations() {
-        LOGGER.debug("Deleting past Pending reservations");
+        LOGGER.info("Deleting all past Pending reservations");
         reservationRepository.deleteReservationsByStatus(ReservationStatus.PENDING);
     }
 }

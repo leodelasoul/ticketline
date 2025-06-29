@@ -12,12 +12,13 @@ import java.util.List;
 
 public interface INewsService {
     /**
-     * Fetches the latest n amount of news.
+     * Fetches the latest news for a specific user.
      *
-     * @param count n amount of news to be delivered
-     * @return the N most recent news, ordered descending by publishDate
+     * @param email email of the user we're fetching news for
+     * @param pageSize the amount of news on a page
+     * @return a list of unseen news for the user to view
      */
-    List<NewsListDto> getLatestNewsListDtos(int count);
+    List<NewsListDto> getLatestNewsListDtos(String email, int pageSize);
 
     /**
      * Creates and persists a new news entry in the system, optionally with an image.

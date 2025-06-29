@@ -74,6 +74,7 @@ export class EventComponent implements OnInit, OnDestroy {
   loadingPerformances = false;
   searchControl = new FormControl('');
   priceChange$ = new Subject<void>();
+  loadingEvents = false;
 
   constructor(
     private eventService: EventService,
@@ -120,6 +121,7 @@ export class EventComponent implements OnInit, OnDestroy {
   }
 
   loadEvents(page: number): void {
+    this.loadingEvents = true;
     const useFilter =
       !this.isAdminView &&
       (this.advancedSearchTerm.length > 0 ||
@@ -153,9 +155,11 @@ export class EventComponent implements OnInit, OnDestroy {
             this.loadImageUrls(event.id);
           }
         }
+        this.loadingEvents = false;
       },
       error: error => {
         this.toastr.error(this.errorFormatter.format(error), 'Error loading events');
+        this.loadingEvents = false;
       },
     });
   }

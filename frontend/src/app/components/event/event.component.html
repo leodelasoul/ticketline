@@ -334,7 +334,9 @@
       </div>
     }
   </div>
-  <div *ngIf="events.length === 0" class="alert alert-warning">No events match your search criteria.</div>
+  <div *ngIf="!loadingEvents && events.length === 0" class="alert alert-warning">
+    No events match your search criteria.
+  </div>
   <div class="d-flex justify-content-between align-items-center" *ngIf="pagination.totalItems > 0">
     <div>
       <span class="me-3">{{ eventCount }}</span>

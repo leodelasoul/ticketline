@@ -5,15 +5,19 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsListDto;
 import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.NewsSearchDto;
 import at.ac.tuwien.sepr.groupphase.backend.entity.News;
+import at.ac.tuwien.sepr.groupphase.backend.entity.User;
 import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
-import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeenNewsRepository;
+import at.ac.tuwien.sepr.groupphase.backend.repository.UserRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.NewsService;
+import at.ac.tuwien.sepr.groupphase.backend.service.impl.SeenNewsService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
@@ -22,7 +26,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -39,6 +47,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles({"test"})
+@Transactional
 class NewsServiceTest {
     @Mock
     private NewsRepository newsRepository;
@@ -49,7 +58,26 @@ class NewsServiceTest {
     @InjectMocks
     private NewsService newsService;
     @Mock
-    private EventRepository eventRepository;
+    private SeenNewsService seenNewsService;
+    @Autowired
+    private UserRepository userRepository;
+
+    @BeforeEach
+    void setUp() {
+        User normalUser = User.builder()
+            .email("jane.doe@test.com")
+            .password("{noop}password")
+            .admin(false)
+            .firstName("Jane")
+            .lastName("Doe")
+            .dateOfBirth(LocalDate.of(1984, 7, 7))
+            .blocked(false)
+            .build();
+        userRepository.save(normalUser);
+
+        when(seenNewsService.getSeenNewsIds(anyString()))
+            .thenReturn(Collections.emptySet());
+    }
 
     @Test
     void getLatestNewsListDtos_shouldReturnMappedList() {
@@ -67,7 +95,7 @@ class NewsServiceTest {
         when(newsMapper.toNewsListDto(news1)).thenReturn(dto1);
         when(newsMapper.toNewsListDto(news2)).thenReturn(dto2);
 
-        List<NewsListDto> result = newsService.getLatestNewsListDtos(2);
+        List<NewsListDto> result = newsService.getLatestNewsListDtos("jane.doe@test.com", 2);
         assertEquals(List.of(dto1, dto2), result);
     }
 
