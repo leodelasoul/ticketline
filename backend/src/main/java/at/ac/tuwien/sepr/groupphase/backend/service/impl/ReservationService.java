@@ -169,6 +169,7 @@ public class ReservationService implements IReservationService {
             this.reservationRepository.save(reservationNumber, status.name(), LocalDateTime.now(), seat.getPerformanceId(), seat.getId(), seat.getUserId());
         }
         if (checkout) {
+            LOGGER.info("Time sanity check: {}", now);
             scheduler.schedulePendingReservationDeleteTask(now.plusMinutes(15), reservationNumber);
         } else {
             emailService.sendReservationConfirmationEmail(seats.getFirst().getUserId(), reservationNumber);

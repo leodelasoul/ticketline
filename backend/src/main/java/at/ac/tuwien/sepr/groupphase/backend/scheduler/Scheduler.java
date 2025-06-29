@@ -12,7 +12,7 @@ import java.time.ZoneOffset;
 @Component
 public class Scheduler {
 
-    private static final String timezone = "+02:00";
+    private static final String offset = "+00:00";
     private final TaskScheduler taskScheduler;
     private final IScheduledOperationsService scheduledOperationsService;
 
@@ -31,7 +31,7 @@ public class Scheduler {
     public void schedulePendingReservationDeleteTask(LocalDateTime runAt, long reservationNumber) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.deletePastPendingReservations(reservationNumber),
-            runAt.toInstant(ZoneOffset.of(timezone)));
+            runAt.toInstant(ZoneOffset.of(offset)));
     }
 
     /**
@@ -43,7 +43,7 @@ public class Scheduler {
     public void schedulePickUpReservationDeleteTask(LocalDateTime runAt, Performance performance) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.deletePickupReservations(performance),
-            runAt.toInstant(ZoneOffset.of(timezone)));
+            runAt.toInstant(ZoneOffset.of(offset)));
     }
 
     /**
@@ -55,7 +55,7 @@ public class Scheduler {
     public void scheduleAdminUnblockTask(LocalDateTime runAt, Long userId) {
         taskScheduler.schedule(
             () -> scheduledOperationsService.unblockUser(userId),
-            runAt.toInstant(ZoneOffset.of(timezone)));
+            runAt.toInstant(ZoneOffset.of(offset)));
     }
 
     /**
