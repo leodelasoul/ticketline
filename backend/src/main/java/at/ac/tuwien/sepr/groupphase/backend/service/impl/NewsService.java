@@ -13,6 +13,13 @@ import at.ac.tuwien.sepr.groupphase.backend.mapping.NewsMapper;
 import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.NewsRepository;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
+import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,30 +43,53 @@ public class NewsService implements INewsService {
     private final NewsRepository newsRepository;
     private final NewsMapper newsMapper;
     private final EventRepository eventRepository;
+    private final SeenNewsService seenNewsService;
 
     @Autowired
-    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, EventRepository eventRepository) {
+    public NewsService(NewsRepository newsRepository, NewsMapper newsMapper, EventRepository eventRepository,  SeenNewsService seenNewsService) {
         this.newsRepository = newsRepository;
         this.newsMapper = newsMapper;
         this.eventRepository = eventRepository;
+        this.seenNewsService = seenNewsService;
     }
 
 
     @Override
-    public List<NewsListDto> getLatestNewsListDtos(int count) {
-        LOGGER.debug("Fetching latest {} news", count);
-        Pageable page = PageRequest.of(
-            0,
-            count,
-            Sort.by("publishDate").ascending()
-                .and(Sort.by("title").ascending())
+    public List<NewsListDto> getLatestNewsListDtos(String email, int pageSize) {
+        LOGGER.debug("Fetching latest {} news for the user {}", pageSize, email);
+        Set<Long> seenIds = seenNewsService.getSeenNewsIds(email);
+        List<NewsListDto> result = new ArrayList<>(pageSize);
+
+        int pageIndex = 0;
+        Pageable pageRequest = PageRequest.of(
+            pageIndex,
+            pageSize,
+            Sort.by("expirationDate").ascending()
+                .and(Sort.by("publishDate").descending())
         );
-        List<News> newsList = newsRepository.findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(LocalDateTime.now(), page);
-        List<NewsListDto> newsListDtoList = new ArrayList<>(newsList.size());
-        for (News news : newsList) {
-            newsListDtoList.add(newsMapper.toNewsListDto(news));
+        while (result.size() < pageSize) {
+            List<News> page = newsRepository
+                .findByExpirationDateGreaterThanOrderByExpirationDateAscPublishDateDesc(
+                    LocalDateTime.now(), pageRequest
+                );
+            if (page.isEmpty()) {
+                break;
+            }
+            for (News n : page) {
+                if (result.size() == pageSize) {
+                    break;
+                }
+                if (!seenIds.contains(n.getId())) {
+                    result.add(newsMapper.toNewsListDto(n));
+                }
+            }
+            if (page.size() < pageSize) {
+                break;
+            }
+            pageIndex++;
+            pageRequest = pageRequest.withPage(pageIndex);
         }
-        return newsListDtoList;
+        return result;
     }
 
     @Override
@@ -105,7 +135,7 @@ public class NewsService implements INewsService {
             news.setEvent(event);
         }
 
-        if (picture != null && !picture.isEmpty()) {
+        if (picture != null && ! picture.isEmpty()) {
             try {
                 news.setImage(picture.getBytes());
                 news.setMimeType(picture.getContentType());

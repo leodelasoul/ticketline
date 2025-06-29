@@ -66,15 +66,12 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
      *
      * @return a list of minimum and maximum price found in the database
      */
-    @Query(
-        value = """
-            SELECT MIN(price)    AS p
-              FROM prices
-            UNION ALL
-            SELECT MAX(price)    AS p
-              FROM prices
-            """,
-        nativeQuery = true
-    )
+    @Query("""
+        SELECT p.price
+          FROM Price p
+         WHERE p.price = (SELECT MIN(min.price) FROM Price min)
+            OR p.price = (SELECT MAX(max.price) FROM Price max)
+         ORDER BY p.price ASC
+        """)
     List<Float> findGlobalMinMaxPrices();
 }

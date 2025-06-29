@@ -10,6 +10,10 @@ import at.ac.tuwien.sepr.groupphase.backend.exception.NotFoundException;
 import at.ac.tuwien.sepr.groupphase.backend.service.INewsService;
 import at.ac.tuwien.sepr.groupphase.backend.service.ISeenNewsService;
 import jakarta.validation.Valid;
+import java.lang.invoke.MethodHandles;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +45,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/v1/news")
 public class NewsEndpoint {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+    private static final int DEFAULT_PAGE_SIZE = 10;
     private final INewsService newsService;
     private final ISeenNewsService seenNewsService;
 
@@ -58,15 +63,10 @@ public class NewsEndpoint {
     @PreAuthorize("hasRole('ADMIN') || hasRole('USER')")
     @GetMapping
     public List<NewsListDto> getLatestNews() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
         LOGGER.info("GET api/v1/news");
-        LOGGER.debug("For User: {}", auth.getName());
-        List<NewsListDto> newsDtoList = newsService.getLatestNewsListDtos(100);
-        Set<Long> seenIds = seenNewsService.getSeenNewsIds(auth.getName());
-        return newsDtoList.stream()
-            .filter(news -> !seenIds.contains(news.getId()))
-            .limit(10)
-            .collect(Collectors.toList());
+        LOGGER.debug("For User: {}", email);
+        return newsService.getLatestNewsListDtos(email, DEFAULT_PAGE_SIZE);
     }
 
     /**
