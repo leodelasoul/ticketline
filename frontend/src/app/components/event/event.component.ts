@@ -301,6 +301,30 @@ export class EventComponent implements OnInit, OnDestroy {
     return date.toLocaleString();
   }
 
+  isPastPerformance(startTime: string, duration: number = 0): boolean {
+    if (!startTime) {
+      return false;
+    }
+
+    try {
+      // Convert from DD/MM/YYYY to YYYY-MM-DD
+      const date = new Date(startTime.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
+
+      if (isNaN(date.getTime())) {
+        console.error('Invalid date created from:', startTime);
+        return false;
+      }
+
+      const performanceEndDate = new Date(date.getTime() + duration * 60000); // 60000 ms = 1 minute
+
+      const now = new Date();
+      return performanceEndDate < now;
+    } catch (error) {
+      console.error('Error checking if performance is past:', startTime, error);
+      return false;
+    }
+  }
+
   isPreviousDisabled(): boolean {
     return this.pagination.page === 1;
   }
