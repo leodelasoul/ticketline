@@ -150,4 +150,45 @@ export class EventDetailViewComponent implements OnInit {
   goBack(): void {
     this.router.navigate(['/event']);
   }
+
+  isPastPerformance(startTime: string, duration: number = 0): boolean {
+    if (!startTime) {
+      return false;
+    }
+
+    try {
+      // Parse date format DD/MM/YYYYTHH:MM:SS
+      const [datePart, timePart] = startTime.split('T');
+      if (!datePart || !timePart) {
+        return false;
+      }
+
+      const [day, month, year] = datePart.split('/');
+      const [hours, minutes, seconds] = timePart.split(':');
+
+      const performanceStartDate = new Date(
+        parseInt(year),
+        parseInt(month) - 1,
+        parseInt(day),
+        parseInt(hours),
+        parseInt(minutes),
+        parseInt(seconds || '0')
+      );
+
+      // date valid
+      if (isNaN(performanceStartDate.getTime())) {
+        console.error('Invalid date created from:', startTime);
+        return false;
+      }
+
+      // calc end time
+      const performanceEndDate = new Date(performanceStartDate.getTime() + duration * 60000);
+
+      const now = new Date();
+      return performanceEndDate < now;
+    } catch (error) {
+      console.error('Error checking if performance is past:', startTime, error);
+      return false;
+    }
+  }
 }
