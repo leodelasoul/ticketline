@@ -58,7 +58,7 @@
           <small *ngIf="!selectedVenue && selectedVenueTouched" class="form-text text-danger">Event is required!</small>
         </div>
         <div class="form-group mb-3">
-          <label class="form-label" for="image">Image Upload</label>
+          <label class="form-label" for="image">Image Upload (max 5MB)</label>
           <input
             #imageInput
             (change)="onFileSelected($event)"
@@ -170,7 +170,7 @@
       <div class="row mb-3">
         <div class="form-group col-md-6">
           <label class="required-label form-label" for="startTime">Start Time</label>
-          <input type="datetime-local" id="startTime" formControlName="startTime" class="form-control" />
+          <input type="datetime-local" id="startTime" formControlName="startTime" class="form-control" [min]="today" />
         </div>
 
         <div class="form-group col-md-6">
@@ -244,7 +244,8 @@
                   class="form-control"
                   formControlName="price"
                   placeholder="0,00"
-                  min="0.01"
+                  min="1.00"
+                  max="1000000000"
                   step="0.01"
                   [ngClass]="{ 'is-invalid': sectorGroup.get('price').invalid && sectorGroup.get('price').touched }"
                   (blur)="formatPrice(sectorGroup)"
@@ -254,7 +255,7 @@
                 *ngIf="sectorGroup.get('price').invalid && sectorGroup.get('price').touched"
                 class="invalid-feedback d-block"
               >
-                Price is required and must be positive.
+                Price is required and must be between 1 - 1 000 000 000 €
               </div>
             </div>
           </div>

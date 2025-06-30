@@ -98,18 +98,6 @@ public class ReservationService implements IReservationService {
         List<Reservation> reservations = reservationRepository.findAllByUserEmailAndReservationNumber(email, numbers);
 
 
-        List<Long> seatIds = reservations.stream()
-            .map(r -> r.getSeat().getId())
-            .collect(Collectors.toList());
-
-        List<Object[]> rawResults = priceRepository.findSeatIdAndPriceBySeatIdsAndPerformance(seatIds, reservations.getFirst().getPerformance().getId());
-
-        Map<Long, Float> seatPriceMap = rawResults.stream()
-            .collect(Collectors.toMap(
-                row -> (Long) row[0],
-                row -> (Float) row[1]
-            ));
-
         List<ReservationGroupDto> reservationGroupDtos = reservations.stream()
             .collect(Collectors.groupingBy(Reservation::getNumber, Collectors.toList()
             ))
@@ -121,7 +109,7 @@ public class ReservationService implements IReservationService {
                     .orElse(null),
                 Comparator.reverseOrder()
             ))
-            .map(group -> reservationMapper.toReservationGroupDto(group))
+            .map(reservationMapper::toReservationGroupDto)
             .toList();
 
         return new PageImpl<>(reservationGroupDtos, pageable, pageOfReservationNumbers.getTotalElements());

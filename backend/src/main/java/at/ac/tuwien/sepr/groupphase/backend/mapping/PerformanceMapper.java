@@ -41,7 +41,7 @@ public class PerformanceMapper {
                 price.getPrice(),
                 price.getSector().getName()
             ))
-            .collect(Collectors.toList());
+            .toList();
 
         StageDetailDto stageDetailDto = new StageDetailDto();
         stageDetailDto.setId(performance.getStage().getId());

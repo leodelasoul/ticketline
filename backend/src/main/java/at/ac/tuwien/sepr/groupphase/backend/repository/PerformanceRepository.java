@@ -6,6 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Performance;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -46,7 +47,14 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
     @Query("SELECT p FROM Performance p WHERE p.event.id = :eventId")
     List<Performance> findByEventId(@Param("eventId") Long eventId);
 
-    //TODO: Comment
+    /**
+     * Retrieves a list of {@link Performance} entities along with their associated price entities.
+     * Only performances with IDs contained in the provided list will be retrieved.
+     * Duplicate performances are eliminated using {@code DISTINCT}.
+     *
+     * @param performanceIds A list of performance IDs to fetch along with their prices.
+     * @return A list of entities with their prices already loadedin.
+     */
     @Query("""
             SELECT DISTINCT p
             FROM Performance p
@@ -64,7 +72,13 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
      */
     List<Performance> getPerformanceByEvent(Event event);
 
-    //TODO: Comment
+    /**
+     * Counts the number of performances that overlap with the given time range.
+     *
+     * @param startTime The proposed start time to check.
+     * @param endTime   The proposed end time to check.
+     * @return The number of conflicting performances within the specified time range.
+     */
     @Query(value = """
         SELECT COUNT(*)
         FROM performances p
@@ -75,6 +89,7 @@ public interface PerformanceRepository extends JpaRepository<Performance, Long> 
         """, nativeQuery = true)
     int countConflictingPerformances(@Param("startTime") LocalDateTime startTime,
                                      @Param("endTime") LocalDateTime endTime);
+
 
     /**
      * Gets all performances that are before certain time.
