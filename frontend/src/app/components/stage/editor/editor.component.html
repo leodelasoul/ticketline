@@ -7,9 +7,9 @@
     <p>{{ error }}</p>
   </div>
 
-  <div *ngIf="!loading && !error">
+  <div *ngIf="!loading && !error" class="editor-content-wrapper">
     <!-- Editor Header -->
-    <div class="card mb-4">
+    <div class="card mb-4 editor-header">
       <div class="card-body">
         <h2 class="card-title">Stage Editor</h2>
         <form [formGroup]="stageForm" class="mt-3">
@@ -30,37 +30,37 @@
         </form>
 
         <div class="d-flex justify-content-between mt-3">
-          <button class="btn btn-primary" (click)="previewStage()" [disabled]="stageForm.invalid">
-            <i class="bi bi-eye"></i>
-            Preview Stage
+          <button class="btn btn-primary" (click)="togglePreviewMode()" [disabled]="stageForm.invalid">
+            <i class="bi" [ngClass]="isPreviewMode ? 'bi-pencil' : 'bi-eye'"></i>
+            {{ isPreviewMode ? 'Edit Stage' : 'Preview Stage' }}
           </button>
-          <button class="btn btn-success" (click)="saveStage()" [disabled]="stageForm.invalid">
+          <button class="btn btn-success" (click)="saveStage()" [disabled]="stageForm.invalid || !hasSectors()">
             <i class="bi bi-save"></i>
             Save Stage
           </button>
+        </div>
+        <div class="alert alert-warning mt-3" *ngIf="!hasSectors()">
+          <i class="bi bi-exclamation-triangle"></i>
+          The stage needs at least one sector.
         </div>
       </div>
     </div>
 
     <!-- Preview Mode Toggle -->
-    <div class="mb-4" *ngIf="isPreviewMode">
+    <div class="mb-4 editor-header" *ngIf="isPreviewMode">
       <div class="alert alert-info">
         <div class="d-flex justify-content-between align-items-center">
           <span>
             <i class="bi bi-info-circle"></i>
-            You are in preview mode. The stage layout is shown below.
+            You are in preview mode. The stage will display like it is shown below.
           </span>
-          <button class="btn btn-sm btn-outline-primary" (click)="isPreviewMode = false">
-            <i class="bi bi-pencil"></i>
-            Return to Edit Mode
-          </button>
         </div>
       </div>
     </div>
 
     <!-- Stage Layout -->
-    <div class="stage-layout" *ngIf="stage">
-      <h3>{{ stageForm.get('name').value }}</h3>
+    <div class="stage-layout" *ngIf="stage" [style.width.px]="getMaxSectorWidth()">
+      <h3 class="text-center">{{ stageForm.get('name').value }}</h3>
 
       <div class="stage-indicator mb-4">
         <div class="stage-label">STAGE</div>
@@ -69,7 +69,7 @@
       <!-- Sectors -->
       <div class="sectors-container">
         <div
-          class="sector mb-4"
+          class="sector"
           *ngFor="let sectorEntry of getSectorEntries(); trackBy: trackBySectorId"
           [style.width.px]="getMaxSectorWidth()"
         >
@@ -85,7 +85,7 @@
                     placeholder="Sector Name"
                   />
                 </div>
-                <h5 class="mb-0" *ngIf="isPreviewMode">{{ findSector(sectorEntry.key)?.name }}</h5>
+                <h6 class="mb-0" *ngIf="isPreviewMode">{{ findSector(sectorEntry.key)?.name }}</h6>
 
                 <div class="sector-controls d-flex align-items-center" *ngIf="!isPreviewMode">
                   <div class="form-check form-switch me-3">
@@ -165,15 +165,20 @@
                   </span>
                   <div class="tooltip-text">Seat: {{ seat.number }}, Row: {{ seat.row }}</div>
                 </div>
-                <div *ngIf="seat === 'ghost'" class="seat-with-tooltip ghost"></div>
+                <div
+                  *ngIf="seat === 'ghost' && !isPreviewMode"
+                  class="seat-with-tooltip ghost-edit-view"
+                  (click)="!isPreviewMode && openSeatMenu(seat, $event)"
+                ></div>
+                <div *ngIf="seat === 'ghost' && isPreviewMode" class="seat-with-tooltip ghost"></div>
                 <div *ngIf="!seat" class="empty-space"></div>
               </div>
 
               <!-- Add Seat Button -->
-              <div class="add-seat-container" *ngIf="!isPreviewMode">
+              <div class="add-seat-container" *ngIf="!isPreviewMode" style="margin-left: 0px">
                 <button
                   *ngIf="!isPreviewMode"
-                  class="btn btn-sm btn-outline-secondary add-seat-btn"
+                  class="btn btn-sm add-seat-btn"
                   (click)="addSeatToRow(sectorEntry.key, rowIndex)"
                 >
                   <i class="bi bi-plus-circle"></i>
@@ -230,7 +235,7 @@
               [checked]="activeSeatMenu.type === SeatType.GHOST"
               (change)="toggleSeatType($event)"
             />
-            <label class="form-check-label" for="ghostToggle">Ghost Seat</label>
+            <label class="form-check-label" for="ghostToggle">Empty Space</label>
           </div>
           <div class="d-flex justify-content-between">
             <button class="btn btn-primary btn-sm" (click)="saveSeatChanges()">Apply</button>

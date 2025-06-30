@@ -95,7 +95,7 @@ export class VenueStageConfirmComponent implements OnInit {
   }
 
   editStage(): void {
-    this.router.navigate(['/stage/create'], { queryParams: { workflow: 'true' } });
+    this.router.navigate(['/stage/create'], { queryParams: { workflow: 'true', edit: 'true' } });
   }
 
   cancel(): void {
@@ -106,9 +106,6 @@ export class VenueStageConfirmComponent implements OnInit {
     }
   }
 
-  /**
-   * Gets the total number of seats across all sectors
-   */
   getTotalSeats(): number {
     if (!this.stage || !this.stage.sectors) {
       return 0;
@@ -117,43 +114,23 @@ export class VenueStageConfirmComponent implements OnInit {
     return this.stage.sectors.reduce((total, sector) => total + this.getActualSeatCount(sector), 0);
   }
 
-  /**
-   * Gets the number of standing sectors
-   */
   getStandingSectors(): number {
     if (!this.stage || !this.stage.sectors) {
       return 0;
     }
 
-    return this.stage.sectors.filter(
-      sector =>
-        // Assuming a sector with only standing spots has a specific property or pattern
-        // This logic might need adjustment based on your actual data model
-        sector.seats?.some(seat => seat.type === 'STANDING') || false
-    ).length;
+    return this.stage.sectors.filter(sector => sector.seats?.some(seat => seat.type === 'STANDING') || false).length;
   }
 
-  /**
-   * Gets the number of seating sectors
-   */
   getSeatingSectors(): number {
     if (!this.stage || !this.stage.sectors) {
       return 0;
     }
 
-    return this.stage.sectors.filter(
-      sector =>
-        // Assuming a sector with only seating spots has a specific property or pattern
-        // This logic might need adjustment based on your actual data model
-        sector.seats?.some(seat => seat.type === 'SEATING') || false
-    ).length;
+    return this.stage.sectors.filter(sector => sector.seats?.some(seat => seat.type === 'SEATING') || false).length;
   }
 
-  /**
-   * Determines if a sector is a standing sector
-   */
   isStandingSector(sector: any): boolean {
-    // This logic might need adjustment based on your actual data model
     return sector.seats?.some(seat => seat.type === 'STANDING') || false;
   }
 

@@ -288,7 +288,7 @@ public class EventService implements IEventService {
             .toList();
 
         Double low = (priceLower != null && priceLower > 0) ? priceLower : null;
-        Double high = (priceUpper != null && priceUpper < 1000) ? priceUpper : null;
+        Double high = (priceUpper != null && priceUpper <= 1000000000) ? priceUpper : null;
 
         Specification<Event> spec = (root, query, cb) -> {
             query.distinct(true);
