@@ -28,6 +28,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .stage-label {
@@ -38,7 +41,6 @@
 .sectors-container {
   display: flex;
   flex-direction: column;
-  gap: 5px;
   align-items: center;
 }
 
@@ -62,6 +64,7 @@
   max-width: 100%;
   box-sizing: border-box;
   text-align: center;
+  margin: 0 auto;
 }
 
 .sector .badge {
@@ -403,8 +406,23 @@
 }
 
 .stage-editor-container {
-  margin: 20px;
+  margin: 20px auto;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.editor-header {
+  width: 800px;
+  margin: 0 auto;
+}
+
+.stage-layout {
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .sector-name-container {
@@ -418,6 +436,7 @@
 
 .add-sector-container {
   margin: 20px 0;
+  min-width: 400px;
 }
 
 .alert-info {
@@ -528,4 +547,10 @@
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
   max-width: 250px;
   width: 100%;
+}
+
+.editor-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }

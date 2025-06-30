@@ -61,7 +61,21 @@ export class VenueCreateComponent implements OnInit {
         // In workflow mode, store venue and proceed to stage editor
         this.workflowService.setVenue(this.venue);
         this.isLoading = false;
-        this.router.navigate(['/stage/create'], { queryParams: { workflow: 'true' } });
+
+        // check if already a stage in the workflow
+        this.workflowService.getStage().subscribe(existingStage => {
+          if (existingStage) {
+            // If stage exists, navigate with a flag to indicate editing
+            this.router.navigate(['/stage/create'], {
+              queryParams: {
+                workflow: 'true',
+                edit: 'true',
+              },
+            });
+          } else {
+            this.router.navigate(['/stage/create'], { queryParams: { workflow: 'true' } });
+          }
+        });
       } else {
         // Normal mode, just save the venue
         this.venueService.createVenue(this.venue).subscribe({

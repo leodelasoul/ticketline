@@ -61,6 +61,7 @@ export class EditorComponent implements OnInit {
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
       this.isWorkflowMode = params['workflow'] === 'true';
+      const isEditingInWorkflow = params['edit'] === 'true';
 
       if (this.isWorkflowMode) {
         // Get venue from workflow
@@ -71,22 +72,49 @@ export class EditorComponent implements OnInit {
               venueId: venue.id || 0,
               venueName: venue.name || '',
             });
+
+            // If editing workflow mode, check for existing stage data
+            if (isEditingInWorkflow) {
+              this.workflowService.getStage().subscribe(existingStage => {
+                if (existingStage) {
+                  // Load existing stage data
+                  this.originalStage = existingStage;
+                  this.stageForm.patchValue({
+                    name: existingStage.name,
+                  });
+
+                  // Convert
+                  this.stage = this.mapToStageWithStatus(existingStage);
+                  this.generateSectorGrids();
+
+                  // Find highest sector ID for new sectors unique IDs
+                  if (existingStage.sectors && existingStage.sectors.length > 0) {
+                    this.nextSectorId = Math.max(...existingStage.sectors.map(s => s.id)) + 1;
+                  }
+                } else {
+                  this.createEmptyStage();
+                }
+              });
+            } else {
+              this.createEmptyStage();
+            }
           } else {
             // No venue in workflow, redirect back to venue creation
             this.toastService.warning('Please create a venue first', 'Workflow Error');
             this.router.navigate(['/venue/create'], { queryParams: { workflow: 'true' } });
           }
         });
-      }
-    });
-
-    this.route.params.subscribe(params => {
-      if (params[':stageId']) {
-        this.stageId = +params[':stageId'];
-        this.loadStage(this.stageId);
       } else {
-        // Create empty stage
-        this.createEmptyStage();
+        // Non-workflow mode
+        this.route.params.subscribe(params => {
+          if (params[':stageId']) {
+            this.stageId = +params[':stageId'];
+            this.loadStage(this.stageId);
+          } else {
+            // Create empty stage
+            this.createEmptyStage();
+          }
+        });
       }
     });
   }
@@ -397,8 +425,9 @@ export class EditorComponent implements OnInit {
     return maxSeatId + 1;
   }
 
-  previewStage(): void {
-    this.isPreviewMode = true;
+  togglePreviewMode(): void {
+    const currentMode = this.isPreviewMode;
+    this.isPreviewMode = !currentMode;
   }
 
   getSectorEntries(): {
@@ -424,13 +453,14 @@ export class EditorComponent implements OnInit {
 
   getSeatClass(seat: SeatWithPerformanceAndStatus): { [key: string]: boolean } {
     const isUnavailable = seat.reservationStatus !== null && seat.reservationStatus !== undefined;
+    const isGhost = seat.type === SeatType.GHOST;
 
     return {
       'seat-with-tooltip': true,
       seating: seat.type === SeatType.SEATING,
       standing: seat.type === SeatType.STANDING,
-      ghost: seat.type === SeatType.GHOST && this.isPreviewMode,
-      'ghost-edit-view': seat.type === SeatType.GHOST && !this.isPreviewMode,
+      ghost: isGhost && this.isPreviewMode,
+      'ghost-edit-view': isGhost && !this.isPreviewMode,
       selected: false,
       unavailable: isUnavailable,
     };
@@ -476,9 +506,10 @@ export class EditorComponent implements OnInit {
     let maxCols = 0;
 
     this.sectorGrids.forEach(sectorGrid => {
-      if (sectorGrid?.grid[0][1]?.type == SeatType.STANDING) {
-        //nothing happens
-      } else {
+      const firstRow = sectorGrid?.grid[1];
+      const isStandingSector = firstRow && firstRow[1]?.type === SeatType.STANDING;
+
+      if (!isStandingSector) {
         maxCols = Math.max(maxCols, sectorGrid.cols);
       }
     });
@@ -631,7 +662,7 @@ export class EditorComponent implements OnInit {
     this.loading = true;
 
     if (this.isWorkflowMode) {
-      // In workflow mode, store stage in workflow service and proceed to final confirmation
+      // In workflow mode, store stage in workflow service and move to final confirmation
       this.workflowService.setStage(stageToSave);
       this.router.navigate(['/venue-stage/confirm']);
       this.loading = false;
@@ -823,6 +854,8 @@ export class EditorComponent implements OnInit {
       if (this.previousSeatInRow) {
         this.activeSeatMenu.number = this.previousSeatInRow.number;
       } else {
+        // For the first seat in a row, we need to set it to 0
+        // This ensures it's properly identified as a ghost seat at the start of a row
         this.activeSeatMenu.number = 0;
       }
     } else {
@@ -905,7 +938,7 @@ export class EditorComponent implements OnInit {
       for (let i = 0; i < numSpots; i++) {
         standingSpots.push({
           id: this.getNextSeatId(),
-          row: 0,
+          row: 1,
           number: i,
           type: this.SeatType.STANDING,
           sectorId: sectorId,
@@ -970,12 +1003,15 @@ export class EditorComponent implements OnInit {
     this.toastService.success('Standing spot removed successfully', 'Success');
   }
 
-  // Add a method to cancel the workflow
   cancelWorkflow(): void {
     if (this.isWorkflowMode) {
       this.workflowService.endWorkflow();
       this.toastService.info('Workflow cancelled', 'Info');
     }
     this.router.navigate(['/stages']);
+  }
+
+  hasSectors(): boolean {
+    return this.stage && this.stage.sectors && this.stage.sectors.length > 0;
   }
 }

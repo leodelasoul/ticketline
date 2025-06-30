@@ -50,7 +50,6 @@ export class EventService {
   }
 
   getImageById(id: number): Observable<Blob> {
-    console.log('Get image for event ' + id);
     return this.http.get(`${this.EventBaseUri}/${id}/image`, {
       responseType: 'blob' as const,
     });
