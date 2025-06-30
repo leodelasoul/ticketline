@@ -61,7 +61,7 @@ public class PerformanceDataGenerator {
                         .genre(TEST_PERFORMANCE_GENRE + " " + i)
                         .startTime(TEST_PERFORMANCE_DATE.plusMonths(i % 12).plusDays(j / 2).plusMinutes(j * 30L))
                         .event(eventRepository.getReferenceById((long) i + 1))
-                        .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
+                        .artist(artistRepository.getReferenceById((i + j) % (artistRepository.count() - 1) + 1))
                         .stage(stageRepository.getReferenceById(i % (stageRepository.count()) + 1))
                         .build();
 
