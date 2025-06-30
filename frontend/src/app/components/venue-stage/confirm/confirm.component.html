@@ -84,7 +84,7 @@
                         <span>
                           <strong>{{ sector.name }}</strong>
                         </span>
-                        <span>{{ sector.seats?.length || 0 }} seats</span>
+                        <span>{{ getActualSeatCount(sector) }} seats</span>
                       </div>
                     </li>
                   </ul>
