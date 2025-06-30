@@ -24,10 +24,10 @@ export class EventDetailViewComponent implements OnInit {
   loadingPerformances = false;
   imageUrl: string | null = null;
   fallbackImages: Map<EventTypeEnum, string> = new Map<EventTypeEnum, string>([
-    [EventTypeEnum.CONCERT, 'assets/images/concert.jpg'],
-    [EventTypeEnum.KEYNOTE, 'assets/images/opera.jpg'],
-    [EventTypeEnum.THEATER, 'assets/images/theater.jpg'],
-    [EventTypeEnum.MOVIE, 'assets/images/movie.jpg'],
+    [EventTypeEnum.CONCERT, '../../../../assets/fallbacks/concert.jpg'],
+    [EventTypeEnum.KEYNOTE, '../../../../assets/fallbacks/keynote.jpg'],
+    [EventTypeEnum.THEATER, '../../../../assets/fallbacks/theater.jpg'],
+    [EventTypeEnum.MOVIE, '../../../../assets/fallbacks/movie.jpg'],
   ]);
 
   constructor(
@@ -98,7 +98,15 @@ export class EventDetailViewComponent implements OnInit {
 
   getFallbackImage(): string {
     const eventType = this.toEventTypeEnum(this.event.type);
-    return eventType ? this.fallbackImages.get(eventType) || 'assets/images/other.jpg' : 'assets/images/other.jpg';
+
+    const fallbackImage = eventType ? this.fallbackImages.get(eventType) : null;
+
+    const result = eventType
+      ? this.fallbackImages.get(eventType) || 'assets/images/other.jpg'
+      : 'assets/images/other.jpg';
+    console.log('Returning image path:', result);
+
+    return result;
   }
 
   toEventTypeEnum(type: string): EventTypeEnum | undefined {
