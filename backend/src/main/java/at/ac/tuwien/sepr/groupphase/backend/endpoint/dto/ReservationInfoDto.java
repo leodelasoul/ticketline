@@ -3,6 +3,7 @@ package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistPerformanceId;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,7 +21,7 @@ public class ReservationInfoDto {
     @ExistPerformanceId
     private Long performanceId;
 
-    @NotBlank(message = "ReservationNumber cannot be blank")
+    @NotNull(message = "ReservationNumber cannot be null")
     private Long reservationNumber;
 
     @Valid

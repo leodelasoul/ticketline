@@ -45,7 +45,7 @@ public class UniquePerformanceSeatWhenActiveStatusValidator implements Constrain
 
             if (!reservations.isEmpty()) {
                 for (Reservation r : reservations) {
-                    if (r.getStatus() == ReservationStatus.PICKUP || r.getStatus() == ReservationStatus.BOUGHT) {
+                    if (r.getStatus() == ReservationStatus.PICKUP || r.getStatus() == ReservationStatus.BOUGHT || r.getStatus() == ReservationStatus.PENDING) {
                         hasViolation = true;
                         break;
                     }
