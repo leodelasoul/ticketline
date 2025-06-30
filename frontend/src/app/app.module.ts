@@ -24,7 +24,7 @@ import { ConfirmDeleteDialogComponent } from './components/confirm-delete-dialog
 import { UserComponent } from './components/user/user.component';
 import { EventComponent } from './components/event/event.component';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { EventAutocompleteComponent } from './components/autocomplete/event/event.autocomplete.component';
+import { AutocompleteComponent } from './components/autocomplete/autocomplete.component';
 import { VenueEditComponent } from './components/venue/venue-edit/venue-edit.component';
 import { AdminNewsComponent } from './components/news/admin-news/admin-news.component';
 import { PaginationComponent } from './components/shared/pagination/pagination.component';
@@ -56,7 +56,7 @@ import { VenueCreateComponent } from './components/venue/venue-create/venue-crea
     UserComponent,
     EventComponent,
     VenueEditComponent,
-    EventAutocompleteComponent,
+    AutocompleteComponent,
     AdminNewsComponent,
     OrderComponent,
     SeenNewsComponent,
@@ -100,7 +100,7 @@ import { VenueCreateComponent } from './components/venue/venue-create/venue-crea
     provideHttpClient(withInterceptorsFromDi()),
     provideCharts(withDefaultRegisterables()),
   ],
-  exports: [ConfirmDeleteDialogComponent, EventAutocompleteComponent],
+  exports: [ConfirmDeleteDialogComponent, AutocompleteComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppModule {}

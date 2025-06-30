@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../../services/error-formatter.service';
 import { EventTypeEnum } from '../../../enums/event-type.enum';
 import { CommonModule } from '@angular/common';
+import { C } from '@angular/animations/animation_player.d-D5d9jwCX';
 
 @Component({
   selector: 'app-event-detail-view',
@@ -151,41 +152,22 @@ export class EventDetailViewComponent implements OnInit {
     this.router.navigate(['/event']);
   }
 
-  isPastPerformance(startTime: string, duration: number = 0): boolean {
+  isPastPerformance(startTime: string): boolean {
     if (!startTime) {
       return false;
     }
 
     try {
-      // Parse date format DD/MM/YYYYTHH:MM:SS
-      const [datePart, timePart] = startTime.split('T');
-      if (!datePart || !timePart) {
-        return false;
-      }
+      // Convert from DD/MM/YYYY to YYYY-MM-DD
+      const date = new Date(startTime.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
 
-      const [day, month, year] = datePart.split('/');
-      const [hours, minutes, seconds] = timePart.split(':');
-
-      const performanceStartDate = new Date(
-        parseInt(year),
-        parseInt(month) - 1,
-        parseInt(day),
-        parseInt(hours),
-        parseInt(minutes),
-        parseInt(seconds || '0')
-      );
-
-      // date valid
-      if (isNaN(performanceStartDate.getTime())) {
+      if (isNaN(date.getTime())) {
         console.error('Invalid date created from:', startTime);
         return false;
       }
 
-      // calc end time
-      const performanceEndDate = new Date(performanceStartDate.getTime() + duration * 60000);
-
       const now = new Date();
-      return performanceEndDate < now;
+      return date < now;
     } catch (error) {
       console.error('Error checking if performance is past:', startTime, error);
       return false;
