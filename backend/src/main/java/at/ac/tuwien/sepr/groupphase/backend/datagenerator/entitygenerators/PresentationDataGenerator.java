@@ -111,14 +111,6 @@ public class PresentationDataGenerator {
                 .build());
 
             //Creating 3 Individual Performances
-            Performance performance1 = performanceRepository.save(Performance.builder()
-                .event(event)
-                .artist(artist1)
-                .duration(120)
-                .genre("Nu-Metal")
-                .stage(stage)
-                .startTime(LocalDateTime.of(2025, 7, 1, 14, 0))
-                .build());
             Performance performance2 = performanceRepository.save(Performance.builder()
                 .event(event)
                 .artist(artist2)
@@ -134,6 +126,14 @@ public class PresentationDataGenerator {
                 .genre("Alternative Rock")
                 .stage(stage)
                 .startTime(LocalDateTime.of(2025, 7, 1, 11, 0))
+                .build());
+            Performance performance1 = performanceRepository.save(Performance.builder()
+                .event(event)
+                .artist(artist1)
+                .duration(120)
+                .genre("Nu-Metal")
+                .stage(stage)
+                .startTime(LocalDateTime.of(2025, 7, 1, 14, 0))
                 .build());
             //Creating 2 Sectors
             Sector sector1 = sectorRepository.save(Sector.builder()
