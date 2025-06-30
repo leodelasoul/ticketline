@@ -282,4 +282,22 @@ export class OrderComponent implements OnInit {
     this.pendingReservation = null;
     this.pendingSeat = null;
   }
+
+  public sortSeats(seats: SeatWithReservationIdDto[]): SeatWithReservationIdDto[] {
+    return [...seats].sort((a, b) => {
+      const typeOrder = a.seatType === 'STANDING' ? -1 : b.seatType === 'STANDING' ? 1 : 0;
+      if (typeOrder !== 0) return typeOrder;
+
+      const sectorCompare = a.sectorName.localeCompare(b.sectorName);
+      if (sectorCompare !== 0) return sectorCompare;
+
+      const rowA = a.rowNumber ?? 0;
+      const rowB = b.rowNumber ?? 0;
+      if (rowA !== rowB) return rowA - rowB;
+
+      const colA = a.columnNumber ?? 0;
+      const colB = b.columnNumber ?? 0;
+      return colA - colB;
+    });
+  }
 }

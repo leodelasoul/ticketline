@@ -808,6 +808,29 @@ public class EventEndpointTest {
 
     @Test
     @WithMockUser(roles = {"ADMIN"})
+    void createEvent_withTooLargeDuration_shouldReturn400() throws Exception {
+        setEventCreateDto();
+        eventCreateDto.getPerformances().getFirst().setDuration(100000111);
+
+        MockMultipartFile image = new MockMultipartFile("image", "test.png", "image/png", image1);
+
+        MockMultipartFile eventPart = new MockMultipartFile(
+            "event", "event", "application/json",
+            objectMapper.writeValueAsBytes(eventCreateDto)
+        );
+
+        mockMvc.perform(multipart("/api/v1/event")
+                .file(image)
+                .file(eventPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors").exists())
+            .andExpect(jsonPath("$.errors").isArray())
+            .andExpect(jsonPath("$.errors", hasItem(containsString("duration cannot be longer than 7 days (10080 minutes)"))));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
     void createEvent_withNonExistingArtist_shouldReturn400() throws Exception {
         setEventCreateDto();
         eventCreateDto.getPerformances().getFirst().getArtist().setId(-999L);
@@ -952,7 +975,30 @@ public class EventEndpointTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors").exists())
             .andExpect(jsonPath("$.errors").isArray())
-            .andExpect(jsonPath("$.errors", hasItem(containsString("price must be at least 0.01"))));
+            .andExpect(jsonPath("$.errors", hasItem(containsString("price must be at least 1 €"))));
+    }
+
+    @Test
+    @WithMockUser(roles = {"ADMIN"})
+    void createEvent_withTooLargePrice_shouldReturn400() throws Exception {
+        setEventCreateDto();
+        eventCreateDto.getPerformances().getFirst().getSectorsWithPrices().getFirst().setPrice(100000000000000f);
+
+        MockMultipartFile image = new MockMultipartFile("image", "test.png", "image/png", image1);
+
+        MockMultipartFile eventPart = new MockMultipartFile(
+            "event", "event", "application/json",
+            objectMapper.writeValueAsBytes(eventCreateDto)
+        );
+
+        mockMvc.perform(multipart("/api/v1/event")
+                .file(image)
+                .file(eventPart)
+                .contentType(MediaType.MULTIPART_FORM_DATA))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors").exists())
+            .andExpect(jsonPath("$.errors").isArray())
+            .andExpect(jsonPath("$.errors", hasItem(containsString("price cannot be larger than 1000000000"))));
     }
 
 

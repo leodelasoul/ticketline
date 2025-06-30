@@ -5,6 +5,7 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.PriceId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
 import java.util.List;
 
 /**
@@ -48,7 +49,13 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
         """)
     List<Price> findBySectorIdAndPerformanceID(@Param("sectorIds") List<Long> sectorId, @Param("performanceId") Long performanceID);
 
-    //TODO: Comment
+    /**
+     * Retrieves seat IDs and their corresponding prices for a given performance.
+     *
+     * @param seatIds       List of seat IDs to query.
+     * @param performanceId ID of the performance.
+     * @return A list of Object arrays where each array contains a seat ID and its price.
+     */
     @Query("""
             SELECT s.id, p.price
             FROM Seat s
@@ -60,6 +67,7 @@ public interface PriceRepository extends JpaRepository<Price, Long> {
         @Param("seatIds") List<Long> seatIds,
         @Param("performanceId") Long performanceId
     );
+
 
     /**
      * Gets the lowest and highest costing prices.
