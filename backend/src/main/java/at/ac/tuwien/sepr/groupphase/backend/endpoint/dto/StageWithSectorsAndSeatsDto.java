@@ -1,6 +1,6 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
-import at.ac.tuwien.sepr.groupphase.backend.validators.ValidationGroups;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidationGroups;
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistVenueId;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -130,6 +130,7 @@ public class OrderEndpointTest extends BaseIntegrationTest {
            "performanceId": 1,
            "seats": [
              {
+               "reservationId": 26,
                "seatId": 1,
                "columnNumber": 1,
                "rowNumber": 1,
@@ -206,6 +207,7 @@ public class OrderEndpointTest extends BaseIntegrationTest {
            "performanceId": 2,
            "seats": [
              {
+               "reservationId": 25,
                "seatId": 51,
                "columnNumber": 1,
                "rowNumber": 1,

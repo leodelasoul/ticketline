@@ -6,7 +6,7 @@ import at.ac.tuwien.sepr.groupphase.backend.endpoint.dto.VenueDetailDto;
 import at.ac.tuwien.sepr.groupphase.backend.exception.ValidationException;
 import at.ac.tuwien.sepr.groupphase.backend.service.IVenueService;
 import at.ac.tuwien.sepr.groupphase.backend.service.impl.StageService;
-import at.ac.tuwien.sepr.groupphase.backend.validators.ValidationGroups;
+import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ValidationGroups;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -117,7 +117,7 @@ public class VenueEndpoint {
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/with-stage")
     public ResponseEntity<VenueAndStageDto> createVenueWithStage(
-        @Validated(ValidationGroups.Create.class) @RequestBody VenueAndStageDto venueAndStageDto) 
+        @Validated(ValidationGroups.Create.class) @RequestBody VenueAndStageDto venueAndStageDto)
         throws ValidationException {
         LOGGER.info("POST /api/v1/venue/with-stage");
         LOGGER.debug("Creating venue with stage: {}", venueAndStageDto);

@@ -35,7 +35,7 @@ public class SeatWithReservationIdDto {
     @NotNull(message = "Sector name cant be null")
     private String sectorName;
 
-    @NotNull(message = "Event id cant be null")
+    @NotNull(message = "Reservarion id cant be null")
     private Long reservationId;
 
     private Float price;
