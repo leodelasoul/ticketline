@@ -4,6 +4,7 @@ import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ConsistentSec
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -37,6 +38,7 @@ public class PerformanceCreateDto {
 
     @NotNull(message = "id must cannot be null")
     @Positive(message = "duration must be positive")
+    @Max(value = 10080, message = "duration cannot be longer than 7 days (10080 minutes)")
     @Min(value = 1, message = "duration must be at least one minute")
     private Integer duration;
 

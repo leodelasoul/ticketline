@@ -21,6 +21,7 @@ import { Stage } from '../../../dtos/stage';
 import { ErrorFormatterService } from '../../../services/error-formatter.service';
 import { Sector } from '../../../dtos/sector';
 import { StageService } from '../../../services/stage.service';
+import { handleError } from '../../shared/pagination/helper.functions';
 
 @Component({
   selector: 'app-event-create',
@@ -50,10 +51,15 @@ export class EventCreateComponent implements OnInit {
   selectedIndex = 0;
   selectedVenueTouched = false;
   stagesOfSelectedVenue: Stage[] = null;
+  today = new Date().toISOString().split('T')[0];
 
   eventTypes = Object.values(EventTypeEnum);
 
   ngOnInit(): void {
+    const now = new Date();
+    now.setSeconds(0, 0);
+    this.today = now.toISOString().slice(0, 16);
+
     this.eventForm = this.formBuilder.group({
       title: ['', Validators.required],
       description: ['', [Validators.required, Validators.maxLength(1000)]],
@@ -112,8 +118,8 @@ export class EventCreateComponent implements OnInit {
         this.toastr.success(`Event "${this.eventForm.value.title}" created successfully`, 'Created');
       },
       error: error => {
-        //console.error('Error loading users:', error);
-        this.toastr.error(this.errorFormatter.format(error), 'Error creating event)');
+        //this.toastr.error(this.errorFormatter.format(error), 'Error creating event');
+        handleError(error, this.toastr);
       },
     });
   }

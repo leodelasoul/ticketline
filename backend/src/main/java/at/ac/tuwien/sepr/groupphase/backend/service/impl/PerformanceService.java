@@ -36,7 +36,7 @@ public class PerformanceService implements IPerformanceService {
         List<Performance> basicPerformances = performanceRepository.findByEventId(eventId);
         List<Long> performanceIds = basicPerformances.stream()
             .map(Performance::getId)
-            .collect(Collectors.toList());
+            .toList();
 
         // fetch performances with prices
         if (!performanceIds.isEmpty()) {
@@ -46,7 +46,7 @@ public class PerformanceService implements IPerformanceService {
             // map to DTOs
             return performancesWithPrices.stream()
                 .map(performanceMapper::toDetailDto)
-                .collect(Collectors.toList());
+                .toList();
         }
         return Collections.emptyList();
     }
