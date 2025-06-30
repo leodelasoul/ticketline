@@ -6,12 +6,12 @@ import at.ac.tuwien.sepr.groupphase.backend.repository.EventRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.scheduler.Scheduler;
+import java.lang.invoke.MethodHandles;
+import java.time.LocalDateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
-import java.time.LocalDateTime;
 
 /**
  * Class for data generation for Performance.
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @Component
 public class PerformanceDataGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
-    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 200;
+    private static final int NUMBER_OF_ORDERS_TO_GENERATE = 240;
     private static final String TEST_PERFORMANCE_GENRE = "Genre";
     private static final LocalDateTime TEST_PERFORMANCE_DATE = LocalDateTime.now().plusMinutes(35);
     private final PerformanceRepository performanceRepository;
@@ -54,22 +54,23 @@ public class PerformanceDataGenerator {
         int count = 0;
         try {
             LOGGER.info("generating {} performance entries", NUMBER_OF_ORDERS_TO_GENERATE);
-            for (int i = 0; i < NUMBER_OF_ORDERS_TO_GENERATE; i++) {
-                Performance.PerformanceBuilder performanceBuilder = Performance.builder()
-                    .duration(i + 1)
-                    .genre(TEST_PERFORMANCE_GENRE + " " + i)
-                    .startTime(TEST_PERFORMANCE_DATE.plusMonths(i % 12).plusDays(i % 10).plusMinutes(i % 4))
-                    .event(eventRepository.getReferenceById(i % (eventRepository.count() - 3) + 1))
-                    .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
-                    .stage(stageRepository.getReferenceById(i % (stageRepository.count() - 3) + 1));
+            for (int i = 0; i < eventRepository.count(); i++) {
+                for (int j = 0; j < 4; j++) {
+                    Performance performance = Performance.builder()
+                        .duration(15 * j)
+                        .genre(TEST_PERFORMANCE_GENRE + " " + i)
+                        .startTime(TEST_PERFORMANCE_DATE.plusMonths(i % 12).plusDays(j / 2).plusMinutes(j * 30L))
+                        .event(eventRepository.getReferenceById((long) i + 1))
+                        .artist(artistRepository.getReferenceById(i % (artistRepository.count() - 1) + 1))
+                        .stage(stageRepository.getReferenceById(i % (stageRepository.count()) + 1))
+                        .build();
 
-                Performance performance = performanceBuilder.build();
-
-                LOGGER.debug("saving performance {}", performance);
-                performanceRepository.save(performance);
-                count++;
-                //Adds schedule for each performance
-                schedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+                    LOGGER.debug("saving performance {}", performance);
+                    performanceRepository.save(performance);
+                    count++;
+                    //Adds schedule for each performance
+                    schedulerService.schedulePickUpReservationDeleteTask(performance.getStartTime().minusMinutes(30), performance);
+                }
             }
         } catch (Exception e) {
             LOGGER.error("error generating performance", e);

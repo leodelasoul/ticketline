@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../../services/error-formatter.service';
 import { EventTypeEnum } from '../../../enums/event-type.enum';
 import { CommonModule } from '@angular/common';
+import { C } from '@angular/animations/animation_player.d-D5d9jwCX';
 
 @Component({
   selector: 'app-event-detail-view',
@@ -23,10 +24,10 @@ export class EventDetailViewComponent implements OnInit {
   loadingPerformances = false;
   imageUrl: string | null = null;
   fallbackImages: Map<EventTypeEnum, string> = new Map<EventTypeEnum, string>([
-    [EventTypeEnum.CONCERT, 'assets/images/concert.jpg'],
-    [EventTypeEnum.KEYNOTE, 'assets/images/opera.jpg'],
-    [EventTypeEnum.THEATER, 'assets/images/theater.jpg'],
-    [EventTypeEnum.MOVIE, 'assets/images/movie.jpg'],
+    [EventTypeEnum.CONCERT, '../../../../assets/fallbacks/concert.jpg'],
+    [EventTypeEnum.KEYNOTE, '../../../../assets/fallbacks/keynote.jpg'],
+    [EventTypeEnum.THEATER, '../../../../assets/fallbacks/theater.jpg'],
+    [EventTypeEnum.MOVIE, '../../../../assets/fallbacks/movie.jpg'],
   ]);
 
   constructor(
@@ -97,7 +98,15 @@ export class EventDetailViewComponent implements OnInit {
 
   getFallbackImage(): string {
     const eventType = this.toEventTypeEnum(this.event.type);
-    return eventType ? this.fallbackImages.get(eventType) || 'assets/images/other.jpg' : 'assets/images/other.jpg';
+
+    const fallbackImage = eventType ? this.fallbackImages.get(eventType) : null;
+
+    const result = eventType
+      ? this.fallbackImages.get(eventType) || 'assets/images/other.jpg'
+      : 'assets/images/other.jpg';
+    console.log('Returning image path:', result);
+
+    return result;
   }
 
   toEventTypeEnum(type: string): EventTypeEnum | undefined {
@@ -149,5 +158,27 @@ export class EventDetailViewComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/event']);
+  }
+
+  isPastPerformance(startTime: string): boolean {
+    if (!startTime) {
+      return false;
+    }
+
+    try {
+      // Convert from DD/MM/YYYY to YYYY-MM-DD
+      const date = new Date(startTime.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
+
+      if (isNaN(date.getTime())) {
+        console.error('Invalid date created from:', startTime);
+        return false;
+      }
+
+      const now = new Date();
+      return date < now;
+    } catch (error) {
+      console.error('Error checking if performance is past:', startTime, error);
+      return false;
+    }
   }
 }

@@ -288,7 +288,7 @@ public class EventService implements IEventService {
             .toList();
 
         Double low = (priceLower != null && priceLower > 0) ? priceLower : null;
-        Double high = (priceUpper != null && priceUpper < 1000) ? priceUpper : null;
+        Double high = (priceUpper != null && priceUpper <= 1000000000) ? priceUpper : null;
 
         Specification<Event> spec = (root, query, cb) -> {
             query.distinct(true);
@@ -365,10 +365,10 @@ public class EventService implements IEventService {
         Float rawMax;
 
         if (mm.size() == 1) {
-            rawMin = rawMax = mm.get(0);
+            rawMin = rawMax = mm.getFirst();
         } else {
-            rawMin = mm.get(0);
-            rawMax = mm.get(1);
+            rawMin = mm.getFirst();
+            rawMax = mm.getLast();
         }
 
         if (rawMin == null || rawMax == null) {

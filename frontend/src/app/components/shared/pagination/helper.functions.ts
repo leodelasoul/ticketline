@@ -36,10 +36,30 @@ export function handleError(error: any, toastService: ToastrService): void {
       timeOut: 10000,
       closeButton: true,
     });
-  } else {
-    toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
+  } else if (error.status === 413) {
+    toastService.error(error.error.detail || 'An error occurred.', 'Error', {
       enableHtml: true,
       timeOut: 5000,
     });
+  } else {
+    toastService.error(error.error?.message || error.message || 'An unexpected error occurred', 'Error', {
+      enableHtml: true,
+      timeOut: 10000,
+    });
+  }
+
+  function extractErrorMessage(error: any): string {
+    if (typeof error?.error === 'object') {
+      if (error.error.errors) {
+        return Object.values(error.error.errors).join('\n');
+      }
+      return error.error.detail || error.error.message || error.error.error || 'An error occurred.';
+    }
+
+    if (typeof error?.error === 'string') {
+      return error.error || 'Validation error';
+    }
+
+    return error.message || 'An unknown error occurred.';
   }
 }
