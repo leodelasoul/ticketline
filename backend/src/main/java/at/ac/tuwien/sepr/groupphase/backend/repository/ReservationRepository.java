@@ -62,6 +62,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
      */
     List<Reservation> findReservationsByPerformanceIdAndSeatId(long performanceId, long seatId);
 
+    List<Reservation> findReservationByPerformanceIdAndUserIdAndStatus(long performanceId, Long userId, ReservationStatus status);
+
     /**
      * Finds all reservations associated with the specified order.
      *

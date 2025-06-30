@@ -123,6 +123,16 @@ public class ReservationService implements IReservationService {
         LocalDateTime now = LocalDateTime.now();
         Optional<Performance> performance = this.performanceRepository.findById(seats.getFirst().getPerformanceId());
         if (performance.isPresent()) {
+            if (!checkout) {
+                int sizeOfReservedSeats = reservationRepository.findReservationByPerformanceIdAndUserIdAndStatus(seats.getFirst().getPerformanceId(), seats.getFirst().getUserId(), ReservationStatus.PICKUP).size();
+                if (sizeOfReservedSeats + seats.size() > 10) {
+                    if (seats.size() > 10) {
+                        errors.add("Reservation with size of 10 seats exceeded");
+                    } else {
+                        errors.add("Total number of Reservation for your user is exceeded");
+                    }
+                }
+            }
             Duration timeDifference = Duration.between(now, performance.get().getStartTime());
             if (timeDifference.isZero() || timeDifference.isNegative())  {
                 LOGGER.warn("Cant reserve or purchase seat for performance that already started for id:  {}", performance.get().getId());
