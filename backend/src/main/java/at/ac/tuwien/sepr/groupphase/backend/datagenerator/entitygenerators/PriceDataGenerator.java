@@ -6,11 +6,11 @@ import at.ac.tuwien.sepr.groupphase.backend.entity.Sector;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PerformanceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.PriceRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.SeatRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
 
 /**
  * Class for data generation for Price.
@@ -44,7 +44,7 @@ public class PriceDataGenerator {
     private int generatePrice() {
         int count = 0;
         try {
-            LOGGER.info("generating {} price entries", 566);
+            LOGGER.info("generating {} price entries", 716);
             for (long j = 1; j < performanceRepository.count(); j++) {
                 Performance performance = performanceRepository.findPerformanceById(j);
                 for (Sector sector : seatRepository.findUsedSectors(performance.getStage().getId())) {

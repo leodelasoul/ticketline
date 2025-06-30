@@ -4,11 +4,11 @@ package at.ac.tuwien.sepr.groupphase.backend.datagenerator.entitygenerators;
 import at.ac.tuwien.sepr.groupphase.backend.entity.Stage;
 import at.ac.tuwien.sepr.groupphase.backend.repository.StageRepository;
 import at.ac.tuwien.sepr.groupphase.backend.repository.VenueRepository;
+import java.lang.invoke.MethodHandles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import java.lang.invoke.MethodHandles;
 
 /**
  * Class for data generation for Stage.
@@ -48,7 +48,7 @@ public class StageDataGenerator {
             for (int i = 1; i <= NUMBER_OF_STAGES_TO_GENERATE; i++) {
                 Stage stage = Stage.builder()
                     .name(TEST_STAGE_NAME + " " + i)
-                    .venue(venueRepository.getReferenceById(i % (venueRepository.count() - 2) + 1))
+                    .venue(venueRepository.getReferenceById((long) i))
                     .build();
                 LOGGER.debug("saving stage {}", stage);
                 stageRepository.save(stage);
