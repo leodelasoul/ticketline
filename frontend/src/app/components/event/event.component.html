@@ -309,13 +309,12 @@
                               [routerLink]="['/performance', performance.id, 'stage']"
                               onmouseover="this.style.transform='scale(1.1)'"
                               onmouseout="this.style.transform='scale(1.05)'"
-                              [disabled]="isPastPerformance(performance.startTime, performance.duration)"
+                              [disabled]="isPastPerformance(performance.startTime)"
                             >
-                              >
                               <i class="bi bi-ticket-perforated-fill me-2"></i>
                               {{
-                                isPastPerformance(performance.startTime, performance.duration)
-                                  ? 'Performance Ended'
+                                isPastPerformance(performance.startTime)
+                                  ? 'Performance already started'
                                   : 'Book Tickets'
                               }}
                             </button>

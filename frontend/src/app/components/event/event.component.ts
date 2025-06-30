@@ -301,7 +301,7 @@ export class EventComponent implements OnInit, OnDestroy {
     return date.toLocaleString();
   }
 
-  isPastPerformance(startTime: string, duration: number = 0): boolean {
+  isPastPerformance(startTime: string): boolean {
     if (!startTime) {
       return false;
     }
@@ -315,10 +315,8 @@ export class EventComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      const performanceEndDate = new Date(date.getTime() + duration * 60000); // 60000 ms = 1 minute
-
       const now = new Date();
-      return performanceEndDate < now;
+      return date <= now;
     } catch (error) {
       console.error('Error checking if performance is past:', startTime, error);
       return false;

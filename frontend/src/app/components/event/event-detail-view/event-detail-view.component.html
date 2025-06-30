@@ -125,24 +125,17 @@
             </div>
           </div>
           <div class="card-footer bg-white border-0 pt-0">
-            <div
-              *ngIf="isPastPerformance(performance.startTime, performance.duration)"
-              class="text-danger mb-2 text-center"
-            >
+            <div *ngIf="isPastPerformance(performance.startTime)" class="text-danger mb-2 text-center">
               <i class="bi bi-calendar-x me-1"></i>
-              Performance Ended
+              Performance already started
             </div>
             <button
               class="btn w-100"
-              [ngClass]="
-                isPastPerformance(performance.startTime, performance.duration) ? 'btn-secondary' : 'btn-primary'
-              "
+              [ngClass]="isPastPerformance(performance.startTime) ? 'btn-secondary' : 'btn-primary'"
               [routerLink]="['/performance', performance.id, 'stage']"
-              [disabled]="isPastPerformance(performance.startTime, performance.duration)"
+              [disabled]="isPastPerformance(performance.startTime)"
             >
-              {{
-                isPastPerformance(performance.startTime, performance.duration) ? 'Performance Ended' : 'Book Tickets'
-              }}
+              {{ isPastPerformance(performance.startTime) ? 'Performance already started' : 'Book Tickets' }}
             </button>
           </div>
         </div>
