@@ -1,6 +1,7 @@
 package at.ac.tuwien.sepr.groupphase.backend.endpoint.dto;
 
 import at.ac.tuwien.sepr.groupphase.backend.validators.annotations.ExistSeatId;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -63,7 +64,7 @@ public class CheckoutDto {
 
     @ExistSeatId
     private Long singleSeatId;
-
+    @Valid
     private ReservationInfoDto reservationInfo;
 
 }
