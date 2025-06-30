@@ -5,6 +5,7 @@ import { Venue } from '../../../dtos/venue';
 import { StageWithSectorsAndSeats } from '../../../dtos/stage';
 import { VenueStageWorkflowService } from '../../../services/venue-stage-workflow.service';
 import { CommonModule } from '@angular/common';
+import { SeatType } from '../../../enums/seat-type';
 
 @Component({
   selector: 'app-venue-stage-confirm',
@@ -113,7 +114,7 @@ export class VenueStageConfirmComponent implements OnInit {
       return 0;
     }
 
-    return this.stage.sectors.reduce((total, sector) => total + (sector.seats?.length || 0), 0);
+    return this.stage.sectors.reduce((total, sector) => total + this.getActualSeatCount(sector), 0);
   }
 
   /**
@@ -154,5 +155,12 @@ export class VenueStageConfirmComponent implements OnInit {
   isStandingSector(sector: any): boolean {
     // This logic might need adjustment based on your actual data model
     return sector.seats?.some(seat => seat.type === 'STANDING') || false;
+  }
+
+  getActualSeatCount(sector: any): number {
+    if (!sector.seats) {
+      return 0;
+    }
+    return sector.seats.filter(seat => seat.type !== SeatType.GHOST).length;
   }
 }

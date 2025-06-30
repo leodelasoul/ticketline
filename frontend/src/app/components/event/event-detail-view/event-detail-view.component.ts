@@ -7,6 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ErrorFormatterService } from '../../../services/error-formatter.service';
 import { EventTypeEnum } from '../../../enums/event-type.enum';
 import { CommonModule } from '@angular/common';
+import { C } from '@angular/animations/animation_player.d-D5d9jwCX';
 
 @Component({
   selector: 'app-event-detail-view',
@@ -149,5 +150,27 @@ export class EventDetailViewComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/event']);
+  }
+
+  isPastPerformance(startTime: string): boolean {
+    if (!startTime) {
+      return false;
+    }
+
+    try {
+      // Convert from DD/MM/YYYY to YYYY-MM-DD
+      const date = new Date(startTime.replace(/(\d{2})\/(\d{2})\/(\d{4})T/, '$3-$2-$1T'));
+
+      if (isNaN(date.getTime())) {
+        console.error('Invalid date created from:', startTime);
+        return false;
+      }
+
+      const now = new Date();
+      return date < now;
+    } catch (error) {
+      console.error('Error checking if performance is past:', startTime, error);
+      return false;
+    }
   }
 }

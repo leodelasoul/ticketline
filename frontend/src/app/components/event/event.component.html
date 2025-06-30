@@ -309,9 +309,14 @@
                               [routerLink]="['/performance', performance.id, 'stage']"
                               onmouseover="this.style.transform='scale(1.1)'"
                               onmouseout="this.style.transform='scale(1.05)'"
+                              [disabled]="isPastPerformance(performance.startTime)"
                             >
                               <i class="bi bi-ticket-perforated-fill me-2"></i>
-                              BOOK TICKETS NOW!
+                              {{
+                                isPastPerformance(performance.startTime)
+                                  ? 'Performance already started'
+                                  : 'Book Tickets'
+                              }}
                             </button>
                           </div>
                           <div class="col-md-6">
