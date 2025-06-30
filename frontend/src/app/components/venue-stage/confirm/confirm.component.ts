@@ -30,7 +30,7 @@ export class VenueStageConfirmComponent implements OnInit {
     // Check if workflow is active
     this.workflowService.isWorkflowActive().subscribe(active => {
       if (!active) {
-        this.toastr.warning('Workflow is not active', 'Navigation Error');
+        console.warn('Workflow is not active', 'Navigation Error');
         this.router.navigate(['/venue-stage/create']);
         return;
       }
@@ -70,7 +70,6 @@ export class VenueStageConfirmComponent implements OnInit {
     this.isLoading = true;
     this.error = null;
 
-    // Ensure the stage has the venue ID
     if (this.stage) {
       this.stage.venueId = this.venue.id;
     }
@@ -99,11 +98,7 @@ export class VenueStageConfirmComponent implements OnInit {
   }
 
   cancel(): void {
-    if (confirm('Are you sure you want to cancel? All your changes will be lost.')) {
-      this.workflowService.endWorkflow();
-      this.toastr.info('Workflow cancelled', 'Info');
-      this.router.navigate(['/venue']);
-    }
+    this.router.navigate(['/venue']);
   }
 
   getTotalSeats(): number {

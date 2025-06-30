@@ -36,7 +36,6 @@ export class EditorComponent implements OnInit {
   stageId: number | null = null;
   nextSectorId = 1;
 
-  // Add these properties to the class
   activeSeatMenu: SeatWithPerformanceAndStatus | null = null;
   menuPosition = { top: 0, left: 0 };
   previousSeatInRow: SeatWithPerformanceAndStatus | null = null;
