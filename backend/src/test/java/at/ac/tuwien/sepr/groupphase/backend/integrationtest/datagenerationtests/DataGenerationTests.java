@@ -94,17 +94,17 @@ public class DataGenerationTests extends BaseIntegrationTest {
 
     @Test
     void getAllGeneratedPerformances() {
-        assertThat(performanceRepository.count()).isEqualTo(203);
+        assertThat(performanceRepository.count()).isEqualTo(243);
     }
 
     @Test
     void getAllGeneratedPrices() {
-        assertThat(priceRepository.count()).isEqualTo(572);
+        assertThat(priceRepository.count()).isEqualTo(722);
     }
 
     @Test
     void getAllGeneratedReservations() {
-        assertThat(reservationRepository.count()).isEqualTo(1200);
+        assertThat(reservationRepository.count()).isEqualTo(1440);
     }
 
     @Test
@@ -134,6 +134,6 @@ public class DataGenerationTests extends BaseIntegrationTest {
 
     @Test
     void getAllGeneratedVenues() {
-        assertThat(venueRepository.count()).isEqualTo(26);
+        assertThat(venueRepository.count()).isEqualTo(31);
     }
 }
