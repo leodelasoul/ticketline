@@ -145,9 +145,8 @@ public class ReservationEndpointTest extends BaseIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(new ObjectMapper().writeValueAsString(seatsRequest)))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors").exists())
-            .andExpect(jsonPath("$.errors").isArray())
-            .andExpect(jsonPath("$.errors[0]").value(containsString("Only 10 seats can be reserved at one time")));
+            .andExpect(jsonPath("$.message").exists())
+            .andExpect(jsonPath("$.message").value(containsString("Reservation with size of 10 seats exceeded")));
 
     }
 
