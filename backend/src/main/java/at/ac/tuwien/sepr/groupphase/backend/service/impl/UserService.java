@@ -269,7 +269,8 @@ public class UserService implements IUserService {
                     return UserVerificationType.PASSWORD_RESET;
                 }
                 UserCreateDto userDto = this.userMapper.toUserCreateDto(tempUserData);
-                this.createUser(userDto);
+                userDto.setPassword(userDto.getPassword());
+                this.userRepository.save(this.userMapper.toUserEntity(userDto));
                 return UserVerificationType.REGISTER;
             } else {
                 throw new NotFoundException("Verification Code not found");
